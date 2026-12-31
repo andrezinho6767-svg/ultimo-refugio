@@ -25,6 +25,23 @@ const FORGE_LABELS := {
 	"Back": "Voltar ao Lobby",
 	"OpenSocketBtn": "Abrir Soquete",
 }
+const PENDING_PANELS := {
+	"Achievements": true,
+	"CareerStats": true,
+	"Credits": true,
+	"Daily": true,
+	"Equipment": true,
+	"ModeSelect": true,
+	"PauseMenu": true,
+	"Settings": true,
+	"StageSelect": true,
+	"StatsPanel": true,
+	"Talents": true,
+	"Victory": true,
+	"Skills": true,
+	"Missions": true,
+	"Consumables": true,
+}
 
 var _accum: float = 0.0
 var _placeholder: Texture2D
@@ -71,6 +88,8 @@ func _bind_tree(node: Node) -> void:
 		_bind_equipment(node)
 	elif node.name == "Shop" or _script_ends(node, "ShopUI.gd"):
 		_bind_shop(node)
+	elif _is_pending_panel(node):
+		_bind_generic_panel(node)
 	elif _script_ends(node, "equip_slot_view.gd"):
 		_bind_equip_slot(node)
 	elif _script_ends(node, "ItemSlotButton.gd"):
@@ -150,6 +169,24 @@ func _bind_equipment(panel: Node) -> void:
 		elif stats_btn.text.begins_with("Detalhar"):
 			stats_btn.text = "Detalhar atributos"
 	_ensure_equipment_detail_icon(panel)
+
+
+func _is_pending_panel(node: Node) -> bool:
+	return PENDING_PANELS.has(str(node.name))
+
+
+func _bind_generic_panel(panel: Node) -> void:
+	var host := panel as Control
+	if host != null:
+		host.theme = ThemeKit.shared_theme()
+	ThemeKit.apply_scene_dim(panel, "Dim")
+	_style_inner_panels(panel)
+	_style_labels(panel)
+	_style_buttons(panel, {})
+	for rect in panel.find_children("*", "ColorRect", true, false):
+		var bg := rect as ColorRect
+		if bg != null and bg.anchor_right >= 0.99 and bg.anchor_bottom >= 0.99 and bg.color.a > 0.5:
+			bg.color = ThemeKit.SCENE_DIM
 
 
 func _bind_shop(shop: Node) -> void:

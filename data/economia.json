@@ -19,7 +19,9 @@
     "Pontos de Batalha": "pb",
     "fragmento_menor": "frag_menor",
     "fragmento_medio": "frag_medio",
-    "fragmento_maior": "frag_maior"
+    "fragmento_maior": "frag_maior",
+    "energy": "energia",
+    "Energia": "energia"
   },
   "moedas": {
     "ouro": {
@@ -154,7 +156,29 @@
         "espelho_mat": true
       },
       "descricao": "Moeda de ranking. Espelhada em save.pb."
+    },
+    "energia": {
+      "id": "energia",
+      "nome": "Energia",
+      "premium": false,
+      "inicial": 10,
+      "min": 0,
+      "max": 100,
+      "persistencia": {
+        "tipo": "topo",
+        "chave": "energia"
+      },
+      "descricao": "Energia de campanha do mapa seção 11. Não é a mana das habilidades. Teto 100 e regeneração 1/min vêm de data/energy.json (escolhido/sem seção no mapa)."
     }
+  },
+  "materiais_troca": {
+    "pedra": {"id": "pedra", "nome": "Pedra +1"},
+    "perola": {"id": "perola", "nome": "Pérola do Dragão"}
+  },
+  "trocas_fragmento": {
+    "FRAG_PEDRA": 5,
+    "FRAG_PEROLA": 40,
+    "origem": "v99 secao 3.4"
   },
   "conversoes": [
     {
@@ -219,6 +243,24 @@
       "produz": 1,
       "limite_diario": 10,
       "nota": "escolhido — ponte entre Fragmento Espiritual legado e fragmentos de item"
+    },
+    {
+      "id": "frag_para_pedra",
+      "de": "frag",
+      "para": "pedra",
+      "precisa": 5,
+      "produz": 1,
+      "limite_diario": 0,
+      "nota": "v99 seção 3.4: FRAG_PEDRA=5. Pedra não é moeda do catálogo, para o reset não zerar o inventário de pedras."
+    },
+    {
+      "id": "frag_para_perola",
+      "de": "frag",
+      "para": "perola",
+      "precisa": 40,
+      "produz": 1,
+      "limite_diario": 0,
+      "nota": "v99 seção 3.4: FRAG_PEROLA=40. Pérola permanece material de save.mat."
     },
     {
       "id": "pb_para_ouro",

@@ -82,6 +82,10 @@ const DEFAULTS := {
 	"gemas_por_grau": {},
 	"transmog_estilo": {},
 	"habilidades": {},
+	"consumiveis": {},
+	"modos_v99": {},
+	"energia_ts": 0,
+	"missoes_mapa": {},
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,

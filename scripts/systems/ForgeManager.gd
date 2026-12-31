@@ -3,7 +3,8 @@ class_name ForgeManager
 # ForgeSys (autoload) — forja do Último Refúgio v99.
 # Refino +0..+12 sem falha: PEDRA_CUSTO[n] pedras +(n+1) e ouro (n+1)*60.
 # Fusão: PEDRA_FUSAO = [10,3,3,3,3,3,3,3,3,3,3].
-# Soquetes: Broca, máximo 2. Gemas: Dragão, Fênix, Tartaruga, Fúria.
+# Soquetes (mapa 3.3): 1º = 1 Pérola do Dragão (100%); 2º = 1 Broca Estelar (50%, gasta mesmo se falhar). Máximo 2.
+# Gemas: Dragão, Fênix, Tartaruga, Fúria.
 
 signal forged(item: Dictionary, success: bool)
 signal item_refined(item: Dictionary, new_plus: int)
@@ -518,6 +519,22 @@ func fuse_stones_max(from_level: int) -> Dictionary:
 	return fuse_stones(from_level, qty)
 
 
+var _socket_rng := RandomNumberGenerator.new()
+var _socket_chance_forcada: float = -1.0
+
+
+func set_socket_seed(semente: int) -> void:
+	_socket_rng.seed = semente
+
+
+func set_socket_chance_forcada(chance: float) -> void:
+	_socket_chance_forcada = chance
+
+
+func clear_socket_chance_forcada() -> void:
+	_socket_chance_forcada = -1.0
+
+
 func open_socket(item_index: int) -> Dictionary:
 	var save := _save()
 	if save == null:
@@ -530,15 +547,42 @@ func open_socket(item_index: int) -> Dictionary:
 	var sockets := int(item.get("sockets", 0))
 	if sockets >= MAX_SOCKETS:
 		return _fail("max_soquete", "Máximo de soquetes (2)")
+	# Mapa 3.3: 1º soquete gasta 1 Pérola (100%). 2º gasta 1 Broca (50%); a broca sai mesmo se falhar.
+	if sockets <= 0:
+		if _mat_count(save.save_data, "perola") < 1:
+			return _fail("recursos", "Material insuficiente: Pérola do Dragão")
+		_add_mat(save.save_data, "perola", -1)
+		item["sockets"] = 1
+		save.save_data["inv"][item_index] = item
+		save.store()
+		socket_opened.emit(item, 1)
+		materials_changed.emit()
+		return {"success": true, "msg": "1º soquete aberto com Pérola do Dragão.", "sockets": 1, "item": item, "material": "perola"}
 	if _mat_count(save.save_data, "broca") < 1:
 		return _fail("recursos", "Material insuficiente: Broca Estelar")
 	_add_mat(save.save_data, "broca", -1)
+	var rolagem := _socket_chance_forcada if _socket_chance_forcada >= 0.0 else _socket_rng.randf()
+	if rolagem >= 0.5:
+		save.store()
+		materials_changed.emit()
+		return {"success": false, "msg": "A Broca Estelar falhou (50%). A broca foi gasta.", "sockets": sockets, "item": item, "material": "broca", "reason": "falha"}
 	item["sockets"] = sockets + 1
 	save.save_data["inv"][item_index] = item
 	save.store()
 	socket_opened.emit(item, int(item["sockets"]))
 	materials_changed.emit()
-	return {"success": true, "msg": "Soquete aberto!", "sockets": int(item["sockets"]), "item": item}
+	return {"success": true, "msg": "2º soquete aberto com Broca Estelar.", "sockets": int(item["sockets"]), "item": item, "material": "broca"}
+
+
+## Trocas do mapa 3.4. A Oficina ainda aponta API vazia; o método fica no ForgeSys e na Economia.
+func trocar_fragmentos(destino: String, vezes: int = 1) -> Dictionary:
+	var eco := get_node_or_null("/root/EconomyManager")
+	if eco == null or not eco.has_method("trocar_fragmentos"):
+		return _fail("economia", "EconomyManager sem trocar_fragmentos")
+	var res: Variant = eco.call("trocar_fragmentos", destino, vezes)
+	if res is Dictionary:
+		return res
+	return _fail("economia", "Troca sem retorno")
 
 
 func insert_gem(item_index: int, gem_id: String) -> Dictionary:

@@ -99,10 +99,10 @@ func _run() -> void:
 	# Soquete + gema
 	save.save_data.inv[gear_idx]["sockets"] = 0
 	save.save_data.inv[gear_idx]["gems"] = []
-	save.save_data.mat["broca"] = maxi(1, int(save.save_data.mat.get("broca", 0)))
+	save.save_data.mat["perola"] = maxi(1, int(save.save_data.mat.get("perola", 0)))
 	save.save_data.gem["dragao"] = maxi(1, int(save.save_data.gem.get("dragao", 0)))
 	var sock: Dictionary = forge.open_socket(gear_idx)
-	check(bool(sock.get("success", false)), "Abre soquete com Broca")
+	check(bool(sock.get("success", false)), "Abre o 1º soquete com Pérola")
 	var gems_before := int(save.save_data.gem.get("dragao", 0))
 	var ins: Dictionary = forge.insert_gem(gear_idx, "dragao")
 	check(bool(ins.get("success", false)), "Engasta gema do inventário: " + str(ins.get("msg", "")))

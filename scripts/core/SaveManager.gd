@@ -3,6 +3,8 @@ const _Diag := preload("res://scripts/core/DiagnosticService.gd")
 # SaveManager (autoload) — save versionado v4 em user://refugio_save.json.
 # - Migra v0/v1/v2/v3 -> v4 automaticamente.
 # - Sanitiza tipos, faz backup do último save válido e recupera de corrupção.
+# - Persiste pedras por nível, gemas e estado forjado (forja v99).
+# - Bloco `economia` + espelho legado (ouro, cristais, jade, pb, esp, mat.*).
 
 const SAVE_PATH := "user://refugio_save.json"
 const BACKUP_PATH := "user://refugio_save.bak.json"
@@ -25,12 +27,20 @@ const DEFAULTS := {
 	"eq": {},
 	"inv": [],
 	"up": {},
-	"mat": {"pedra": 3, "perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0},
-	"gem": {},
+	"mat": {
+		"pedra": 3, "pedra_1": 3, "pedra_2": 0, "pedra_3": 0, "pedra_4": 0,
+		"pedra_5": 0, "pedra_6": 0, "pedra_7": 0, "pedra_8": 0, "pedra_9": 0,
+		"pedra_10": 0, "pedra_11": 0, "pedra_12": 0,
+		"perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0,
+		"frag_menor": 0, "frag_medio": 0, "frag_maior": 0, "pedra_encaixada": 0,
+		"jade": 50, "cristais": 20, "pb": 0,
+	},
+	"gem": {"dragao": 1, "fenix": 1, "tartaruga": 1, "furia": 1},
 	"torre": 0,
 	"fase": 1,
 	"pb": 0,
 	"esp": 0,
+	"economia": {},
 	"melhor_onda": 0,
 	"skills_desbloqueadas": {},
 	"fases_desbloqueadas": [1],
@@ -109,6 +119,7 @@ func load_save() -> void:
 	corrupt_detected = false
 	var data: Variant = _read_json(SAVE_PATH)
 	if data == null:
+		_sync_economy_after_load()
 		return
 	if data is Dictionary and data.has("__invalid__"):
 		corrupt_detected = true
@@ -126,6 +137,7 @@ func load_save() -> void:
 	loaded_from_disk = true
 	_migrate(orig_ver)
 	_sanitize()
+	_sync_economy_after_load()
 
 
 func _migrate(v: int) -> void:
@@ -177,13 +189,19 @@ func _sanitize() -> void:
 			save_data[key] = _dup(DEFAULTS[key])
 		elif typeof(DEFAULTS[key]) in [TYPE_DICTIONARY, TYPE_ARRAY] and typeof(save_data[key]) != typeof(DEFAULTS[key]):
 			save_data[key] = _dup(DEFAULTS[key])
-	for key in ["nivel", "level", "xp", "xp_prog", "ouro", "cristais", "jade", "energia", "melhor_onda", "fase"]:
-		if not (save_data[key] is float or save_data[key] is int):
-			save_data[key] = DEFAULTS[key]
+	for key in ["nivel", "level", "xp", "xp_prog", "ouro", "cristais", "jade", "energia", "melhor_onda", "fase", "pb", "esp"]:
+		if not save_data.has(key) or not (save_data[key] is float or save_data[key] is int):
+			save_data[key] = DEFAULTS.get(key, 0)
 		save_data[key] = int(save_data[key])
 	save_data["nivel"] = clampi(int(save_data["nivel"]), 1, 99)
 	save_data["level"] = save_data["nivel"]
 	save_data["ouro"] = maxi(0, int(save_data["ouro"]))
+	save_data["cristais"] = maxi(0, int(save_data["cristais"]))
+	save_data["jade"] = maxi(0, int(save_data["jade"]))
+	save_data["pb"] = maxi(0, int(save_data.get("pb", 0)))
+	save_data["esp"] = maxi(0, int(save_data.get("esp", 0)))
+	if not (save_data.get("economia", null) is Dictionary):
+		save_data["economia"] = {}
 	if int(save_data["fase"]) < 1 or int(save_data["fase"]) > 4:
 		save_data["fase"] = 1
 	var cls_raw := str(save_data.get("classe", "warrior")).strip_edges().to_lower()
@@ -196,7 +214,7 @@ func _sanitize() -> void:
 	var clean_eq: Dictionary = {}
 	for slot in save_data["eq"]:
 		if save_data["eq"][slot] is Dictionary:
-			clean_eq[str(slot)] = save_data["eq"][slot]
+			clean_eq[str(slot)] = _sanitize_item(save_data["eq"][slot])
 	save_data["eq"] = clean_eq
 	for dkey in ["talentos", "up"]:
 		var clean_d: Dictionary = {}
@@ -208,13 +226,10 @@ func _sanitize() -> void:
 	var inv: Array = []
 	for it in save_data["inv"]:
 		if it is Dictionary:
-			inv.append(it)
+			inv.append(_sanitize_item(it))
 	save_data["inv"] = inv
-	for k in DEFAULTS["mat"]:
-		if not save_data["mat"].has(k):
-			save_data["mat"][k] = DEFAULTS["mat"][k]
-		else:
-			save_data["mat"][k] = maxi(0, int(save_data["mat"][k]))
+	_sanitize_materials()
+	_sanitize_gems()
 	var unlocked: Array = []
 	for st in save_data["fases_desbloqueadas"]:
 		var n := int(st)
@@ -253,6 +268,68 @@ func _sanitize() -> void:
 	save_data["endless_ranking"] = clean_rank
 
 
+func _sanitize_materials() -> void:
+	if not (save_data.get("mat", null) is Dictionary):
+		save_data["mat"] = DEFAULTS["mat"].duplicate(true)
+	var mats: Dictionary = save_data["mat"]
+	# Saves antigos só tinham "pedra" (Pedra +1). Espelha em pedra_1.
+	if mats.has("pedra"):
+		mats["pedra"] = maxi(0, int(mats["pedra"]))
+		mats["pedra_1"] = int(mats["pedra"])
+	elif mats.has("pedra_1"):
+		mats["pedra_1"] = maxi(0, int(mats["pedra_1"]))
+		mats["pedra"] = int(mats["pedra_1"])
+	for k in DEFAULTS["mat"]:
+		if not mats.has(k):
+			mats[k] = DEFAULTS["mat"][k]
+		else:
+			mats[k] = maxi(0, int(mats[k]))
+	# Qualquer chave extra numérica (drops futuros) permanece, só normaliza o tipo.
+	for k in mats.keys():
+		var v: Variant = mats[k]
+		if v is int or v is float:
+			mats[k] = maxi(0, int(v))
+	mats["pedra_1"] = int(mats.get("pedra", 0))
+	# Jade/cristais/PB: o topo do save é a fonte da verdade; mat só espelha.
+	for cur in ["jade", "cristais", "pb"]:
+		if not save_data.has(cur):
+			save_data[cur] = maxi(0, int(mats.get(cur, DEFAULTS.get(cur, 0))))
+		save_data[cur] = maxi(0, int(save_data[cur]))
+		mats[cur] = int(save_data[cur])
+
+
+func _sanitize_gems() -> void:
+	if not (save_data.get("gem", null) is Dictionary):
+		save_data["gem"] = DEFAULTS["gem"].duplicate(true)
+	var gems: Dictionary = save_data["gem"]
+	for gid in DEFAULTS["gem"]:
+		if not gems.has(gid):
+			gems[gid] = 0
+		else:
+			gems[gid] = maxi(0, int(gems[gid]))
+	for gid in gems.keys():
+		gems[str(gid)] = maxi(0, int(gems[gid]))
+
+
+func _sanitize_item(item: Dictionary) -> Dictionary:
+	if str(item.get("slot", "")).strip_edges() == "":
+		return item
+	item["forge"] = clampi(int(item.get("forge", 0)), 0, 12)
+	item["sockets"] = clampi(int(item.get("sockets", 0)), 0, 2)
+	var gems: Array = []
+	if item.get("gems", null) is Array:
+		for g in item["gems"]:
+			var gid := str(g)
+			if gid != "":
+				gems.append(gid)
+	while gems.size() > int(item["sockets"]):
+		gems.pop_back()
+	item["gems"] = gems
+	if not (item.get("stats", null) is Dictionary):
+		item["stats"] = {}
+	return item
+
+
 func _dup(v: Variant) -> Variant:
 	if v is Dictionary or v is Array:
 		return v.duplicate(true)
@@ -275,7 +352,59 @@ func set_max_stat(key: String, value: int) -> int:
 	return cur
 
 
+func _economy() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/EconomyManager")
+
+
+func _sync_economy_after_load() -> void:
+	var eco := _economy()
+	if eco != null and eco.has_method("reload_from_save"):
+		eco.reload_from_save()
+
+
+func _flush_economy_before_store() -> void:
+	var eco := _economy()
+	if eco != null and eco.has_method("persist_to_save"):
+		eco.persist_to_save(false)
+
+
+func get_ouro() -> int:
+	var eco := _economy()
+	if eco != null and eco.has_method("get_ouro"):
+		return int(eco.get_ouro())
+	return maxi(0, int(save_data.get("ouro", 0)))
+
+
+func add_ouro(amount: int) -> bool:
+	var eco := _economy()
+	if eco != null and eco.has_method("add_ouro"):
+		var res: Dictionary = eco.add_ouro(amount)
+		return bool(res.get("ok", false))
+	if amount < 0:
+		return false
+	save_data["ouro"] = maxi(0, int(save_data.get("ouro", 0)) + amount)
+	store()
+	return true
+
+
+func spend_ouro(amount: int) -> bool:
+	var eco := _economy()
+	if eco != null and eco.has_method("spend_ouro"):
+		var res: Dictionary = eco.spend_ouro(amount)
+		return bool(res.get("ok", false))
+	if amount < 0:
+		return false
+	if int(save_data.get("ouro", 0)) < amount:
+		return false
+	save_data["ouro"] = int(save_data.get("ouro", 0)) - amount
+	store()
+	return true
+
+
 func store() -> void:
+	_flush_economy_before_store()
 	save_data["versao"] = SAVE_VERSION
 	if FileAccess.file_exists(SAVE_PATH):
 		var prev: Variant = _read_json(SAVE_PATH)
@@ -329,7 +458,11 @@ func reset_progress() -> void:
 		{"nome": "Poção de Mana", "tipo": "consumivel", "efeito": "energia", "valor": 30, "forge": 0},
 	]
 	_sanitize()
-	store()
+	var eco := _economy()
+	if eco != null and eco.has_method("reset_economy"):
+		eco.reset_economy()
+	else:
+		store()
 	var prog := get_node_or_null("/root/Progression")
 	if prog != null and "level" in prog:
 		prog.level = 1

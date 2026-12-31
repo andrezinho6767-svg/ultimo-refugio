@@ -25,6 +25,8 @@ func _ready() -> void:
 		if flow:
 			flow.open_daily_from("res://scenes/MainMenu.tscn")
 		get_tree().change_scene_to_file("res://scenes/ui/Bag.tscn"))
+	if has_node("VBox/Bag"):
+		$VBox/Bag.text = "Mochila"
 	$VBox/Equipment.pressed.connect(func():
 		var flow := get_node_or_null("/root/GameFlow")
 		if flow:

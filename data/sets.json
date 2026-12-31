@@ -5,7 +5,25 @@
     "bonus": {
       "atk": 0.15,
       "hp": 100
-    }
+    },
+    "limiares": [3, 5, 8],
+    "pecas_ids": [
+      {"id": "dragao_arma", "slot": "arma", "nome": "Arma do Dragão Celestial"},
+      {"id": "dragao_armadura", "slot": "armadura", "nome": "Armadura do Dragão Celestial"},
+      {"id": "dragao_capacete", "slot": "capacete", "nome": "Capacete do Dragão Celestial"},
+      {"id": "dragao_botas", "slot": "botas", "nome": "Botas do Dragão Celestial"},
+      {"id": "dragao_anel", "slot": "anel", "nome": "Anel do Dragão Celestial"},
+      {"id": "dragao_colar", "slot": "colar", "nome": "Colar do Dragão Celestial"},
+      {"id": "dragao_pulseira", "slot": "pulseira", "nome": "Pulseira do Dragão Celestial"},
+      {"id": "dragao_luvas", "slot": "luvas", "nome": "Luvas do Dragão Celestial"}
+    ],
+    "bonus_limiar": {
+      "3": {"atk": 0.15, "hp": 100},
+      "5": {"atk": 0.25, "hp": 180, "def": 0.08},
+      "8": {"atk": 0.40, "hp": 300, "def": 0.15, "crit": 0.05}
+    },
+    "regra_v99": "seção 2.4: conta itens com effR >= r (effR = raridade + evo); limiares 3/5/8; escolhe a combinação quantidade × raridade de maior produto. O mapa não traz tabela de bônus de atributo.",
+    "origem": "Catálogo nome/pecas/bonus preservado para o lobby. A regra de ativação é a seção 2.4 do mapa v99."
   },
   "fenix": {
     "nome": "Set da Fênix",
@@ -13,7 +31,25 @@
     "bonus": {
       "atk_mag": 0.12,
       "crit": 0.05
-    }
+    },
+    "limiares": [3, 5, 8],
+    "pecas_ids": [
+      {"id": "fenix_arma", "slot": "arma", "nome": "Arma da Fênix"},
+      {"id": "fenix_armadura", "slot": "armadura", "nome": "Armadura da Fênix"},
+      {"id": "fenix_capacete", "slot": "capacete", "nome": "Capacete da Fênix"},
+      {"id": "fenix_botas", "slot": "botas", "nome": "Botas da Fênix"},
+      {"id": "fenix_anel", "slot": "anel", "nome": "Anel da Fênix"},
+      {"id": "fenix_colar", "slot": "colar", "nome": "Colar da Fênix"},
+      {"id": "fenix_pulseira", "slot": "pulseira", "nome": "Pulseira da Fênix"},
+      {"id": "fenix_luvas", "slot": "luvas", "nome": "Luvas da Fênix"}
+    ],
+    "bonus_limiar": {
+      "3": {"atk_mag": 0.12, "crit": 0.05},
+      "5": {"atk_mag": 0.20, "crit": 0.08, "atk": 0.08},
+      "8": {"atk_mag": 0.32, "crit": 0.12, "atk": 0.15, "vida": 80}
+    },
+    "regra_v99": "seção 2.4: effR = raridade + evo; limiares 3/5/8; maior produto quantidade × raridade.",
+    "origem": "Catálogo nome/pecas/bonus preservado para o lobby. A regra de ativação é a seção 2.4 do mapa v99."
   },
   "tartaruga": {
     "nome": "Set da Tartaruga",
@@ -21,6 +57,24 @@
     "bonus": {
       "def": 0.2,
       "reducao": 0.08
-    }
+    },
+    "limiares": [3, 5, 8],
+    "pecas_ids": [
+      {"id": "tartaruga_arma", "slot": "arma", "nome": "Arma da Tartaruga"},
+      {"id": "tartaruga_armadura", "slot": "armadura", "nome": "Armadura da Tartaruga"},
+      {"id": "tartaruga_capacete", "slot": "capacete", "nome": "Capacete da Tartaruga"},
+      {"id": "tartaruga_botas", "slot": "botas", "nome": "Botas da Tartaruga"},
+      {"id": "tartaruga_anel", "slot": "anel", "nome": "Anel da Tartaruga"},
+      {"id": "tartaruga_colar", "slot": "colar", "nome": "Colar da Tartaruga"},
+      {"id": "tartaruga_pulseira", "slot": "pulseira", "nome": "Pulseira da Tartaruga"},
+      {"id": "tartaruga_luvas", "slot": "luvas", "nome": "Luvas da Tartaruga"}
+    ],
+    "bonus_limiar": {
+      "3": {"def": 0.2, "reducao": 0.08},
+      "5": {"def": 0.30, "reducao": 0.12, "vida": 60},
+      "8": {"def": 0.45, "reducao": 0.18, "vida": 140, "hp": 140}
+    },
+    "regra_v99": "seção 2.4: effR = raridade + evo; limiares 3/5/8; maior produto quantidade × raridade.",
+    "origem": "Catálogo nome/pecas/bonus preservado para o lobby. A regra de ativação é a seção 2.4 do mapa v99."
   }
 }

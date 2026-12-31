@@ -48,8 +48,13 @@ func _do_action(act: String) -> void:
 		"add_mats":
 			if not (save.save_data.get("mat", null) is Dictionary):
 				save.save_data["mat"] = {}
-			for m in ["pedra", "perola", "broca", "frag", "essencia"]:
+			for m in ["pedra", "pedra_1", "pedra_2", "pedra_3", "pedra_4", "pedra_5", "pedra_6", "pedra_7", "pedra_8", "pedra_9", "pedra_10", "pedra_11", "pedra_12", "perola", "broca", "frag", "essencia", "selo"]:
 				save.save_data.mat[m] = int(save.save_data.mat.get(m, 0)) + 10
+			save.save_data.mat["pedra_1"] = int(save.save_data.mat.get("pedra", 0))
+			if not (save.save_data.get("gem", null) is Dictionary):
+				save.save_data["gem"] = {}
+			for g in ["dragao", "fenix", "tartaruga", "furia"]:
+				save.save_data.gem[g] = int(save.save_data.gem.get(g, 0)) + 5
 		"imortal":
 			save.save_data["dev_imortal"] = true
 		"energia":

@@ -44,9 +44,13 @@ func save() -> void:
 
 func get_total_stats() -> Dictionary:
 	var total := {"atk": 0, "def": 0, "vida": 0, "vel": 0, "crit": 0}
+	var forge := get_node_or_null("/root/ForgeSys")
 	for slot in equipped:
 		var item = equipped[slot]
 		if item is Dictionary and item.has("stats") and item.stats is Dictionary:
-			for k in item.stats:
-				total[k] = int(total.get(k, 0)) + int(item.stats[k])
+			var stats: Dictionary = item.stats
+			if forge != null and forge.has_method("effective_stats"):
+				stats = forge.effective_stats(item)
+			for k in stats:
+				total[k] = int(total.get(k, 0)) + int(stats[k])
 	return total

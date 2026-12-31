@@ -11,10 +11,10 @@ const TEXT := Color(0.92, 0.95, 1.0, 1.0)
 const MUTED := Color(0.70, 0.80, 0.90, 1.0)
 const GAIN := Color(0.38, 0.92, 0.52, 1.0)
 const LOSS := Color(0.96, 0.38, 0.42, 1.0)
-const PANEL_BG := Color(0.05, 0.08, 0.16, 0.80)
+const PANEL_BG := Color(0.05, 0.08, 0.16, 0.30)
 
 
-static func panel_box(alpha: float = 0.80) -> StyleBoxFlat:
+static func panel_box(alpha: float = 0.30) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.08, 0.16, alpha)
 	sb.border_color = CYAN
@@ -29,7 +29,7 @@ static func panel_box(alpha: float = 0.80) -> StyleBoxFlat:
 	return sb
 
 
-static func inner_box(alpha: float = 0.72) -> StyleBoxFlat:
+static func inner_box(alpha: float = 0.30) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.10, 0.18, alpha)
 	sb.border_color = Color(0.46, 0.90, 0.98, 0.55)

@@ -58,7 +58,7 @@ static func _title_size(node: Node) -> int:
 		return FONT_TITLE
 	if node is Label:
 		var text := (node as Label).text
-		if text in ["Mochila", "Forja", "Personagem", "Loteria", "Habilidades", "Missões", "Ranking", "Trajes", "Árvore da Linhagem", "Set"]:
+		if text in ["Mochila", "Forja", "Personagem", "Loteria", "Habilidades", "Missões", "Ranking", "Trajes", "Árvore da Linhagem", "Set", "Transmogrificação"]:
 			return FONT_TITLE
 	return FONT_BODY
 

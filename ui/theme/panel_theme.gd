@@ -12,7 +12,7 @@ const GOLD_BRIGHT := Color(1.0, 0.90, 0.55, 0.98)
 const TEXT := Color(0.96, 0.93, 0.84, 1.0)
 const TEXT_DIM := Color(0.78, 0.74, 0.66, 0.78)
 const PANEL_BG := Color(0.07, 0.08, 0.12, PANEL_ALPHA)
-const SCENE_DIM := Color(0.04, 0.05, 0.08, 0.42)
+const SCENE_DIM := Color(0.04, 0.05, 0.08, 0.16)
 
 static var _theme: Theme
 static var _grad_normal: Texture2D

@@ -3,6 +3,7 @@ extends Control
 ## Toda regra de custo/chance/consumo fica no ForgeSys; persistência no SaveManager.
 
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
+const SlotFactory := preload("res://ui/item_slot_factory.gd")
 
 var _item_index: int = -1
 var _fuse_level: int = 1
@@ -204,9 +205,11 @@ func _refresh_strip() -> void:
 		var data := ItemData.from_dict(inv[i], i)
 		if not data.is_equipment():
 			continue
-		var slot := SLOT_SCENE.instantiate() as ItemSlotButton
-		slot.custom_minimum_size = Vector2(56, 56)
-		slot.setup_item(data, i, "inv", i == _item_index)
+		var slot := SlotFactory.create()
+		if slot == null:
+			continue
+		slot.custom_minimum_size = Vector2(80, 80)
+		slot.call("setup_item", data, i, "inv", i == _item_index)
 		var idx := i
 		slot.pressed.connect(func() -> void:
 			_item_index = idx

@@ -2,6 +2,7 @@ extends RefCounted
 ## Materiais da Forja conforme o mapa v99 §3. Lê save.mat e save.gem. Não grava.
 
 const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Glyphs := preload("res://ui/icons/glyph_icons.gd")
 
 const STONES: Array[Dictionary] = [
 	{"id": "pedra_1", "nome": "Pedra +1", "icon": "pedra_1"},
@@ -24,6 +25,7 @@ const MATERIALS: Array[Dictionary] = [
 	{"id": "selo", "nome": "Selo Sagrado", "icon": "selo", "uso": "Bênção"},
 	{"id": "frag", "nome": "Fragmento Espiritual", "icon": "frag", "uso": "Refino e polimento"},
 	{"id": "essencia", "nome": "Essência Celestial", "icon": "essencia", "uso": "Evolução de raridade"},
+	{"id": "pedra_encaixada", "nome": "Pedra Encaixada", "icon": "pedra_encaixada", "uso": "Multiplica atributos do item"},
 	{"id": "frag_menor", "nome": "Fragmento Menor", "icon": "frit0", "uso": "Grau do item"},
 	{"id": "frag_medio", "nome": "Fragmento Médio", "icon": "frit1", "uso": "Grau do item"},
 	{"id": "frag_maior", "nome": "Fragmento Maior", "icon": "frit2", "uso": "Grau do item"},
@@ -53,6 +55,8 @@ static func qty(host: Node, id: String) -> int:
 
 
 static func icon_for(icon_id: String) -> Texture2D:
+	if icon_id == "pedra_encaixada":
+		return Glyphs.socket_stone_icon()
 	var tex := Icons.texture_for_material(icon_id)
 	if tex != null:
 		return tex

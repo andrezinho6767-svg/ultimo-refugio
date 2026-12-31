@@ -200,7 +200,7 @@ func _build() -> void:
 	right.add_child(mat_scroll)
 	_mat_grid = GridContainer.new()
 	_mat_grid.name = "MaterialGrid"
-	_mat_grid.columns = 3
+	_mat_grid.columns = 2
 	_mat_grid.add_theme_constant_override("h_separation", 6)
 	_mat_grid.add_theme_constant_override("v_separation", 6)
 	mat_scroll.add_child(_mat_grid)

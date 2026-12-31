@@ -42,6 +42,49 @@ static func node_icon(node_id: String) -> Texture2D:
 	return tex
 
 
+static func body_portrait(class_id: String) -> Texture2D:
+	var key := "body:%s" % class_id
+	if _cache.has(key):
+		return _cache[key]
+	var tint: Color = CLASS_TINT.get(class_id, Color(0.86, 0.72, 0.36))
+	var img := Image.create(96, 128, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	_paint_body(img, class_id, tint)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func monk_icon() -> Texture2D:
+	return body_portrait("monk")
+
+
+static func socket_stone_icon() -> Texture2D:
+	var key := "pedra-encaixada"
+	if _cache.has(key):
+		return _cache[key]
+	var tex := _draw_badge(key, Color(0.72, 0.86, 1.0), 2, "encaixe")
+	_cache[key] = tex
+	return tex
+
+
+static func gem_grade_icon(gem_id: String, grade: int) -> Texture2D:
+	var key := "gem:%s:%d" % [gem_id, grade]
+	if _cache.has(key):
+		return _cache[key]
+	var tint := Color(0.86, 0.42, 0.28)
+	match gem_id:
+		"fenix":
+			tint = Color(0.98, 0.72, 0.28)
+		"tartaruga":
+			tint = Color(0.42, 0.78, 0.56)
+		"furia":
+			tint = Color(0.92, 0.38, 0.32)
+	var tex := _draw_badge(key, tint, clampi(grade, 0, 2), "%s%d" % [gem_id, grade])
+	_cache[key] = tex
+	return tex
+
+
 static func traje_icon(traje_id: String) -> Texture2D:
 	var key := "traje:%s" % traje_id
 	if _cache.has(key):
@@ -144,6 +187,58 @@ static func _fill_poly(img: Image, pts: Array, col: Color) -> void:
 		for x in 64:
 			if _inside(Vector2(x, y), pts):
 				img.set_pixel(x, y, col)
+
+
+static func _paint_body(img: Image, class_id: String, tint: Color) -> void:
+	var dark := Color(tint.r * 0.35, tint.g * 0.35, tint.b * 0.35, 0.95)
+	var gold := Color(0.92, 0.76, 0.34, 0.95)
+	# Cabeça e tronco
+	_fill_ellipse(img, 48, 28, 14, 16, tint)
+	_fill_ellipse(img, 48, 68, 22, 28, dark)
+	# Pernas
+	_fill_rect_wh(img, 34, 92, 10, 28, dark)
+	_fill_rect_wh(img, 52, 92, 10, 28, dark)
+	match class_id:
+		"warrior":
+			_fill_rect_wh(img, 28, 48, 40, 10, gold)
+			_fill_rect_wh(img, 62, 40, 8, 52, gold)
+		"archer":
+			_fill_ellipse(img, 48, 24, 16, 10, Color(0.28, 0.52, 0.30, 0.95))
+			_fill_rect_wh(img, 66, 36, 6, 46, gold)
+		"ninja":
+			_fill_rect_wh(img, 32, 22, 32, 10, Color(0.08, 0.10, 0.16, 0.95))
+			_fill_rect_wh(img, 30, 34, 36, 6, Color(0.16, 0.28, 0.52, 0.95))
+			_fill_rect_wh(img, 64, 48, 5, 40, Color(0.72, 0.78, 0.88, 0.95))
+		"trojan":
+			_fill_rect_wh(img, 30, 14, 8, 16, gold)
+			_fill_rect_wh(img, 58, 14, 8, 16, gold)
+			_fill_rect_wh(img, 26, 50, 44, 18, Color(0.18, 0.34, 0.62, 0.95))
+		"taoist":
+			_fill_ellipse(img, 48, 70, 26, 30, Color(0.22, 0.52, 0.48, 0.9))
+			_fill_rect_wh(img, 44, 40, 8, 36, gold)
+		"monk":
+			_fill_rect_wh(img, 30, 50, 36, 8, gold)
+			_fill_ellipse(img, 48, 72, 20, 22, Color(0.92, 0.86, 0.62, 0.9))
+		_:
+			_fill_rect_wh(img, 30, 50, 36, 8, gold)
+
+
+static func _fill_ellipse(img: Image, cx: int, cy: int, rx: int, ry: int, col: Color) -> void:
+	for y in range(cy - ry, cy + ry + 1):
+		for x in range(cx - rx, cx + rx + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			var nx := float(x - cx) / float(maxi(rx, 1))
+			var ny := float(y - cy) / float(maxi(ry, 1))
+			if nx * nx + ny * ny <= 1.0:
+				img.set_pixel(x, y, col)
+
+
+static func _fill_rect_wh(img: Image, x: int, y: int, w: int, h: int, col: Color) -> void:
+	for yy in range(y, y + h):
+		for xx in range(x, x + w):
+			if xx >= 0 and yy >= 0 and xx < img.get_width() and yy < img.get_height():
+				img.set_pixel(xx, yy, col)
 
 
 static func _inside(p: Vector2, pts: Array) -> bool:

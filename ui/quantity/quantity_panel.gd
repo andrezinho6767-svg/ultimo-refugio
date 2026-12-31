@@ -93,8 +93,8 @@ func _apply_modal_style() -> void:
 	var panel := get_node_or_null("Panel") as Panel
 	if panel == null:
 		return
-	var box := ThemeKit.panel_box(0.92)
-	box.bg_color = Color(0.09, 0.09, 0.12, 0.92)
+	var box := ThemeKit.panel_box(0.30)
+	box.bg_color = Color(0.09, 0.09, 0.12, 0.30)
 	panel.add_theme_stylebox_override("panel", box)
 	modulate = Color.WHITE
 	self_modulate = Color.WHITE

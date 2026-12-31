@@ -3,6 +3,7 @@ extends RefCounted
 ## Referência: descrições do dono. Sem fotos neste bloco.
 
 const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Glyphs := preload("res://ui/icons/glyph_icons.gd")
 
 const STYLES := {
 	"warrior": {
@@ -90,7 +91,14 @@ static func frame_of(class_id: String) -> Color:
 
 
 static func icon_of(class_id: String) -> Texture2D:
-	return Icons.texture_for_class(class_id)
+	var tex := Icons.texture_for_class(class_id)
+	if tex != null:
+		return tex
+	return Glyphs.body_portrait(class_id)
+
+
+static func portrait_of(class_id: String) -> Texture2D:
+	return Glyphs.body_portrait(class_id)
 
 
 static func current_class(host: Node) -> String:

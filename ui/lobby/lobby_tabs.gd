@@ -260,6 +260,9 @@ func _show_panel(tab_id: String) -> void:
 	_panel_host.visible = true
 	_panel.visible = true
 	_layout_panel()
+	_panel.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_panel, "modulate:a", 1.0, 0.16)
 	match tab_id:
 		"jogar":
 			_fill_jogar()
@@ -376,14 +379,19 @@ func _fill_loja() -> void:
 	_body.text = "\n".join(lines)
 	_status.text = _shop_msg
 	var shop := get_node_or_null("/root/Shop")
-	if shop != null and shop.get("stock") is Array:
+	if shop == null:
+		_status.text = "Loja indisponível: o autoload Shop não está nesta cena."
+	elif shop.get("stock") is Array:
 		var stock: Array = shop.get("stock")
+		if stock.is_empty():
+			_status.text = "Estoque vazio no momento."
 		for i in stock.size():
 			var it: Dictionary = stock[i]
 			var row := HBoxContainer.new()
 			var lbl := Label.new()
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			lbl.text = "%s  —  %s ouro" % [str(it.get("nome", "?")), str(it.get("preco", 0))]
+			lbl.add_theme_font_size_override("font_size", 17)
 			lbl.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
 			row.add_child(lbl)
 			var buy := Button.new()
@@ -403,12 +411,14 @@ func _fill_loja() -> void:
 	if catalog is Dictionary:
 		var cap := Label.new()
 		cap.text = "Catálogo base (shop.json)"
+		cap.add_theme_font_size_override("font_size", 17)
 		cap.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
 		_extra.add_child(cap)
 		for it in catalog.get("itens", []):
 			if it is Dictionary:
 				var l := Label.new()
 				l.text = "• %s — %s %s" % [str(it.get("nome", "?")), str(it.get("preco", 0)), str(it.get("moeda", "ouro"))]
+				l.add_theme_font_size_override("font_size", 16)
 				l.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
 				_extra.add_child(l)
 	var full := _action_btn("Abrir Loja completa")
@@ -578,7 +588,7 @@ func _fill_spirit() -> void:
 			var b := _action_btn("Infundir %s no 1º item" % attr.to_upper())
 			b.pressed.connect(func() -> void: _do_spirit(0, attr))
 	var forge_btn := _action_btn("Abrir Ferreiro")
-	forge_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_FORGE, "Ferreiro"))
+	forge_btn.pressed.connect(func() -> void: open_tab("ferreiro"))
 
 
 func _fill_cronicas() -> void:

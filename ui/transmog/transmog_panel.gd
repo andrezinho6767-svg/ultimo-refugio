@@ -69,7 +69,7 @@ func refresh() -> void:
 		_portrait.texture = Palette.icon_of(_selected)
 		_portrait.modulate = style.get("tint", Color.WHITE)
 	if _portrait_btn != null:
-		_portrait_btn.icon = Palette.icon_of(_selected)
+		_portrait_btn.icon = Palette.portrait_of(_selected)
 		_portrait_btn.text = ""
 		ThemeKit.style_button(_portrait_btn, true)
 	_fill_cards()
@@ -185,7 +185,7 @@ func _fill_cards() -> void:
 		card.name = "ClassCard_%s" % class_id
 		card.custom_minimum_size = Vector2(140, 92)
 		card.text = str(style.get("nome", class_id))
-		card.icon = Palette.icon_of(class_id)
+		card.icon = Palette.portrait_of(class_id)
 		card.expand_icon = true
 		card.pressed.connect(select_class.bind(class_id))
 		ThemeKit.style_button(card, class_id == _selected)

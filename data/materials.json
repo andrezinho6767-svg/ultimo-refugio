@@ -5,14 +5,16 @@
   "ouro_por_nivel": 60,
   "PEDRA_CUSTO": [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   "PEDRA_FUSAO": [10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  "PD_PRECO": [500, 2000, 6000, 18000, 50000],
+  "PD_PRECO_nota": "v99 seção 3.1: preços de compra das Pedras +1 a +5, em ouro.",
   "chave_pedra_mais_1": "pedra",
   "alias_pedra_mais_1": "pedra_1",
   "pedras": {
-    "+1": {"id": "pedra", "alias": "pedra_1", "nome": "Pedra +1", "nivel": 1, "fusao": 10, "ouro_upgrade": 60, "custo_refino": 2},
-    "+2": {"id": "pedra_2", "nome": "Pedra +2", "nivel": 2, "fusao": 3, "ouro_upgrade": 120, "custo_refino": 1},
-    "+3": {"id": "pedra_3", "nome": "Pedra +3", "nivel": 3, "fusao": 3, "ouro_upgrade": 180, "custo_refino": 1},
-    "+4": {"id": "pedra_4", "nome": "Pedra +4", "nivel": 4, "fusao": 3, "ouro_upgrade": 240, "custo_refino": 1},
-    "+5": {"id": "pedra_5", "nome": "Pedra +5", "nivel": 5, "fusao": 3, "ouro_upgrade": 300, "custo_refino": 1},
+    "+1": {"id": "pedra", "alias": "pedra_1", "nome": "Pedra +1", "nivel": 1, "fusao": 10, "ouro_upgrade": 60, "custo_refino": 2, "preco_compra": 500},
+    "+2": {"id": "pedra_2", "nome": "Pedra +2", "nivel": 2, "fusao": 3, "ouro_upgrade": 120, "custo_refino": 1, "preco_compra": 2000},
+    "+3": {"id": "pedra_3", "nome": "Pedra +3", "nivel": 3, "fusao": 3, "ouro_upgrade": 180, "custo_refino": 1, "preco_compra": 6000},
+    "+4": {"id": "pedra_4", "nome": "Pedra +4", "nivel": 4, "fusao": 3, "ouro_upgrade": 240, "custo_refino": 1, "preco_compra": 18000},
+    "+5": {"id": "pedra_5", "nome": "Pedra +5", "nivel": 5, "fusao": 3, "ouro_upgrade": 300, "custo_refino": 1, "preco_compra": 50000},
     "+6": {"id": "pedra_6", "nome": "Pedra +6", "nivel": 6, "fusao": 3, "ouro_upgrade": 360, "custo_refino": 1},
     "+7": {"id": "pedra_7", "nome": "Pedra +7", "nivel": 7, "fusao": 3, "ouro_upgrade": 420, "custo_refino": 1},
     "+8": {"id": "pedra_8", "nome": "Pedra +8", "nivel": 8, "fusao": 3, "ouro_upgrade": 480, "custo_refino": 1},
@@ -22,10 +24,10 @@
     "+12": {"id": "pedra_12", "nome": "Pedra +12", "nivel": 12, "fusao": 0, "ouro_upgrade": 720, "custo_refino": 1}
   },
   "gemas": {
-    "dragao": {"id": "dragao", "nome": "Gema do Dragão", "tipo": "atk_fisico", "bonus": 0.08, "stat": "atk", "descricao": "Ataque físico"},
-    "fenix": {"id": "fenix", "nome": "Gema da Fênix", "tipo": "atk_magico", "bonus": 0.1, "stat": "atk", "descricao": "Ataque mágico"},
-    "tartaruga": {"id": "tartaruga", "nome": "Gema da Tartaruga", "tipo": "reducao", "bonus": 0.06, "stat": "def", "descricao": "Redução de dano"},
-    "furia": {"id": "furia", "nome": "Gema da Fúria", "tipo": "crit", "bonus": 0.05, "stat": "crit", "descricao": "Chance crítica"}
+    "dragao": {"id": "dragao", "nome": "Gema do Dragão", "tipo": "atk_fisico", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk", "descricao": "Ataque físico"},
+    "fenix": {"id": "fenix", "nome": "Gema da Fênix", "tipo": "atk_magico", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk", "descricao": "Ataque mágico"},
+    "tartaruga": {"id": "tartaruga", "nome": "Gema da Tartaruga", "tipo": "reducao", "bonus": 0.02, "bonus_grau": [0.02, 0.04, 0.06], "stat": "def", "descricao": "Redução de dano"},
+    "furia": {"id": "furia", "nome": "Gema da Fúria", "tipo": "crit", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "crit", "descricao": "Chance crítica"}
   },
   "materiais": {
     "broca": {"id": "broca", "nome": "Broca Estelar", "uso": "Abrir soquete (máx 2 por item)", "custo_por_soquete": 1},

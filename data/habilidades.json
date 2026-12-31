@@ -1,0 +1,180 @@
+{
+  "versao": "v99",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seções 1.2, 1.3 e 1.4",
+  "classes_ativas": ["warrior", "trojan", "archer", "taoist", "ninja"],
+  "monk_omitido": {
+    "motivo": "O dono decidiu manter 5 classes, sem Monk.",
+    "mapa": {
+      "ofensiva": "Palma do Vazio",
+      "defensiva": "Sino Dourado",
+      "mobilidade": "Salto da Garça",
+      "passiva": "Corpo Iluminado",
+      "passiva_atributo": "defesa",
+      "passiva_niveis": [10, 20, 35]
+    }
+  },
+  "nivel_max": 3,
+  "nivel_min": 0,
+  "slots": ["ofensiva", "defensiva", "mobilidade", "passiva"],
+  "slot_nomes": {
+    "ofensiva": "Ofensiva",
+    "defensiva": "Defensiva",
+    "mobilidade": "Mobilidade",
+    "passiva": "Passiva"
+  },
+  "pontos": {
+    "formula": "nivel_da_conta + 2 - soma_de_todos_os_niveis_de_skill",
+    "bonus_inicial": 2,
+    "origem": "v99 secao 1.2"
+  },
+  "nivel_conta": {
+    "formula": "1 + floor(sqrt(xp / 40))",
+    "xp_divisor": 40,
+    "origem": "v99 secao 1.4",
+    "nota": "A fórmula fica disponível em nivel_de_xp(). O nível usado nos pontos é o nível já gravado no save/Progression, para não brigar com a curva atual do protótipo."
+  },
+  "tipos": {
+    "ofensiva": {
+      "indice": 0,
+      "tipo": "dano_area",
+      "energia": 35,
+      "cd": 6,
+      "dano": [3, 4.5, 6],
+      "alcance": [100, 135, 180],
+      "explosao_elemental_no_nivel": 3,
+      "origem": "v99 secao 1.2"
+    },
+    "defensiva": {
+      "indice": 1,
+      "tipo": "reducao_dano",
+      "energia": 30,
+      "cd": 12,
+      "reducao": [0.60, 0.70, 0.80],
+      "duracao": [3, 4, 5],
+      "origem": "v99 secao 1.2"
+    },
+    "mobilidade": {
+      "indice": 2,
+      "tipo": "avanco",
+      "energia": 20,
+      "cd": 4,
+      "avanco": [90, 130, 180],
+      "invulneravel_s_no_nivel": 3,
+      "invulneravel_s": 1,
+      "origem": "v99 secao 1.2"
+    },
+    "passiva": {
+      "indice": 3,
+      "tipo": "passiva",
+      "energia": 0,
+      "cd": 0,
+      "origem": "v99 secao 1.2"
+    }
+  },
+  "nota_niveis": "A tabela do mapa lista efeitos por nível (0/1/2). No slot o nível vai de 0 a 3; nível 0 é bloqueado e os níveis 1/2/3 usam os três valores da tabela. 'nível 2' do texto (explosão elemental / invulnerável) corresponde ao terceiro valor, ou seja, nível 3 do slot.",
+  "recurso": {
+    "nome": "energia",
+    "alias_combate": "mana",
+    "origem": "v99 secao 1.2",
+    "nota": "O mapa chama o custo de energia. No combate atual o mesmo pool é a mana do SkillSystem/ManaSys. A energia de campanha de data/energy.json não é gasta aqui."
+  },
+  "mana_por_classe": {
+    "warrior": {"max": 110.0, "regen": 4.5, "origem": "repo SkillSystem.CLASS_MANA"},
+    "trojan": {"max": 100.0, "regen": 6.0, "origem": "repo SkillSystem.CLASS_MANA"},
+    "archer": {"max": 100.0, "regen": 5.0, "origem": "repo SkillSystem.CLASS_MANA"},
+    "ninja": {"max": 100.0, "regen": 5.5, "origem": "repo SkillSystem.CLASS_MANA"},
+    "taoist": {"max": 130.0, "regen": 5.0, "origem": "repo SkillSystem.CLASS_MANA"}
+  },
+  "classes": {
+    "warrior": {
+      "nome": "Warrior",
+      "skills": {
+        "ofensiva": {"id": "golpe_do_dragao", "nome": "Golpe do Dragão", "origem": "v99 secao 1.2"},
+        "defensiva": {"id": "muralha_de_bronze", "nome": "Muralha de Bronze", "origem": "v99 secao 1.2"},
+        "mobilidade": {"id": "investida", "nome": "Investida", "origem": "v99 secao 1.2"},
+        "passiva": {
+          "id": "vigor_do_general",
+          "nome": "Vigor do General",
+          "atributo": "vida",
+          "valores": [40, 80, 140],
+          "origem": "v99 secao 1.2"
+        }
+      }
+    },
+    "trojan": {
+      "nome": "Trojan",
+      "skills": {
+        "ofensiva": {"id": "ciclone_duplo", "nome": "Ciclone Duplo", "origem": "v99 secao 1.2"},
+        "defensiva": {"id": "guarda_cruzada", "nome": "Guarda Cruzada", "origem": "v99 secao 1.2"},
+        "mobilidade": {"id": "salto_feroz", "nome": "Salto Feroz", "origem": "v99 secao 1.2"},
+        "passiva": {
+          "id": "furia_dupla",
+          "nome": "Fúria Dupla",
+          "atributo": "ataque_pct",
+          "valores": [0.06, 0.12, 0.20],
+          "origem": "v99 secao 1.2"
+        }
+      }
+    },
+    "archer": {
+      "nome": "Archer",
+      "skills": {
+        "ofensiva": {"id": "chuva_de_flechas", "nome": "Chuva de Flechas", "origem": "v99 secao 1.2"},
+        "defensiva": {"id": "veu_de_folhas", "nome": "Véu de Folhas", "origem": "v99 secao 1.2"},
+        "mobilidade": {"id": "recuo_agil", "nome": "Recuo Ágil", "direcao": "recuo", "origem": "v99 secao 1.2"},
+        "passiva": {
+          "id": "mira_serena",
+          "nome": "Mira Serena",
+          "atributo": "critico_pct",
+          "valores": [0.06, 0.12, 0.20],
+          "origem": "v99 secao 1.2"
+        }
+      }
+    },
+    "taoist": {
+      "nome": "Taoist",
+      "skills": {
+        "ofensiva": {"id": "tempestade_de_selos", "nome": "Tempestade de Selos", "origem": "v99 secao 1.2"},
+        "defensiva": {"id": "escudo_arcano", "nome": "Escudo Arcano", "origem": "v99 secao 1.2"},
+        "mobilidade": {"id": "passo_etereo", "nome": "Passo Etéreo", "origem": "v99 secao 1.2"},
+        "passiva": {
+          "id": "fluxo_espiritual",
+          "nome": "Fluxo Espiritual",
+          "atributo": "ataque_pct",
+          "valores": [0.06, 0.12, 0.20],
+          "origem": "v99 secao 1.2"
+        }
+      }
+    },
+    "ninja": {
+      "nome": "Ninja",
+      "skills": {
+        "ofensiva": {"id": "leque_de_sombras", "nome": "Leque de Sombras", "origem": "v99 secao 1.2"},
+        "defensiva": {"id": "cortina_de_fumaca", "nome": "Cortina de Fumaça", "origem": "v99 secao 1.2"},
+        "mobilidade": {"id": "passo_fantasma", "nome": "Passo Fantasma", "origem": "v99 secao 1.2"},
+        "passiva": {
+          "id": "lamina_silenciosa",
+          "nome": "Lâmina Silenciosa",
+          "atributo": "velocidade",
+          "valores": [10, 20, 35],
+          "origem": "v99 secao 1.2"
+        }
+      }
+    }
+  },
+  "metamorfose": {
+    "origem": "v99 secao 1.3",
+    "furia_max": 100,
+    "furia_para_ativar": 100,
+    "duracao_s": 10,
+    "cura_vida_max": 0.30,
+    "ganho_furia_por_kill": 5,
+    "origem_ganho_furia": "repo data/fury.json ganho_por_golpe; o mapa diz que a barra enche com kills e não informa o ganho por kill",
+    "formas": [
+      {"evo": 0, "nome": "Espírito do Tigre", "cor": "#ffa53b", "mult_dano": 1.5, "mult_vel": 1.15},
+      {"evo": 1, "nome": "Dragão Celestial", "cor": "#7ff3ff", "mult_dano": 2.0, "mult_vel": 1.25},
+      {"evo": 2, "nome": "Fênix Ancestral", "cor": "#ffe066", "mult_dano": 2.5, "mult_vel": 1.35},
+      {"evo": 3, "nome": "Divindade Primordial", "cor": "#ff4df0", "mult_dano": 3.2, "mult_vel": 1.5}
+    ]
+  }
+}

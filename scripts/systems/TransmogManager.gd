@@ -24,19 +24,29 @@ var _ponte_ligada: bool = false
 
 
 func _ready() -> void:
+	_instancia = self
 	ligar_ponte()
 
 
 static func obter() -> Node:
 	if _instancia != null and is_instance_valid(_instancia):
+		_instancia.ligar_ponte()
 		return _instancia
 	var t := Engine.get_main_loop() as SceneTree
 	if t != null and t.root != null:
 		var n := t.root.get_node_or_null("TransmogManager")
 		if n != null and n.get_script() == load(_SELF_PATH):
 			_instancia = n
+			_instancia.ligar_ponte()
 			return _instancia
 	_instancia = load(_SELF_PATH).new()
+	_instancia.name = "TransmogManager"
+	if t != null and t.root != null and _instancia.get_parent() == null:
+		if t.root.is_inside_tree():
+			t.root.add_child.call_deferred(_instancia)
+		else:
+			t.root.add_child.call_deferred(_instancia)
+	_instancia.ligar_ponte()
 	return _instancia
 
 
@@ -46,21 +56,49 @@ func configurar(save_ref: Node = null) -> void:
 
 
 func ligar_ponte() -> void:
-	if _ponte_ligada:
-		return
+	var t := Engine.get_main_loop() as SceneTree
+	if t != null and not t.node_added.is_connected(_on_node_added):
+		t.node_added.connect(_on_node_added)
 	var bridge := _bridge()
 	if bridge == null or not bridge.has_signal("transmog_changed"):
+		_ponte_ligada = false
 		return
-	if not bridge.transmog_changed.is_connected(_on_bridge_transmog):
-		bridge.transmog_changed.connect(_on_bridge_transmog)
+	conectar_emissor(bridge)
 	_ponte_ligada = true
+
+
+func conectar_emissor(emissor: Node) -> void:
+	if emissor == null or not emissor.has_signal("transmog_changed"):
+		return
+	if not emissor.transmog_changed.is_connected(_on_bridge_transmog):
+		emissor.transmog_changed.connect(_on_bridge_transmog)
+
+
+func _on_node_added(node: Node) -> void:
+	if node == null:
+		return
+	if node.has_signal("transmog_changed"):
+		conectar_emissor(node)
+	if str(node.name) == "TransmogBridge" or str(node.name) == "VisualThemeBoot":
+		ligar_ponte()
 
 
 func _bridge() -> Node:
 	var t := Engine.get_main_loop() as SceneTree
 	if t == null or t.root == null:
 		return null
-	return t.root.get_node_or_null("VisualThemeBoot/TransmogBridge")
+	var direto := t.root.get_node_or_null("VisualThemeBoot/TransmogBridge")
+	if direto != null:
+		return direto
+	if t.current_scene != null:
+		var local := t.current_scene.get_node_or_null("VisualThemeBoot/TransmogBridge")
+		if local != null:
+			return local
+	var achados := t.root.find_children("TransmogBridge", "", true, false)
+	for n in achados:
+		if n != null and n.has_signal("transmog_changed"):
+			return n
+	return null
 
 
 func _on_bridge_transmog(classe: String, estilo: String) -> void:

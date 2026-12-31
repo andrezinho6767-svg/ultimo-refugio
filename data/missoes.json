@@ -5,7 +5,16 @@
     "hora": 0,
     "fuso": "utc",
     "origem": "escolhido",
-    "nota": "O mapa não define a hora do reset diário. Semanais não existem na seção 7; este catálogo não sorteia missões semanais."
+    "nota": "O mapa não define a hora do reset diário nem o início da semana. Semanais não existem na seção 7 e entram como extensão escolhida."
+  },
+  "tipos_objetivo": {
+    "kills": {"origem": "v99 secao 7.1"},
+    "boss": {"origem": "v99 secao 7.1"},
+    "fase": {"origem": "v99 secao 7.1"},
+    "forja": {"origem": "v99 secao 7.2"},
+    "vende": {"origem": "v99 secao 7.1"},
+    "ouro_gasto": {"origem": "escolhido", "nota": "O pedido pede objetivo de gastar ouro; a seção 7 não tem essa meta."},
+    "consumivel": {"origem": "escolhido", "nota": "O pedido pede objetivo de usar consumíveis; a seção 7 não tem essa meta."}
   },
   "diarias": [
     {"id": "kills", "texto": "Derrotar 100 inimigos", "tipo": "kills", "meta": 100, "premio": {"ouro": 150}, "origem": "v99 secao 7.1"},
@@ -73,7 +82,35 @@
     "vender": "vende",
     "venda": "vende",
     "vitorias": "vitoria",
-    "vitoria_arena": "arena"
+    "vitoria_arena": "arena",
+    "gastar": "ouro_gasto",
+    "ouro": "ouro_gasto",
+    "gastar_ouro": "ouro_gasto",
+    "pocao": "consumivel",
+    "consumiveis": "consumivel",
+    "usar_consumivel": "consumivel"
+  },
+  "semanais": {
+    "origem": "escolhido",
+    "nota": "A seção 7 do mapa não define missões semanais. Pool, sorteio, pontos e baú foram escolhidos para o dono validar.",
+    "quantidade": 3,
+    "inicio_semana": "segunda",
+    "pontos_por_diaria": 1,
+    "pontos_por_semanal": 2,
+    "bau": {
+      "pontos": 8,
+      "premio": {"ouro": 300, "cristais": 5},
+      "origem": "escolhido"
+    },
+    "pool": [
+      {"id": "sem_kills", "texto": "Derrotar 700 inimigos na semana", "tipo": "kills", "meta": 700, "premio": {"ouro": 400}, "origem": "escolhido"},
+      {"id": "sem_boss", "texto": "Vencer 7 chefes na semana", "tipo": "boss", "meta": 7, "premio": {"cristais": 25}, "origem": "escolhido"},
+      {"id": "sem_forja", "texto": "Forjar ou refinar 20 vezes na semana", "tipo": "forja", "meta": 20, "premio": {"ouro": 200}, "origem": "escolhido"},
+      {"id": "sem_fase", "texto": "Chegar à fase 4 na semana", "tipo": "fase", "meta": 4, "modo": "alcance", "premio": {"ouro": 150}, "origem": "escolhido"},
+      {"id": "sem_ouro", "texto": "Gastar 500 de ouro na semana", "tipo": "ouro_gasto", "meta": 500, "premio": {"ouro": 80}, "origem": "escolhido"},
+      {"id": "sem_consumivel", "texto": "Usar 10 consumíveis na semana", "tipo": "consumivel", "meta": 10, "premio": {"ouro": 100}, "origem": "escolhido"},
+      {"id": "sem_arena", "texto": "Vencer a arena 3 vezes na semana", "tipo": "arena", "meta": 3, "premio": {"cristais": 15}, "origem": "escolhido"}
+    ]
   },
   "nota_gemas": "O mapa cita gema com grau (dragão-0, tartaruga-1, dragão-2). O save desta base guarda gemas por tipo (dragao, fenix, tartaruga, furia). A entrega usa o tipo; o grau fica registrado no prêmio."
 }

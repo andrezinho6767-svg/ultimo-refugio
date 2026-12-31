@@ -70,7 +70,7 @@ func max_nivel() -> int:
 
 
 func bonus_por_nivel() -> float:
-	return float(data.get("bonus_por_nivel", 0.03))
+	return float(data.get("QUALIDADE_BONUS", data.get("bonus_por_nivel", 0.05)))
 
 
 func nome_de_nivel(nivel: int) -> String:
@@ -107,15 +107,9 @@ func custo_proximo(item: Dictionary) -> Dictionary:
 	var atual := nivel_de(item)
 	if atual >= max_nivel():
 		return {}
-	var prox := atual + 1
-	var row: Variant = data.get("custos", {}).get(str(prox), {})
-	if row is Dictionary and not (row as Dictionary).is_empty():
-		return {
-			"frag": int(row.get("frag", 2 * prox)),
-			"jade": int(row.get("jade", 5 + 3 * atual)),
-			"ouro": int(row.get("ouro", 50 * prox)),
-		}
-	return {"frag": 2 * prox, "jade": 5 + 3 * atual, "ouro": 50 * prox}
+	# v99 seção 3.7: Jade = 5×(N+1), Fragmentos = 20×(N+1), N = nível atual.
+	var passo := atual + 1
+	return {"jade": 5 * passo, "frag": 20 * passo}
 
 
 func chance_proximo(_item: Dictionary) -> float:
@@ -139,9 +133,13 @@ func bonus_item(item: Dictionary) -> Dictionary:
 
 
 func aplicar_em_stats(stats: Dictionary, item: Dictionary) -> Dictionary:
+	# v99 seção 3.7: +5% vida e dano por nível. Dano = atk.
 	var out: Dictionary = stats.duplicate(true)
 	var mult := multiplicador(item)
+	var alvos: Array = data.get("bonus_atributos", ["atk", "vida", "hp", "dano"])
 	for k in out:
+		if not alvos.has(str(k)):
+			continue
 		var v: Variant = out[k]
 		if v is int or v is float:
 			out[k] = int(roundf(float(v) * mult)) if float(v) >= 1.0 else float(v) * mult
@@ -203,7 +201,7 @@ func aplicar(item: Dictionary) -> Dictionary:
 	var rolou := _roll()
 	if not Pay.pay(custos, "qualidade"):
 		sem_recurso.emit(custos.duplicate(true), Pay.missing(custos))
-		return _emit_falha("sem_recurso", "Não foi possível debitar Jade, Fragmentos e ouro", item, {"custos": custos})
+		return _emit_falha("sem_recurso", "Não foi possível debitar Jade e Fragmentos", item, {"custos": custos})
 	if rolou > chance:
 		var res_falha := {
 			"success": false, "ok": false, "motivo": "chance",

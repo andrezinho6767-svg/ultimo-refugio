@@ -1,85 +1,23 @@
 # Managers de item v99
 
-O arquivo `Ultimo-Refugio_Mapa-Completo-Sistemas.md` não estava neste ambiente
-(`/workspace/artifacts`, `/opt/cursor/artifacts`, uploads, branches do repositório).
-Os valores abaixo estão marcados com a origem usada.
+Fonte: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
-Nenhum destes managers é autoload. `project.godot` não foi alterado.
-Uso:
+Sem autoload. `BencaoManager.obter()` e equivalentes criam a instância se o nó não existir.
 
-```
-var bencao = load("res://scripts/systems/BencaoManager.gd").obter()
-```
+## 3.6 Bênção
+`BENCAO = [0, 1, 3, 5, 7]`. Custos: 1/2/3/4 Selos e 200/400/600/800 ouro. Teto bênção + tartaruga: 60%.
 
-`obter()` devolve `/root/<Nome>` se um dia o autoload for registrado; senão cria
-uma instância sob demanda.
+## 3.7 Polimento
+`QUALIDADE_BONUS = 0.05` em vida e dano. `QUALIDADE_MAX = 5`. Jade `5×(N+1)`, Fragmentos `20×(N+1)`. A seção 3.7 não nomeia os níveis; Bronze…Supremo é rótulo de exibição pedido pelo dono.
 
-Registro futuro sugerido (não feito aqui):
+## 3.8 Refino
+atk +3, def +3, vida +15, vel +2. Máximo 20. Fragmentos `1+floor(q/4)`, ouro `100×(q+1)`.
 
-```
-BencaoManager="*res://scripts/systems/BencaoManager.gd"
-QualidadeManager="*res://scripts/systems/QualidadeManager.gd"
-RefinoManager="*res://scripts/systems/RefinoManager.gd"
-EvolucaoManager="*res://scripts/systems/EvolucaoManager.gd"
-SetManager="*res://scripts/systems/SetManager.gd"
-```
+## 3.10 Evolução
+Só r=5. +9/1000 XP/3 essências; +11/4000/8; +12/12000/20. `mult_evo = [1, 1.35, 1.8, 2.5]`.
 
-Pagamento atômico: `ItemUpgradePay` usa `EconomyManager.can_afford` / `spend_many`
-para ouro, jade, frag, essência e frag_maior. Selo e pérola saem de `save.mat`.
+## 2.2 / 2.3
+Raridades Comum…Primordial e fórmula com flat, PD_BONUS, REFINOS e star. Estrelas (3.9) só entram na leitura da fórmula.
 
-## Bênção
-
-Campo do item: `bencao` (0..4).
-
-| Passo | Selos | Ouro | Redução acumulada | Origem |
-| --- | --- | --- | --- | --- |
-| 0→1 | 1 | 200 | 2% | custos PR #4; 2% de `data/blessing.json` |
-| 1→2 | 1 | 400 | 4% | PR #4 / blessing.json |
-| 2→3 | 2 | 600 | 6% | PR #4 / blessing.json |
-| 3→4 | 2 | 800 | 8% | PR #4 / blessing.json |
-
-O PR #4 aplicava +2% def e vida. Aqui a bênção reduz dano, como pedido.
-Teto do personagem: 40% (escolhido). Chance 1.0 (escolhido), RNG semeável.
-
-API: `aplicar`, `aplicar_no_inventario`, `bonus_item`, `bonus_personagem`,
-`aplicar_reducao`, `preview`, `set_rng_seed`.
-
-## Qualidade
-
-Campo: `qualidade_nivel`, `qualidade_nome`, `qualidade` (int, compatível com ForgeSys).
-
-| Nível | Nome | Origem |
-| --- | --- | --- |
-| 0 | Bronze | escolhido |
-| 1 | Prata | escolhido |
-| 2 | Ouro | escolhido |
-| 3 | Platina | escolhido |
-| 4 | Diamante | escolhido |
-| 5 | Supremo | pedido do dono; máximo 5 em `data/materials.json` |
-
-Custos (PR #4 polimento): frag 2/4/6/8/10, jade 5/8/12/16/20, ouro 50/100/150/200/250.
-Bônus: +3% em todos os stats por nível (PR #4). `ForgeSys.upgrade_quality` continua
-cobrando só 2 Fragmentos; este manager é o caminho Jade + Fragmentos.
-
-## Refino espiritual
-
-Campo: `espiritual.{atk,def,vida,vel}` e espelho `esp_atk` etc.
-
-Máximo 20. +1 flat por nível. Custo: 1 essência e ouro `50 + 30 * nível_atual` (PR #4
-e `data/materials.json`). `ForgeSys.forge_spiritual` ainda para em 10.
-
-## Evolução
-
-Cadeia Divino (7) → Celestial (8) → Ancestral (9) → Primordial (10). Valores do PR #6.
-Nível 8 Transcendente vira Celestial e conserva mult 2.70.
-Fórmula de leitura: `(base + 8%*base*plus + flat*plus) * mult_evo` (PR #3).
-
-`SaveManager` ainda prende `forge` em 12. O passo Primordial pede +15; o manager lê
-`forge`, `plus` e `compose`.
-
-## Sets
-
-Limiares 3/5/8 (pedido desta mensagem). Bônus de 3 peças do `data/sets.json` original.
-Bônus de 5/8 e lista de 8 peças da Fênix/Tartaruga: escolhidos.
-Seis peças do Dragão vêm de `data/items_generated.json`.
-Bônus por raridade: multiplica o limiar pelo `mult_evo` da peça mais fraca (escolhido).
+## 2.4 Sets
+`effR = raridade + evo`. Limiares 3/5/8. Vence o maior produto quantidade × raridade. O mapa não define o bônus de atributo dessa combinação.

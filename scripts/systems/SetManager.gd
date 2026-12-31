@@ -113,20 +113,56 @@ func marcar_peca(item: Dictionary, set_id: String) -> Dictionary:
 	return res
 
 
-func raridade_id(item: Dictionary) -> String:
+func r_base_de(item: Dictionary) -> int:
+	if item.has("r"):
+		return clampi(int(item.get("r", 0)), 0, 5)
 	var raw := _norm(str(item.get("raridade", "comum")))
-	raw = raw.replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o")
-	if raw == "transcendente" or bool(item.get("evoluido", false)) and raw == "divino":
-		return "celestial" if raw == "transcendente" else raw
-	if MULT_RARIDADE.has(raw):
-		return raw
-	return "comum"
+	raw = raw.replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+	match raw:
+		"refinado", "incomum":
+			return 1
+		"unico", "raro":
+			return 2
+		"elite":
+			return 3
+		"super", "epico":
+			return 4
+		"divino", "lendario", "celestial", "ancestral", "primordial", "transcendente":
+			return 5
+		_:
+			return 0
+
+
+func evo_de(item: Dictionary) -> int:
+	if item.has("evo"):
+		return clampi(int(item.get("evo", 0)), 0, 3)
+	var raw := _norm(str(item.get("raridade", "")))
+	match raw:
+		"celestial", "transcendente":
+			return 1
+		"ancestral":
+			return 2
+		"primordial":
+			return 3
+		_:
+			return 1 if bool(item.get("evoluido", false)) else 0
+
+
+func eff_r(item: Dictionary) -> int:
+	# v99 seção 2.4: effR = raridade + evo.
+	return r_base_de(item) + evo_de(item)
+
+
+func raridade_id(item: Dictionary) -> String:
+	var nomes := ["comum", "refinado", "unico", "elite", "super", "divino", "celestial", "ancestral", "primordial"]
+	var n := clampi(eff_r(item), 0, 8)
+	return nomes[n]
 
 
 func mult_raridade(item: Dictionary) -> float:
-	if item.has("mult_evo"):
-		return float(item.get("mult_evo", 1.0))
-	return float(MULT_RARIDADE.get(raridade_id(item), 1.0))
+	const MULT := [1.0, 1.6, 2.3, 3.1, 4.0, 5.0]
+	const EVO := [1.0, 1.35, 1.8, 2.5]
+	return float(MULT[r_base_de(item)]) * float(EVO[evo_de(item)])
 
 
 func pecas_equipadas(equipados: Dictionary = {}) -> Dictionary:
@@ -176,41 +212,69 @@ func _escalar(bonus: Dictionary, mult: float) -> Dictionary:
 	return out
 
 
+func itens_equipados(equipados: Dictionary = {}) -> Array:
+	var eq := equipados if not equipados.is_empty() else Pay.equipped()
+	var out: Array = []
+	for slot in eq:
+		var it: Variant = eq[slot]
+		if it is Dictionary and Pay.is_equipment(it):
+			out.append(it)
+	return out
+
+
+func contar_eff_r(itens: Array, raridade: int) -> int:
+	var n := 0
+	for it in itens:
+		if it is Dictionary and eff_r(it) >= raridade:
+			n += 1
+	return n
+
+
+func melhor_combinacao(equipados: Dictionary = {}) -> Dictionary:
+	# v99 seção 2.4: limiares 3/5/8; escolhe quantidade × raridade de maior produto.
+	var itens := itens_equipados(equipados)
+	var melhor := {"quantidade": 0, "raridade": 0, "produto": 0, "pecas": 0, "ativo": false}
+	for quantidade in LIMIARES_PADRAO:
+		for raridade in range(0, 9):
+			var pecas := contar_eff_r(itens, raridade)
+			if pecas < quantidade:
+				continue
+			var produto := quantidade * raridade
+			if produto > int(melhor["produto"]) or (produto == int(melhor["produto"]) and quantidade > int(melhor["quantidade"])):
+				melhor = {
+					"quantidade": quantidade,
+					"raridade": raridade,
+					"produto": produto,
+					"pecas": pecas,
+					"ativo": true,
+				}
+	return melhor
+
+
 func avaliar(equipados: Dictionary = {}) -> Dictionary:
+	var combo := melhor_combinacao(equipados)
 	var por_set := pecas_equipadas(equipados)
-	var ativos: Array = []
-	var bonus_total: Dictionary = {}
+	var catalogo: Array = []
 	for sid in set_ids():
-		var pecas: Array = por_set.get(sid, [])
 		var def := def_set(sid)
-		var limiares: Array = def.get("limiares", LIMIARES_PADRAO)
-		var qtd := pecas.size()
-		var limiar := limiar_ativo(qtd, limiares)
-		var entrada := {
+		catalogo.append({
 			"set_id": sid,
 			"nome": str(def.get("nome", sid)),
-			"pecas": qtd,
-			"limiar": limiar,
-			"ativo": limiar > 0,
-			"mult_raridade": _menor_mult(pecas),
-			"bonus": {},
-		}
-		if limiar > 0:
-			var tabela: Dictionary = def.get("bonus_limiar", {})
-			var base: Dictionary = {}
-			if tabela.has(str(limiar)):
-				base = tabela[str(limiar)]
-			elif limiar == 3 and def.get("bonus", null) is Dictionary:
-				base = def["bonus"]
-			var escalado := _escalar(base, float(entrada["mult_raridade"]))
-			entrada["bonus"] = escalado
-			for k in escalado:
-				bonus_total[k] = float(bonus_total.get(k, 0.0)) + float(escalado[k])
-			ativos.append(entrada)
-		else:
-			ativos.append(entrada)
-	var res := {"sets": ativos, "bonus": bonus_total}
-	return res
+			"pecas": (por_set.get(sid, []) as Array).size(),
+		})
+	return {
+		"regra": "v99 seção 2.4",
+		"combinacao": combo,
+		"quantidade": int(combo.get("quantidade", 0)),
+		"raridade": int(combo.get("raridade", 0)),
+		"produto": int(combo.get("produto", 0)),
+		"sets": catalogo,
+		"bonus": {
+			"quantidade": int(combo.get("quantidade", 0)),
+			"raridade": int(combo.get("raridade", 0)),
+			"produto": int(combo.get("produto", 0)),
+		},
+	}
 
 
 func bonus_personagem(equipados: Dictionary = {}) -> Dictionary:
@@ -222,6 +286,9 @@ func bonus_item(item: Dictionary) -> Dictionary:
 	return {
 		"set_id": sid,
 		"pertence": sid != "",
+		"r": r_base_de(item),
+		"evo": evo_de(item),
+		"effR": eff_r(item),
 		"raridade": raridade_id(item),
 		"mult_raridade": mult_raridade(item),
 	}

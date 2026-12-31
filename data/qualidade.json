@@ -1,14 +1,15 @@
 {
   "versao": "v99",
-  "descricao": "Qualidade/polimento do item, de Bronze a Supremo. Custo em Jade + Fragmentos. O mapa Ultimo-Refugio_Mapa-Completo-Sistemas.md não estava acessível; nomes intermediários e custos foram escolhidos ou portados do PR #4.",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seção 3.7",
+  "descricao": "Polimento / qualidade. QUALIDADE_BONUS = 0.05 (+5% vida e dano por nível). QUALIDADE_MAX = 5. Custo do nível N+1: Jade = 5×(N+1), Fragmentos Espirituais = 20×(N+1).",
   "campo": "qualidade_nivel",
   "campo_nome": "qualidade_nome",
   "min": 0,
   "max": 5,
-  "bonus_por_nivel": 0.03,
+  "max_configuravel": 99,
+  "QUALIDADE_BONUS": 0.05,
+  "bonus_atributos": ["atk", "vida", "hp", "dano"],
   "chance": 1.0,
-  "falha_consome_recursos": true,
-  "falha_reduz_nivel": false,
   "niveis": [
     {"nivel": 0, "id": "bronze", "nome": "Bronze"},
     {"nivel": 1, "id": "prata", "nome": "Prata"},
@@ -17,17 +18,13 @@
     {"nivel": 4, "id": "diamante", "nome": "Diamante"},
     {"nivel": 5, "id": "supremo", "nome": "Supremo"}
   ],
-  "custos": {
-    "1": {"de": 0, "para": 1, "frag": 2, "jade": 5, "ouro": 50},
-    "2": {"de": 1, "para": 2, "frag": 4, "jade": 8, "ouro": 100},
-    "3": {"de": 2, "para": 3, "frag": 6, "jade": 12, "ouro": 150},
-    "4": {"de": 3, "para": 4, "frag": 8, "jade": 16, "ouro": 200},
-    "5": {"de": 4, "para": 5, "frag": 10, "jade": 20, "ouro": 250}
+  "custo_formula": {
+    "jade": "5 * (N+1)",
+    "frag": "20 * (N+1)",
+    "N": "nível atual antes de subir"
   },
   "origem": {
-    "nomes": "escolhido — o repositório não tinha Bronze/Prata/Ouro/Platina/Diamante/Supremo; o dono pediu Bronze até Supremo e materials.json tem qualidade_max 5 (seis degraus 0..5)",
-    "custos": "PR #4 polimento (Jade + Fragmentos + ouro). materials.json só tinha 2 Fragmentos por passo, usado pelo ForgeSys.upgrade_quality",
-    "bonus_por_nivel": "PR #4 (+3% em todos os stats por nível). data/stats_reference.json tem qualidade_bonus 0.05, não usado aqui para não divergir do polimento já portado",
-    "chance": "escolhido — polimento sem falha no PR #4; RNG semeável pronto"
+    "bonus_e_custo": "v99 seção 3.7",
+    "nomes": "A seção 3.7 do mapa não lista Bronze/Prata/Ouro/Platina/Diamante/Supremo. Os nomes vêm do pedido do dono; o máximo 5 é QUALIDADE_MAX da seção 3.7."
   }
 }

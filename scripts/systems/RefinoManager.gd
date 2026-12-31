@@ -116,9 +116,10 @@ func custo_proximo(item: Dictionary, atributo: String) -> Dictionary:
 	var atual := nivel_de(item, attr)
 	if atual >= max_nivel():
 		return {}
-	var ess := int(data.get("custo_essencia", 1))
-	var ouro := int(data.get("ouro_base", 50)) + int(data.get("ouro_por_nivel", 30)) * atual
-	return {"essencia": ess, "ouro": ouro}
+	# v99 seção 3.8: fragmentos = 1 + floor(q/4), ouro = 100*(q+1), q = nível atual.
+	var frag := 1 + int(floor(float(atual) / 4.0))
+	var ouro := 100 * (atual + 1)
+	return {"frag": frag, "ouro": ouro}
 
 
 func chance_proximo(_item: Dictionary, _atributo: String) -> float:
@@ -127,14 +128,24 @@ func chance_proximo(_item: Dictionary, _atributo: String) -> float:
 	return clampf(float(data.get("chance", 1.0)), 0.0, 1.0)
 
 
+func valor_refino(atributo: String) -> int:
+	var attr := canon_attr(atributo)
+	var tabela: Variant = data.get("REFINOS", {})
+	if tabela is Dictionary and (tabela as Dictionary).has(attr):
+		var row: Variant = tabela[attr]
+		if row is Dictionary:
+			return int(row.get("valor", 0))
+	const FALLBACK := {"atk": 3, "def": 3, "vida": 15, "vel": 2}
+	return int(FALLBACK.get(attr, 0))
+
+
 func bonus_item(item: Dictionary) -> Dictionary:
-	var flat := int(data.get("flat_por_nivel", 1))
 	var out := {"atk": 0, "def": 0, "vida": 0, "vel": 0}
 	var niveis := {}
 	for attr in ATTRS:
 		var n := nivel_de(item, attr)
 		niveis[attr] = n
-		out[attr] = n * flat
+		out[attr] = n * valor_refino(attr)
 	return {"niveis": niveis, "flat": out}
 
 
@@ -199,7 +210,7 @@ func aplicar(item: Dictionary, atributo: String) -> Dictionary:
 	var rolou := _roll()
 	if not Pay.pay(custos, "refino_espiritual"):
 		sem_recurso.emit(custos.duplicate(true), Pay.missing(custos))
-		return _emit_falha("sem_recurso", "Não foi possível debitar essência e ouro", item, {"custos": custos})
+		return _emit_falha("sem_recurso", "Não foi possível debitar fragmentos e ouro", item, {"custos": custos})
 	if rolou > chance:
 		var res_falha := {
 			"success": false, "ok": false, "motivo": "chance",

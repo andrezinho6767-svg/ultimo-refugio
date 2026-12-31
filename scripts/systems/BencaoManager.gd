@@ -16,8 +16,8 @@ signal sem_recurso(custos: Dictionary, faltando: Dictionary)
 const Pay := preload("res://scripts/systems/ItemUpgradePay.gd")
 const DATA_PATH := "res://data/bencao.json"
 const FALLBACK_MAX := 4
-const FALLBACK_REDUCAO := 0.02
-const FALLBACK_TETO_CHAR := 0.40
+const FALLBACK_BENCAO: Array[int] = [0, 1, 3, 5, 7]
+const FALLBACK_TETO := 0.60
 
 static var _instancia = null
 
@@ -72,8 +72,17 @@ func max_nivel() -> int:
 	return int(data.get("max", FALLBACK_MAX))
 
 
+func bencao_pct(nivel: int) -> int:
+	var tabela: Variant = data.get("BENCAO", FALLBACK_BENCAO)
+	var n := clampi(nivel, 0, max_nivel())
+	if tabela is Array and n < (tabela as Array).size():
+		return int(tabela[n])
+	return FALLBACK_BENCAO[n]
+
+
 func reducao_por_nivel() -> float:
-	return float(data.get("reducao_por_nivel", FALLBACK_REDUCAO))
+	# Compat: o mapa não usa incremento fixo. Devolve a redução do nível 1 (1%).
+	return float(bencao_pct(1)) / 100.0
 
 
 func nivel_de(item: Dictionary) -> int:
@@ -93,9 +102,8 @@ func custo_proximo(item: Dictionary) -> Dictionary:
 	var row: Variant = data.get("niveis", {}).get(str(prox), {})
 	if row is Dictionary and not (row as Dictionary).is_empty():
 		return {"selo": int(row.get("selo", 1)), "ouro": int(row.get("ouro", 200))}
-	# Fallback PR #4: selos 1/1/2/2 e ouro 200/400/600/800.
-	var selos := [1, 1, 2, 2]
-	return {"selo": selos[atual], "ouro": 200 * prox}
+	# v99 seção 3.6: selos 1/2/3/4 e ouro 200/400/600/800.
+	return {"selo": prox, "ouro": 200 * prox}
 
 
 func chance_proximo(_item: Dictionary) -> float:
@@ -105,8 +113,7 @@ func chance_proximo(_item: Dictionary) -> float:
 
 
 func reducao_item(item: Dictionary) -> float:
-	var teto := float(data.get("reducao_max_item", reducao_por_nivel() * float(max_nivel())))
-	return minf(teto, reducao_por_nivel() * float(nivel_de(item)))
+	return float(bencao_pct(nivel_de(item))) / 100.0
 
 
 func bonus_item(item: Dictionary) -> Dictionary:
@@ -118,6 +125,29 @@ func bonus_item(item: Dictionary) -> Dictionary:
 	}
 
 
+func reducao_tartaruga(equipados: Dictionary = {}) -> float:
+	# v99 seção 3.3: tartaruga 2/4/6% conforme o grau. Grau ausente conta como normal.
+	var eq := equipados if not equipados.is_empty() else Pay.equipped()
+	var soma := 0.0
+	for slot in eq:
+		var it: Variant = eq[slot]
+		if not (it is Dictionary):
+			continue
+		var gems: Variant = it.get("gems", [])
+		if not (gems is Array):
+			continue
+		for g in gems:
+			var gid := str(g)
+			if gid.begins_with("tartaruga"):
+				var grau := 0
+				if gid.ends_with("_maior") or gid.ends_with("_1"):
+					grau = 1
+				elif gid.ends_with("_2") or gid.ends_with("_super"):
+					grau = 2
+				soma += [0.02, 0.04, 0.06][grau]
+	return soma
+
+
 func reducao_personagem(equipados: Dictionary = {}) -> float:
 	var eq := equipados if not equipados.is_empty() else Pay.equipped()
 	var soma := 0.0
@@ -125,7 +155,8 @@ func reducao_personagem(equipados: Dictionary = {}) -> float:
 		var it: Variant = eq[slot]
 		if it is Dictionary and Pay.is_equipment(it):
 			soma += reducao_item(it)
-	var teto := float(data.get("reducao_max_personagem", FALLBACK_TETO_CHAR))
+	soma += reducao_tartaruga(eq)
+	var teto := float(data.get("reducao_total_max", FALLBACK_TETO))
 	return minf(teto, soma)
 
 

@@ -67,7 +67,7 @@ func clear_chance_override() -> void:
 
 
 func raridade_max() -> int:
-	return int(data.get("raridade_max", 10))
+	return 8
 
 
 func plus_de(item: Dictionary) -> int:
@@ -83,34 +83,68 @@ func _alias_raridade(raw: String) -> String:
 	match r:
 		"transcendente", "evoluido", "evoluído":
 			return "celestial"
-		"mitico", "mythic":
-			return "divino"
-		"epico", "epic":
-			return "epico"
-		"lendario", "legendary":
-			return "lendario"
 		"comum", "common", "normal":
 			return "comum"
-		"incomum", "uncommon":
-			return "incomum"
-		"raro", "rare":
-			return "raro"
+		"refinado", "incomum", "uncommon":
+			return "refinado"
+		"unico", "único", "raro", "rare":
+			return "unico"
+		"elite":
+			return "elite"
+		"super", "epico", "epic":
+			return "super"
+		"divino", "lendario", "legendary", "mitico", "mythic":
+			return "divino"
+		"celestial":
+			return "celestial"
+		"ancestral":
+			return "ancestral"
+		"primordial":
+			return "primordial"
 		_:
 			return r
 
 
+func r_base_de(item: Dictionary) -> int:
+	# Raridade de drop 0..5. Evolução fica em evo 0..3.
+	if item.has("r"):
+		return clampi(int(item.get("r", 0)), 0, 5)
+	var id := _alias_raridade(str(item.get("raridade", "comum")))
+	match id:
+		"refinado":
+			return 1
+		"unico":
+			return 2
+		"elite":
+			return 3
+		"super":
+			return 4
+		"divino", "celestial", "ancestral", "primordial":
+			return 5
+		_:
+			return 0
+
+
+func evo_de(item: Dictionary) -> int:
+	if item.has("evo"):
+		return clampi(int(item.get("evo", 0)), 0, 3)
+	var id := _alias_raridade(str(item.get("raridade", "")))
+	match id:
+		"celestial":
+			return 1
+		"ancestral":
+			return 2
+		"primordial":
+			return 3
+		_:
+			if bool(item.get("evoluido", false)):
+				return 1
+			return 0
+
+
 func nivel_de(item: Dictionary) -> int:
-	if item.has("raridade_nivel"):
-		return clampi(int(item.get("raridade_nivel", 0)), 0, raridade_max())
-	if bool(item.get("evoluido", false)):
-		return 8
-	var id := _alias_raridade(str(item.get("raridade", item.get("qualidade", "comum"))))
-	var tabela: Dictionary = data.get("raridades", {})
-	for k in tabela:
-		var row: Variant = tabela[k]
-		if row is Dictionary and str(row.get("id", "")) == id:
-			return int(k)
-	return 0
+	# r efetivo 0..8 = raridade base + evo, limitado a 8.
+	return clampi(r_base_de(item) + evo_de(item), 0, 8) if r_base_de(item) >= 5 else r_base_de(item)
 
 
 func id_de_nivel(nivel: int) -> String:
@@ -128,34 +162,50 @@ func nome_de_nivel(nivel: int) -> String:
 
 
 func mult_evo_de(item: Dictionary) -> float:
-	if item.has("mult_evo"):
-		return float(item.get("mult_evo", 1.0))
-	var n := nivel_de(item)
-	var row: Variant = data.get("raridades", {}).get(str(n), {})
-	if row is Dictionary:
-		return float(row.get("mult_evo", 1.0))
+	var tabela: Variant = data.get("mult_evo", [1, 1.35, 1.8, 2.5])
+	var evo := evo_de(item)
+	if tabela is Array and evo < (tabela as Array).size():
+		return float(tabela[evo])
+	return 1.0
+
+
+func mult_raridade_de(item: Dictionary) -> float:
+	var r := r_base_de(item)
+	var row: Variant = data.get("raridades", {}).get(str(r), {})
+	if row is Dictionary and (row.get("mult") is float or row.get("mult") is int):
+		return float(row.get("mult", 1.0))
 	return 1.0
 
 
 func normalize(item: Dictionary) -> Dictionary:
-	var n := nivel_de(item)
-	# Migra Transcendente / evoluido para Celestial sem perder o multiplicador 2.70.
 	var raw := str(item.get("raridade", "")).to_lower()
-	if raw == "transcendente" or bool(item.get("evoluido", false)):
-		n = maxi(n, 8)
-	item["raridade_nivel"] = n
-	item["raridade"] = id_de_nivel(n)
-	item["mult_evo"] = float(data.get("raridades", {}).get(str(n), {}).get("mult_evo", 1.0))
-	if n >= 8:
+	if raw == "transcendente" or (bool(item.get("evoluido", false)) and evo_de(item) == 0 and r_base_de(item) >= 5):
+		item["evo"] = maxi(evo_de(item), 1)
+	var r := r_base_de(item)
+	var evo := evo_de(item)
+	item["r"] = r
+	item["evo"] = evo
+	var efetivo := r + evo if r >= 5 else r
+	item["raridade_nivel"] = efetivo
+	item["raridade"] = id_de_nivel(efetivo)
+	item["mult_evo"] = mult_evo_de(item)
+	item["mult_raridade"] = mult_raridade_de(item)
+	if evo > 0:
 		item["evoluido"] = true
 	return item
 
 
 func passo_proximo(item: Dictionary) -> Dictionary:
-	var n := nivel_de(item)
-	var prox := n + 1
-	var row: Variant = data.get("passos", {}).get(str(prox), {})
-	return row if row is Dictionary else {}
+	if r_base_de(item) < 5:
+		return {}
+	var evo := evo_de(item)
+	if evo >= 3:
+		return {}
+	var tabela: Variant = data.get("EVO", [])
+	if tabela is Array and evo + 1 < (tabela as Array).size():
+		var row: Variant = tabela[evo + 1]
+		return row if row is Dictionary else {}
+	return {}
 
 
 func custo_proximo(item: Dictionary) -> Dictionary:
@@ -163,10 +213,9 @@ func custo_proximo(item: Dictionary) -> Dictionary:
 	if passo.is_empty():
 		return {}
 	var custos := {}
-	for k in ["essencia", "frag_maior", "perola", "ouro"]:
-		var v := int(passo.get(k, 0))
-		if v > 0:
-			custos[k] = v
+	var ess := int(passo.get("ess", passo.get("essencia", 0)))
+	if ess > 0:
+		custos["essencia"] = ess
 	return custos
 
 
@@ -181,14 +230,19 @@ func bonus_item(item: Dictionary) -> Dictionary:
 	return {
 		"raridade": str(item.get("raridade", "comum")),
 		"raridade_nivel": nivel_de(item),
+		"r": r_base_de(item),
+		"evo": evo_de(item),
+		"effR": nivel_de(item),
 		"mult_evo": mult_evo_de(item),
+		"mult_raridade": mult_raridade_de(item),
 		"plus": plus_de(item),
+		"xp": int(item.get("xp", 0)),
 		"nome": nome_de_nivel(nivel_de(item)),
 	}
 
 
 func stats_evoluidos(item: Dictionary) -> Dictionary:
-	# Aplica a fórmula do PR #3 sobre stats_base (ou stats) * mult_evo.
+	# v99 seção 2.3.
 	normalize(item)
 	var base: Dictionary = {}
 	if item.get("stats_base", null) is Dictionary:
@@ -198,13 +252,30 @@ func stats_evoluidos(item: Dictionary) -> Dictionary:
 	var plus := plus_de(item)
 	var pct := float(data.get("percent_por_plus", 0.08))
 	var mult := mult_evo_de(item)
-	var flat_map: Dictionary = item.get("flat", {}) if item.get("flat", null) is Dictionary else {}
+	var flat_map: Dictionary = data.get("flat", {"atk": 2, "def": 2, "vida": 6, "vel": 1})
+	var pd := clampi(int(item.get("pd", 0)), 0, 5)
+	var pd_bonus: Variant = data.get("PD_BONUS", [0, 0.05, 0.10, 0.18, 0.28, 0.40])
+	var pd_mult := 1.0
+	if pd_bonus is Array and pd < (pd_bonus as Array).size():
+		pd_mult = 1.0 + float(pd_bonus[pd])
+	var star := maxi(0, int(item.get("star", 0)))
+	var ref: Dictionary = item.get("espiritual", {}) if item.get("espiritual", null) is Dictionary else {}
+	var refinos := {"atk": 3, "def": 3, "vida": 15, "vel": 2}
 	var out: Dictionary = {}
 	for k in base:
+		var key := str(k)
+		if key == "hp":
+			key = "vida"
 		var b := float(base[k])
-		var flat := float(flat_map.get(k, 0))
-		var v := (b + pct * b * float(plus) + flat * float(plus)) * mult
-		out[k] = int(roundf(v)) if absf(v) >= 1.0 else v
+		var flat := float(flat_map.get(key, 0))
+		var parcial := b + float(int(round(b * pct * float(plus)))) + flat * float(plus)
+		var v := float(int(round(parcial * mult)))
+		v *= pd_mult
+		var ref_n := int(ref.get(key, item.get("esp_" + key, 0)))
+		v += float(ref_n * int(refinos.get(key, 0)))
+		if star > 0 and key != "vel":
+			v *= 1.0 + 0.20 * float(star)
+		out[k] = int(round(v))
 	return out
 
 
@@ -226,16 +297,19 @@ func preview(item: Dictionary) -> Dictionary:
 	normalize(item)
 	var passo := passo_proximo(item)
 	var custos := custo_proximo(item)
-	var plus_min := int(passo.get("plus_min", 0))
+	var plus_min := int(passo.get("plus", 0))
+	var xp_min := int(passo.get("xp", 0))
 	return {
 		"nivel": nivel_de(item),
 		"raridade": id_de_nivel(nivel_de(item)),
 		"proximo": str(passo.get("id", "")),
 		"plus": plus_de(item),
 		"plus_min": plus_min,
+		"xp": int(item.get("xp", 0)),
+		"xp_min": xp_min,
 		"custos": custos,
 		"chance": chance_proximo(item),
-		"pode": not passo.is_empty() and plus_de(item) >= plus_min and Pay.can_pay(custos),
+		"pode": not passo.is_empty() and plus_de(item) >= plus_min and int(item.get("xp", 0)) >= xp_min and Pay.can_pay(custos),
 	}
 
 
@@ -246,7 +320,9 @@ func can_apply(item: Dictionary) -> bool:
 	var passo := passo_proximo(item)
 	if passo.is_empty():
 		return false
-	if plus_de(item) < int(passo.get("plus_min", 0)):
+	if plus_de(item) < int(passo.get("plus", 0)):
+		return false
+	if int(item.get("xp", 0)) < int(passo.get("xp", 0)):
 		return false
 	return Pay.can_pay(custo_proximo(item))
 
@@ -258,9 +334,14 @@ func aplicar(item: Dictionary) -> Dictionary:
 	var passo := passo_proximo(item)
 	if passo.is_empty():
 		return _emit_falha("max", "Raridade máxima (Primordial) ou item abaixo de Divino", item)
-	var plus_min := int(passo.get("plus_min", 0))
+	if r_base_de(item) < 5:
+		return _emit_falha("raridade", "Só itens Divinos (r=5) evoluem", item)
+	var plus_min := int(passo.get("plus", 0))
 	if plus_de(item) < plus_min:
 		return _emit_falha("plus", "Precisa de +%d para evoluir" % plus_min, item)
+	var xp_min := int(passo.get("xp", 0))
+	if int(item.get("xp", 0)) < xp_min:
+		return _emit_falha("xp", "Precisa de %d XP no item" % xp_min, item)
 	var custos := custo_proximo(item)
 	var faltando := Pay.missing(custos)
 	if not faltando.is_empty():
@@ -281,9 +362,11 @@ func aplicar(item: Dictionary) -> Dictionary:
 		falha.emit("chance", str(res_falha["msg"]), res_falha)
 		return res_falha
 	var novo := int(passo.get("para", nivel_de(item) + 1))
+	item["r"] = 5
+	item["evo"] = evo_de(item) + 1
 	item["raridade_nivel"] = novo
 	item["raridade"] = str(passo.get("id", id_de_nivel(novo)))
-	item["mult_evo"] = float(data.get("raridades", {}).get(str(novo), {}).get("mult_evo", 1.0))
+	item["mult_evo"] = float(passo.get("m", mult_evo_de(item)))
 	item["evoluido"] = true
 	var res := {
 		"success": true, "ok": true,

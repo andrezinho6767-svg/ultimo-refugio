@@ -92,7 +92,9 @@ func _setup_gamepad() -> void:
 func _ready() -> void:
 	add_to_group("player")
 	_setup_gamepad()
-	if has_node("/root/SaveManager"):
+	if has_node("/root/EquipSys") and get_node("/root/EquipSys").has_method("get_classe"):
+		classe = str(get_node("/root/EquipSys").get_classe()).to_lower()
+	elif has_node("/root/SaveManager"):
 		classe = str(get_node("/root/SaveManager").save_data.get("classe", "warrior")).to_lower()
 	apply_class()
 	apply_class_passive()

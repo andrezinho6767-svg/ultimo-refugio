@@ -1,6 +1,8 @@
 {
   "warrior": {
+    "id": "warrior",
     "nome": "Warrior",
+    "nome_pt": "Guerreiro",
     "arma": "Lança",
     "tiro": "onda",
     "dano": 1.125,
@@ -9,10 +11,14 @@
     "crit": 0.0,
     "alvos": 0,
     "alcance": 105,
-    "passiva": ["vida", [30, 60, 100]]
+    "passiva": ["vida", [30, 60, 100]],
+    "arma_inicial": "lanca_basica",
+    "aliases": ["guerreiro", "warrior"]
   },
   "trojan": {
+    "id": "trojan",
     "nome": "Trojan",
+    "nome_pt": "Troiano",
     "arma": "Lâminas",
     "tiro": "corte",
     "dano": 1.2,
@@ -21,10 +27,14 @@
     "crit": 0.05,
     "alvos": 1,
     "alcance": 110,
-    "passiva": ["ataque %", [8, 15, 25]]
+    "passiva": ["ataque %", [8, 15, 25]],
+    "arma_inicial": "laminas_basicas",
+    "aliases": ["troiano", "trojan"]
   },
   "archer": {
+    "id": "archer",
     "nome": "Archer",
+    "nome_pt": "Arqueiro",
     "arma": "Arco",
     "tiro": "flecha",
     "dano": 1.0,
@@ -33,10 +43,14 @@
     "crit": 0.08,
     "alvos": 2,
     "alcance": 270,
-    "passiva": ["crítico %", [5, 10, 18]]
+    "passiva": ["crítico %", [5, 10, 18]],
+    "arma_inicial": "arco_basico",
+    "aliases": ["arqueiro", "archer"]
   },
   "taoist": {
+    "id": "taoist",
     "nome": "Taoist",
+    "nome_pt": "Taoísta",
     "arma": "Talismã",
     "tiro": "talisma",
     "dano": 1.05,
@@ -45,10 +59,14 @@
     "crit": 0.03,
     "alvos": 1,
     "alcance": 135,
-    "passiva": ["defesa", [5, 12, 22]]
+    "passiva": ["defesa", [5, 12, 22]],
+    "arma_inicial": "talisma_basico",
+    "aliases": ["taoista", "taoísta", "taoist"]
   },
   "ninja": {
+    "id": "ninja",
     "nome": "Ninja",
+    "nome_pt": "Ninja",
     "arma": "Katana",
     "tiro": "shuriken",
     "dano": 1.15,
@@ -57,6 +75,8 @@
     "crit": 0.1,
     "alvos": 1,
     "alcance": 100,
-    "passiva": ["velocidade", [15, 30, 50]]
+    "passiva": ["velocidade", [15, 30, 50]],
+    "arma_inicial": "katana_basica",
+    "aliases": ["ninja"]
   }
 }

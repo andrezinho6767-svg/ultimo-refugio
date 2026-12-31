@@ -56,8 +56,11 @@ func sell_value(item: Dictionary) -> int:
 	if stats is Dictionary:
 		for k in stats:
 			base += int(stats[k]) * 3
+	var ItemStatsScript := preload("res://scripts/systems/ItemStats.gd")
+	var evo := float(ItemStatsScript.mult_evo(item))
 	var rar := str(item.get("raridade", item.get("qualidade", "comum"))).to_lower()
-	return maxi(10, int(roundf(base * float(RARITY_MULT.get(rar, 1.0)))))
+	var legado := float(RARITY_MULT.get(rar, 1.0))
+	return maxi(10, int(roundf(base * maxf(evo, legado))))
 
 
 func sell_from_inventory(inv_index: int) -> int:

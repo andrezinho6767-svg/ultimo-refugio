@@ -1,102 +1,107 @@
 {
   "capacete": {
     "nome": "Capacete",
-    "stats": {
-      "def": 3,
-      "hp": 6
-    }
+    "grupo": "base",
+    "aliases": ["elmo", "helm", "helmet"],
+    "stats": {"def": 3, "vida": 6},
+    "flat": {"def": 1, "vida": 1}
   },
   "armadura": {
     "nome": "Armadura",
-    "stats": {
-      "def": 5,
-      "hp": 15
-    }
+    "grupo": "base",
+    "aliases": ["armor", "peito"],
+    "stats": {"def": 5, "vida": 15},
+    "flat": {"def": 1, "vida": 2}
   },
   "arma": {
     "nome": "Arma Principal",
-    "stats": {
-      "atk": 3
-    }
+    "grupo": "base",
+    "aliases": ["weapon", "arma_principal"],
+    "stats": {"atk": 3},
+    "flat": {"atk": 1}
   },
   "secundaria": {
     "nome": "Arma Secundária",
-    "stats": {
-      "atk": 2,
-      "def": 1
-    }
+    "grupo": "base",
+    "aliases": ["escudo", "shield", "offhand"],
+    "stats": {"atk": 2, "def": 1},
+    "flat": {"atk": 1, "def": 1}
   },
   "colar": {
     "nome": "Colar",
-    "stats": {
-      "atk": 1,
-      "hp": 8
-    }
+    "grupo": "base",
+    "aliases": ["necklace"],
+    "stats": {"atk": 1, "vida": 8},
+    "flat": {"atk": 1, "vida": 1}
   },
   "anel": {
     "nome": "Anel",
-    "stats": {
-      "atk": 2
-    }
+    "grupo": "base",
+    "aliases": ["ring"],
+    "stats": {"atk": 2},
+    "flat": {"atk": 1}
   },
   "pulseira": {
     "nome": "Pulseira",
-    "stats": {
-      "def": 2,
-      "hp": 5
-    }
+    "grupo": "base",
+    "aliases": ["bracelet"],
+    "stats": {"def": 2, "vida": 5},
+    "flat": {"def": 1, "vida": 1}
   },
   "botas": {
     "nome": "Botas",
-    "stats": {
-      "vel": 6,
-      "def": 1
-    }
+    "grupo": "base",
+    "aliases": ["boots"],
+    "stats": {"vel": 6, "def": 1},
+    "flat": {"vel": 1, "def": 1}
   },
   "acessorio": {
     "nome": "Acessório",
-    "stats": {}
+    "grupo": "base",
+    "aliases": ["accessory"],
+    "stats": {},
+    "flat": {}
   },
   "asas": {
     "nome": "Asas",
-    "stats": {
-      "atk": 3,
-      "vel": 5
-    }
+    "grupo": "extra",
+    "aliases": ["wings"],
+    "stats": {"atk": 3, "vel": 5},
+    "flat": {"atk": 1, "vel": 1}
   },
   "montaria": {
     "nome": "Montaria",
-    "stats": {
-      "vel": 10,
-      "hp": 20
-    }
+    "grupo": "extra",
+    "aliases": ["mount"],
+    "stats": {"vel": 10, "vida": 20},
+    "flat": {"vel": 1, "vida": 2}
   },
   "reliquia": {
     "nome": "Relíquia",
-    "stats": {
-      "atk": 4,
-      "def": 2
-    }
+    "grupo": "extra",
+    "aliases": ["relic"],
+    "stats": {"atk": 4, "def": 2},
+    "flat": {"atk": 1, "def": 1}
   },
   "mascote": {
     "nome": "Mascote",
-    "stats": {
-      "atk": 2,
-      "hp": 15
-    }
+    "grupo": "extra",
+    "aliases": ["pet", "mascot"],
+    "stats": {"atk": 2, "vida": 15},
+    "flat": {"atk": 1, "vida": 2}
   },
   "cinto": {
     "nome": "Cinto",
-    "stats": {
-      "def": 3,
-      "hp": 12
-    }
+    "grupo": "extra",
+    "aliases": ["belt"],
+    "stats": {"def": 3, "vida": 12},
+    "flat": {"def": 1, "vida": 1}
   },
   "luvas": {
     "nome": "Luvas",
-    "stats": {
-      "atk": 3,
-      "def": 1
-    }
+    "grupo": "extra",
+    "aliases": ["gloves"],
+    "stats": {"atk": 3, "def": 1},
+    "flat": {"atk": 1, "def": 1}
   }
 }

@@ -1,5 +1,14 @@
 # Changelog - Último Refúgio 3D
 
+## Equipamentos e personagem v99
+- Integra o sistema de equipamentos e personagem ao mapa v99: 5 classes (`warrior`, `trojan`, `archer`, `taoist`, `ninja`), sem Monk. Saves com `monk`/`monge` migram para `warrior`.
+- 15 slots: capacete, armadura, arma, secundaria, colar, anel, pulseira, botas, acessorio + extras asas, montaria, reliquia, mascote, cinto, luvas. Aliases antigos (`elmo`, `escudo`) continuam válidos.
+- Raridades 0–8 com `mult_evo` em `data/items.json`: 1.00, 1.12, 1.25, 1.40, 1.55, 1.75, 2.00, 2.30, 2.70. Nomes legados (`comum`…`lendario`, `refinado`, `unico`, `divino`) mapeiam para esses níveis.
+- Fórmula única de atributo: `(base + 8% * base * plus + flat * plus) * mult_evo`. `plus` é o refino da forja; `8%*plus` vale 8% do base por nível; `flat` vem do item ou do slot; `mult_evo` é o multiplicador da raridade/evolução.
+- `ForgeSys` deixa o bônus provisório de +12% por nível e passa a recalcular stats com essa fórmula. Refino, soquetes, gemas e persistência da forja permanecem.
+- `EquipSys` valida classe/slot, soma os 15 slots, persiste equipamento + classe + itens (raridade, plus, soquetes) pelo `SaveManager` e mantém a API antiga (`equip`, `unequip`, `get_total_stats`, `save`).
+- Teste headless em `tests/test_equipamentos_v99.gd`.
+
 ## Forja v99
 - Reescrita do `ForgeSys` (`scripts/systems/ForgeManager.gd`) segundo as regras v99: refino +0..+12 sem falha, fusão de pedras, soquetes e gemas.
 - `data/materials.json` passa a ser a fonte das tabelas `PEDRA_CUSTO` e `PEDRA_FUSAO`, pedras +1..+12, gemas e materiais.

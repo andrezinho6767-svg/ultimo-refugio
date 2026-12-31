@@ -1,24 +1,56 @@
 {
+  "formula": {
+    "percent_por_plus": 0.08,
+    "plus_min": 0,
+    "plus_max": 12,
+    "descricao": "stat = (base + 8% * base * plus + flat * plus) * mult_evo. 8%*plus = 8% do base por nível de refino."
+  },
+  "raridades": {
+    "0": {"nivel": 0, "id": "comum", "nome": "Comum", "mult_evo": 1.0, "aliases": ["normal", "common", "comum"]},
+    "1": {"nivel": 1, "id": "incomum", "nome": "Incomum", "mult_evo": 1.12, "aliases": ["refinado", "uncommon", "incomum"]},
+    "2": {"nivel": 2, "id": "raro", "nome": "Raro", "mult_evo": 1.25, "aliases": ["unico", "único", "rare", "raro"]},
+    "3": {"nivel": 3, "id": "elite", "nome": "Elite", "mult_evo": 1.4, "aliases": ["elite"]},
+    "4": {"nivel": 4, "id": "super", "nome": "Super", "mult_evo": 1.55, "aliases": ["super"]},
+    "5": {"nivel": 5, "id": "epico", "nome": "Épico", "mult_evo": 1.75, "aliases": ["épico", "epic", "epico"]},
+    "6": {"nivel": 6, "id": "lendario", "nome": "Lendário", "mult_evo": 2.0, "aliases": ["lendário", "legendary", "lendario"]},
+    "7": {"nivel": 7, "id": "divino", "nome": "Divino", "mult_evo": 2.3, "aliases": ["mitico", "mítico", "mythic", "divino"]},
+    "8": {"nivel": 8, "id": "transcendente", "nome": "Transcendente", "mult_evo": 2.7, "aliases": ["evoluido", "evoluído", "transcendente"]}
+  },
+  "classes_validas": ["warrior", "trojan", "archer", "taoist", "ninja"],
+  "classes_migracao": {
+    "monk": "warrior",
+    "monge": "warrior",
+    "guerreiro": "warrior",
+    "troiano": "trojan",
+    "arqueiro": "archer",
+    "taoista": "taoist",
+    "taoísta": "taoist"
+  },
   "weapons": [
-    {"id": "lanca_basica", "nome": "Lança Básica", "slot": "arma", "classe": "warrior", "stats": {"atk": 8}, "qualidade": "comum"},
-    {"id": "laminas_basicas", "nome": "Lâminas Básicas", "slot": "arma", "classe": "trojan", "stats": {"atk": 9}, "qualidade": "comum"},
-    {"id": "arco_basico", "nome": "Arco Básico", "slot": "arma", "classe": "archer", "stats": {"atk": 7}, "qualidade": "comum"},
-    {"id": "talisma_basico", "nome": "Talismã Básico", "slot": "arma", "classe": "taoist", "stats": {"atk": 7}, "qualidade": "comum"},
-    {"id": "katana_basica", "nome": "Katana Básica", "slot": "arma", "classe": "ninja", "stats": {"atk": 10}, "qualidade": "comum"}
+    {"id": "lanca_basica", "nome": "Lança Básica", "slot": "arma", "classe": "warrior", "stats": {"atk": 8}, "flat": {"atk": 1}, "qualidade": "comum", "raridade": "comum", "raridade_nivel": 0},
+    {"id": "laminas_basicas", "nome": "Lâminas Básicas", "slot": "arma", "classe": "trojan", "stats": {"atk": 9}, "flat": {"atk": 1}, "qualidade": "comum", "raridade": "comum", "raridade_nivel": 0},
+    {"id": "arco_basico", "nome": "Arco Básico", "slot": "arma", "classe": "archer", "stats": {"atk": 7}, "flat": {"atk": 1}, "qualidade": "comum", "raridade": "comum", "raridade_nivel": 0},
+    {"id": "talisma_basico", "nome": "Talismã Básico", "slot": "arma", "classe": "taoist", "stats": {"atk": 7}, "flat": {"atk": 1}, "qualidade": "comum", "raridade": "comum", "raridade_nivel": 0},
+    {"id": "katana_basica", "nome": "Katana Básica", "slot": "arma", "classe": "ninja", "stats": {"atk": 10}, "flat": {"atk": 1}, "qualidade": "comum", "raridade": "comum", "raridade_nivel": 0}
   ],
   "armor": [
-    {"id": "cap_ferro", "nome": "Capacete de Ferro", "slot": "capacete", "stats": {"def": 5, "vida": 10}},
-    {"id": "arm_ferro", "nome": "Armadura de Ferro", "slot": "armadura", "stats": {"def": 8, "vida": 25}},
-    {"id": "botas_ferro", "nome": "Botas de Ferro", "slot": "botas", "stats": {"vel": 4, "def": 3}}
+    {"id": "cap_ferro", "nome": "Capacete de Ferro", "slot": "capacete", "stats": {"def": 5, "vida": 10}, "flat": {"def": 1, "vida": 1}, "raridade": "comum", "raridade_nivel": 0},
+    {"id": "arm_ferro", "nome": "Armadura de Ferro", "slot": "armadura", "stats": {"def": 8, "vida": 25}, "flat": {"def": 1, "vida": 2}, "raridade": "comum", "raridade_nivel": 0},
+    {"id": "botas_ferro", "nome": "Botas de Ferro", "slot": "botas", "stats": {"vel": 4, "def": 3}, "flat": {"vel": 1, "def": 1}, "raridade": "comum", "raridade_nivel": 0}
   ],
   "accessories": [
-    {"id": "colar_ouro", "nome": "Colar de Ouro", "slot": "colar", "stats": {"atk": 3, "vida": 15}},
-    {"id": "anel_rubi", "nome": "Anel de Rubi", "slot": "anel", "stats": {"atk": 5}},
-    {"id": "pulseira", "nome": "Pulseira de Couro", "slot": "pulseira", "stats": {"def": 4, "vida": 10}}
+    {"id": "colar_ouro", "nome": "Colar de Ouro", "slot": "colar", "stats": {"atk": 3, "vida": 15}, "flat": {"atk": 1, "vida": 1}, "raridade": "incomum", "raridade_nivel": 1},
+    {"id": "anel_rubi", "nome": "Anel de Rubi", "slot": "anel", "stats": {"atk": 5}, "flat": {"atk": 1}, "raridade": "raro", "raridade_nivel": 2},
+    {"id": "pulseira", "nome": "Pulseira de Couro", "slot": "pulseira", "stats": {"def": 4, "vida": 10}, "flat": {"def": 1, "vida": 1}, "raridade": "comum", "raridade_nivel": 0},
+    {"id": "acessorio_amuleto", "nome": "Amuleto do Refúgio", "slot": "acessorio", "stats": {"crit": 4, "vida": 8}, "flat": {"crit": 1, "vida": 1}, "raridade": "incomum", "raridade_nivel": 1}
   ],
   "special": [
-    {"id": "asas_basicas", "nome": "Asas Básicas", "slot": "asas", "stats": {"atk": 4, "vel": 8}},
-    {"id": "montaria_cavalo", "nome": "Montaria Cavalo", "slot": "montaria", "stats": {"vel": 15, "vida": 30}},
-    {"id": "pet_lobo", "nome": "Mascote Lobo", "slot": "mascote", "stats": {"atk": 6, "vida": 20}}
+    {"id": "escudo_madeira", "nome": "Escudo de Madeira", "slot": "secundaria", "stats": {"def": 6, "vida": 12}, "flat": {"def": 1, "vida": 1}, "raridade": "comum", "raridade_nivel": 0},
+    {"id": "asas_basicas", "nome": "Asas Básicas", "slot": "asas", "stats": {"atk": 4, "vel": 8}, "flat": {"atk": 1, "vel": 1}, "raridade": "raro", "raridade_nivel": 2},
+    {"id": "montaria_cavalo", "nome": "Montaria Cavalo", "slot": "montaria", "stats": {"vel": 15, "vida": 30}, "flat": {"vel": 1, "vida": 2}, "raridade": "incomum", "raridade_nivel": 1},
+    {"id": "reliquia_cristal", "nome": "Relíquia de Cristal", "slot": "reliquia", "stats": {"atk": 5, "def": 3}, "flat": {"atk": 1, "def": 1}, "raridade": "elite", "raridade_nivel": 3},
+    {"id": "pet_lobo", "nome": "Mascote Lobo", "slot": "mascote", "stats": {"atk": 6, "vida": 20}, "flat": {"atk": 1, "vida": 2}, "raridade": "raro", "raridade_nivel": 2},
+    {"id": "cinto_couro", "nome": "Cinto de Couro", "slot": "cinto", "stats": {"def": 4, "vida": 14}, "flat": {"def": 1, "vida": 1}, "raridade": "comum", "raridade_nivel": 0},
+    {"id": "luvas_couro", "nome": "Luvas de Couro", "slot": "luvas", "stats": {"atk": 4, "def": 2}, "flat": {"atk": 1, "def": 1}, "raridade": "comum", "raridade_nivel": 0}
   ]
 }

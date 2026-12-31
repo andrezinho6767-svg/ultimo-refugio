@@ -11,13 +11,19 @@ var _t: float = 0.0
 
 
 func _ready() -> void:
-	if has_node("/root/SaveManager"):
+	if has_node("/root/EquipSys") and get_node("/root/EquipSys").has_method("get_classe"):
+		classe = str(get_node("/root/EquipSys").get_classe())
+	elif has_node("/root/SaveManager"):
 		classe = str(get_node("/root/SaveManager").save_data.get("classe", "warrior"))
 	_rebuild_visual()
 
 
 func set_classe(nova_classe: String) -> void:
-	classe = nova_classe.to_lower()
+	if has_node("/root/EquipSys") and get_node("/root/EquipSys").has_method("set_classe"):
+		get_node("/root/EquipSys").set_classe(nova_classe)
+		classe = str(get_node("/root/EquipSys").get_classe())
+	else:
+		classe = nova_classe.to_lower()
 	_rebuild_visual()
 	_VisualBridge.swap_hero_skin(self, classe, true)
 

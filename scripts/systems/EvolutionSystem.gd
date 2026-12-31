@@ -19,5 +19,9 @@ func evolve_item(item_index: int) -> Dictionary:
 	mats["essencia"] = int(mats.get("essencia", 0)) - 1
 	item["evoluido"] = true
 	item["raridade"] = "transcendente"
+	item["raridade_nivel"] = 8
+	var forge := get_node_or_null("/root/ForgeSys")
+	if forge != null and forge.has_method("normalize_item"):
+		forge.normalize_item(item)
 	save.store()
 	return {"success": true, "msg": "Item evoluído!"}

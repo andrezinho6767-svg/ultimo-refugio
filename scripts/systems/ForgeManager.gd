@@ -4,6 +4,9 @@ class_name ForgeManager
 # Refino +0..+12 sem falha: PEDRA_CUSTO[n] pedras +(n+1) e ouro (n+1)*60.
 # Fusão: PEDRA_FUSAO = [10,3,3,3,3,3,3,3,3,3,3].
 # Soquetes: Broca, máximo 2. Gemas: Dragão, Fênix, Tartaruga, Fúria.
+# Stats do item: (base + 8% * base * plus + flat * plus) * mult_evo.
+
+const _ItemStats := preload("res://scripts/systems/ItemStats.gd")
 
 signal forged(item: Dictionary, success: bool)
 signal item_refined(item: Dictionary, new_plus: int)
@@ -27,7 +30,7 @@ const STONE_ALIAS_PLUS_1 := "pedra_1"
 const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
 const QUALITY_MAX := 5
 const QUALITY_FRAG_COST := 2
-const REFINE_BONUS := 0.12
+const REFINE_BONUS := 0.08
 const SPIRIT_MAX := 10
 
 const MAT_NAMES := {
@@ -78,6 +81,8 @@ func load_data() -> void:
 	pedra_custo = FALLBACK_PEDRA_CUSTO.duplicate()
 	pedra_fusao = FALLBACK_PEDRA_FUSAO.duplicate()
 	gem_defs = {}
+	_ItemStats.ensure_loaded()
+	slot_ids = _ItemStats.slot_ids()
 	if not FileAccess.file_exists(DATA_PATH):
 		push_warning("ForgeSys: %s ausente; usando tabelas v99 embutidas" % DATA_PATH)
 		_load_fallback_gems()
@@ -103,10 +108,13 @@ func load_data() -> void:
 		gem_defs = data["gems"]
 	else:
 		_load_fallback_gems()
+	_ItemStats.ensure_loaded()
+	slot_ids = _ItemStats.slot_ids()
 	if data.get("slots_equipamento", null) is Array:
-		slot_ids.clear()
 		for s in data["slots_equipamento"]:
-			slot_ids.append(str(s))
+			var canon := _ItemStats.canonical_slot(str(s))
+			if canon != "" and not slot_ids.has(canon):
+				slot_ids.append(canon)
 	_assert_tables()
 
 
@@ -160,15 +168,18 @@ func is_equipment(item: Variant) -> bool:
 	var slot := str(item.get("slot", "")).strip_edges()
 	if slot == "":
 		return false
-	# Qualquer item com slot é equipamento; slots desconhecidos continuam forjáveis
-	# para não quebrar itens antigos fora da lista canônica.
+	# Slots canônicos e aliases (elmo, escudo) são forjáveis.
+	# Slot desconhecido com nome preenchido continua aceito para saves antigos.
 	return true
 
 
 func normalize_item(item: Dictionary) -> Dictionary:
 	if str(item.get("slot", "")).strip_edges() == "":
 		return item
+	if item.has("plus") and not item.has("forge"):
+		item["forge"] = int(item.get("plus", 0))
 	item["forge"] = clampi(int(item.get("forge", 0)), 0, MAX_PLUS)
+	item["plus"] = int(item["forge"])
 	item["sockets"] = clampi(int(item.get("sockets", 0)), 0, MAX_SOCKETS)
 	var gems: Array = []
 	var raw_gems: Variant = item.get("gems", [])
@@ -182,17 +193,8 @@ func normalize_item(item: Dictionary) -> Dictionary:
 	item["gems"] = gems
 	if not (item.get("stats", null) is Dictionary):
 		item["stats"] = {}
-	if not (item.get("stats_base", null) is Dictionary):
-		item["stats_base"] = (item["stats"] as Dictionary).duplicate(true)
-		# Se o item já vinha refinado sem stats_base, trata os stats atuais como base
-		# apenas quando forge==0; caso contrário mantém os stats gravados.
-		if int(item["forge"]) > 0:
-			item["stats_base"] = _infer_base_stats(item["stats"], int(item["forge"]))
-	_recompute_stats(item)
+	_ItemStats.normalize_item(item)
 	item["qualidade_nivel"] = quality_level(item)
-	if not item.has("raridade"):
-		var q: Variant = item.get("qualidade", "comum")
-		item["raridade"] = str(q) if q is String else "comum"
 	return item
 
 
@@ -212,6 +214,7 @@ func make_item(nome: String, slot: String, stats: Dictionary, raridade: String =
 		"stats": stats.duplicate(true),
 		"stats_base": stats.duplicate(true),
 		"forge": 0,
+		"plus": 0,
 		"sockets": 0,
 		"gems": [],
 		"qualidade": 0,
@@ -222,45 +225,22 @@ func make_item(nome: String, slot: String, stats: Dictionary, raridade: String =
 
 
 func _infer_base_stats(stats: Dictionary, forge: int) -> Dictionary:
-	var base: Dictionary = {}
-	for k in stats:
-		var cur := int(stats[k])
-		if forge <= 0:
-			base[k] = cur
-			continue
-		# Inverte o bônus linear aproximado usado no recompute.
-		var guess := cur
-		for _i in forge:
-			var step := maxi(1, int(roundf(float(guess) * REFINE_BONUS)))
-			guess = maxi(0, guess - step)
-		base[k] = guess
-	return base
+	var dummy := {"stats": stats, "forge": forge, "slot": "arma", "raridade": "comum"}
+	_ItemStats.normalize_item(dummy)
+	return dummy.get("stats_base", stats)
 
 
 func _recompute_stats(item: Dictionary) -> void:
-	var base: Dictionary = item.get("stats_base", {})
-	if not (base is Dictionary):
+	if not (item.get("stats_base", null) is Dictionary):
 		return
-	var forge := int(item.get("forge", 0))
-	var stats: Dictionary = {}
-	for k in base:
-		var b := int(base[k])
-		var bonus := 0
-		if b > 0:
-			for _i in forge:
-				bonus += maxi(1, int(roundf(float(b + bonus) * REFINE_BONUS)))
-		stats[k] = b + bonus
-	# Preserva chaves extras que não estavam na base.
-	if item.get("stats", null) is Dictionary:
-		for k in item["stats"]:
-			if not stats.has(k):
-				stats[k] = item["stats"][k]
-	item["stats"] = stats
+	item["stats"] = _ItemStats.compute_item_stats(item, true)
 
 
 func effective_stats(item: Dictionary) -> Dictionary:
 	var stats: Dictionary = {}
-	if item.get("stats", null) is Dictionary:
+	if is_equipment(item):
+		stats = _ItemStats.compute_item_stats(item, true)
+	elif item.get("stats", null) is Dictionary:
 		stats = (item["stats"] as Dictionary).duplicate(true)
 	var gems: Array = item.get("gems", []) if item.get("gems", []) is Array else []
 	for g in gems:

@@ -1,0 +1,18 @@
+{
+  "raridades": [
+    {"nivel": 0, "nome": "comum", "mult_evo": 1.00, "cor": "#FFFFFF"},
+    {"nivel": 1, "nome": "incomum", "mult_evo": 1.12, "cor": "#1EFF00"},
+    {"nivel": 2, "nome": "raro", "mult_evo": 1.25, "cor": "#0070DD"},
+    {"nivel": 3, "nome": "elite", "mult_evo": 1.40, "cor": "#A335EE"},
+    {"nivel": 4, "nome": "super", "mult_evo": 1.55, "cor": "#FF8000"},
+    {"nivel": 5, "nome": "epico", "mult_evo": 1.75, "cor": "#E268A8"},
+    {"nivel": 6, "nome": "lendario", "mult_evo": 2.00, "cor": "#FFD100"},
+    {"nivel": 7, "nome": "divino", "mult_evo": 2.30, "cor": "#FF4040"},
+    {"nivel": 8, "nome": "transcendente", "mult_evo": 2.70, "cor": "#00FFFF"}
+  ],
+  "evolucao": {
+    "divino_para_celestial": {"requisito": "essencia", "quantidade": 5},
+    "celestial_para_ancestral": {"requisito": "essencia", "quantidade": 10},
+    "ancestral_para_primordial": {"requisito": "essencia", "quantidade": 20}
+  }
+}

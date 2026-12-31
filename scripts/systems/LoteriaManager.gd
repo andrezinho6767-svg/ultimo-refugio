@@ -1,5 +1,4 @@
 extends Node
-class_name LoteriaManager
 ## Loteria v99 — giro real (pagamento + entrega).
 ## Regras exatas de docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seção 6.
 ##
@@ -31,14 +30,14 @@ static var _instancia = null
 var _rng := RandomNumberGenerator.new()
 
 
-static func obter() -> LoteriaManager:
+static func obter():
 	var t := Engine.get_main_loop() as SceneTree
 	if t != null and t.root != null:
 		var n := t.root.get_node_or_null("LoteriaManager")
-		if n != null and n is LoteriaManager:
+		if n != null and n.get_script() == load("res://scripts/systems/LoteriaManager.gd"):
 			return n
 	if _instancia == null or not is_instance_valid(_instancia):
-		_instancia = LoteriaManager.new()
+		_instancia = load("res://scripts/systems/LoteriaManager.gd").new()
 		_instancia._rng.randomize()
 	return _instancia
 
@@ -66,7 +65,7 @@ func pode_girar(caixa: String) -> Dictionary:
 	var eco := _economy()
 	if eco == null:
 		return {"ok": false, "motivo": "sem_economia"}
-	var cristais := int(eco.saldo("cristais")) if eco.has_method("saldo") else 0
+	var cristais := _saldo_cristais(eco)
 	if cristais < preco:
 		return {"ok": false, "motivo": "faltam_cristais", "necessario": preco, "atual": cristais}
 	return {"ok": true, "preco": preco}
@@ -84,10 +83,8 @@ func girar(caixa: String) -> Dictionary:
 
 	# Pagamento
 	var eco := _economy()
-	if eco != null and eco.has_method("gastar"):
-		eco.gastar("cristais", preco, "loteria_" + caixa)
-	elif eco != null and eco.has_method("debitar"):
-		eco.debitar("cristais", preco)
+	_gastar_cristais(eco, preco, "loteria_" + caixa)
+	_giros += 1
 
 	# Jackpot?
 	var is_jackpot := _rng.randf() * 100.0 < float(JACKPOT_PCT)
@@ -147,7 +144,7 @@ func _rolar_raridade(cfg: Dictionary) -> String:
 func _gerar_item_equipamento(raridade: String, plus: int) -> Dictionary:
 	# Placeholder: gera um item genérico. Integração real com EquipmentManager/ItemFactory pode ser feita depois.
 	var slots := ["capacete", "armadura", "arma", "secundaria", "colar", "anel", "pulseira", "botas"]
-	var slot := slots[_rng.randi() % slots.size()]
+	var slot: String = str(slots[_rng.randi() % slots.size()])
 	return {
 		"id": "lot_%s_%d" % [slot, Time.get_ticks_msec()],
 		"slot": slot,
@@ -174,13 +171,10 @@ func _aplicar_jackpot(preco: int) -> Dictionary:
 	var cristais := preco * 20
 	var ouro := preco * 500
 	var eco := _economy()
-	if eco != null:
-		if eco.has_method("creditar"):
-			eco.creditar("cristais", cristais)
-			eco.creditar("ouro", ouro)
-		elif eco.has_method("adicionar"):
-			eco.adicionar("cristais", cristais)
-			eco.adicionar("ouro", ouro)
+	_creditar_moeda(eco, "cristais", cristais)
+	_creditar_moeda(eco, "ouro", ouro)
+	_jackpots += 1
+	_persistir()
 	return {"ok": true, "tipo": "jackpot", "cristais": cristais, "ouro": ouro}
 
 
@@ -199,15 +193,129 @@ func _entregar(resultado: Dictionary) -> void:
 	item_entregue.emit(resultado.get("item", {}))
 
 
+var _save_override: Node = null
+var _economy_override: Node = null
+var _auto_store: bool = true
+var _jackpots: int = 0
+var _giros: int = 0
+
+
+func configurar(save_ref: Node = null, eco_ref: Node = null) -> void:
+	_save_override = save_ref
+	_economy_override = eco_ref
+
+
+func set_auto_store(enabled: bool) -> void:
+	_auto_store = enabled
+
+
+func set_seed(semente: int) -> void:
+	_rng.seed = semente
+
+
+func reset_estado() -> void:
+	_jackpots = 0
+	_giros = 0
+	var save := _save()
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["lot"] = []
+		save.save_data["loteria"] = serialize_loteria()
+
+
+func serialize_lot(save_ref: Node = null) -> Array:
+	var save := save_ref if save_ref != null else _save()
+	if save == null or not (save.get("save_data") is Dictionary):
+		return []
+	return sanitizar_lot(save.save_data.get("lot", []))
+
+
+func serialize_loteria() -> Dictionary:
+	return {"jackpots": maxi(0, _jackpots), "giros": maxi(0, _giros)}
+
+
+func deserialize_save(lot_raw: Variant, loteria_raw: Variant, save_ref: Node = null) -> void:
+	var save := save_ref if save_ref != null else _save()
+	var lot := sanitizar_lot(lot_raw)
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["lot"] = lot
+	_jackpots = 0
+	_giros = 0
+	if loteria_raw is Dictionary:
+		_jackpots = maxi(0, int((loteria_raw as Dictionary).get("jackpots", 0)))
+		_giros = maxi(0, int((loteria_raw as Dictionary).get("giros", 0)))
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["loteria"] = serialize_loteria()
+
+
+func sanitizar_lot(raw: Variant) -> Array:
+	var out: Array = []
+	if not (raw is Array):
+		return out
+	for item in raw:
+		if not (item is Dictionary):
+			continue
+		var it: Dictionary = (item as Dictionary).duplicate(true)
+		if it.has("plus"):
+			it["plus"] = clampi(int(it.get("plus", 0)), 0, 20)
+		out.append(it)
+	return out
+
+
+func _persistir() -> void:
+	var save := _save()
+	if save == null:
+		return
+	if save.get("save_data") is Dictionary:
+		save.save_data["loteria"] = serialize_loteria()
+	if _auto_store and save.has_method("store"):
+		save.store()
+
+
 func _economy() -> Node:
+	if _economy_override != null:
+		return _economy_override
 	var t := Engine.get_main_loop() as SceneTree
-	if t == null:
+	if t == null or t.root == null:
 		return null
 	return t.root.get_node_or_null("EconomyManager")
 
 
 func _save() -> Node:
+	if _save_override != null:
+		return _save_override
 	var t := Engine.get_main_loop() as SceneTree
-	if t == null:
+	if t == null or t.root == null:
 		return null
 	return t.root.get_node_or_null("SaveManager")
+
+
+func _saldo_cristais(eco: Node) -> int:
+	if eco == null:
+		return 0
+	if eco.has_method("get_balance"):
+		return int(eco.get_balance("cristais"))
+	if eco.has_method("saldo"):
+		return int(eco.saldo("cristais"))
+	return 0
+
+
+func _gastar_cristais(eco: Node, preco: int, motivo: String) -> void:
+	if eco == null:
+		return
+	if eco.has_method("spend"):
+		eco.spend("cristais", preco, motivo)
+	elif eco.has_method("gastar"):
+		eco.gastar("cristais", preco, motivo)
+	elif eco.has_method("debitar"):
+		eco.debitar("cristais", preco)
+
+
+func _creditar_moeda(eco: Node, moeda: String, qtd: int) -> void:
+	if eco == null:
+		return
+	if eco.has_method("add"):
+		eco.add(moeda, qtd, "loteria")
+	elif eco.has_method("creditar"):
+		eco.creditar(moeda, qtd)
+	elif eco.has_method("adicionar"):
+		eco.adicionar(moeda, qtd)

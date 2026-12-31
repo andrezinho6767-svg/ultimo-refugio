@@ -50,6 +50,10 @@ func _ready() -> void:
 	ligar_adaptadores()
 
 
+static func obter() -> MissoesManager:
+	return instancia()
+
+
 static func instancia() -> MissoesManager:
 	if _instancia != null and is_instance_valid(_instancia):
 		return _instancia
@@ -691,7 +695,23 @@ func serialize() -> Dictionary:
 	}
 
 
-func deserialize(bloco: Dictionary) -> void:
+func reset_estado() -> void:
+	dia = ""
+	diarias.clear()
+	extras.clear()
+	escudos.clear()
+	cronicas.clear()
+	marcos.clear()
+	_garantir_estado()
+	_checar_reset()
+	_atualizar_desbloqueio_cronicas()
+
+
+func deserialize(bloco: Variant) -> void:
+	if not (bloco is Dictionary):
+		reset_estado()
+		return
+	bloco = bloco as Dictionary
 	dia = str(bloco.get("dia", ""))
 	if bloco.get("diarias", {}) is Dictionary:
 		diarias = (bloco.get("diarias", {}) as Dictionary).duplicate(true)

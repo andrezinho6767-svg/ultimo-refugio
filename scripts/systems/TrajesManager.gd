@@ -1,5 +1,4 @@
 extends Node
-class_name TrajesManager
 ## Trajes v99 — seção 1.5 do mapa.
 ## 5 trajes com preço em cristais, condição de combo e bônus.
 ## Sem autoload obrigatório: TrajesManager.obter().
@@ -52,14 +51,14 @@ const TRAJES := {
 static var _instancia = null
 
 
-static func obter() -> TrajesManager:
+static func obter():
 	var t := Engine.get_main_loop() as SceneTree
 	if t != null and t.root != null:
 		var n := t.root.get_node_or_null("TrajesManager")
-		if n != null and n is TrajesManager:
+		if n != null and n.get_script() == load("res://scripts/systems/TrajesManager.gd"):
 			return n
 	if _instancia == null or not is_instance_valid(_instancia):
-		_instancia = TrajesManager.new()
+		_instancia = load("res://scripts/systems/TrajesManager.gd").new()
 	return _instancia
 
 
@@ -83,7 +82,11 @@ func pode_comprar(id: String) -> Dictionary:
 	var eco := _economy()
 	if eco == null:
 		return {"ok": false, "motivo": "sem_economia"}
-	var cristais := int(eco.saldo("cristais")) if eco.has_method("saldo") else 0
+	var cristais := 0
+	if eco.has_method("get_balance"):
+		cristais = int(eco.get_balance("cristais"))
+	elif eco.has_method("saldo"):
+		cristais = int(eco.saldo("cristais"))
 	if cristais < preco:
 		return {"ok": false, "motivo": "faltam_cristais", "necessario": preco, "atual": cristais}
 	return {"ok": true, "preco": preco}
@@ -98,7 +101,9 @@ func comprar(id: String) -> Dictionary:
 
 	var preco := int(check.get("preco", 0))
 	var eco := _economy()
-	if eco != null and eco.has_method("gastar"):
+	if eco != null and eco.has_method("spend"):
+		eco.spend("cristais", preco, "traje_" + id)
+	elif eco != null and eco.has_method("gastar"):
 		eco.gastar("cristais", preco, "traje_" + id)
 
 	var sd := _save_data()
@@ -121,7 +126,7 @@ func equipar(id: String) -> Dictionary:
 	return {"ok": true, "id": id}
 
 
-func bonus_ativo() -> Dictionary:
+func bonus_ativo(_save_ref: Node = null) -> Dictionary:
 	var id := equipado()
 	if id == "" or id not in TRAJES:
 		return {}
@@ -186,15 +191,77 @@ func _save_data() -> Dictionary:
 
 func _persist() -> void:
 	var save := _save()
-	if save != null and save.has_method("store"):
+	if _auto_store and save != null and save.has_method("store"):
 		save.store()
 
 
 func _economy() -> Node:
+	if _economy_override != null:
+		return _economy_override
 	var t := Engine.get_main_loop() as SceneTree
-	return t.root.get_node_or_null("EconomyManager") if t != null else null
+	return t.root.get_node_or_null("EconomyManager") if t != null and t.root != null else null
 
 
 func _save() -> Node:
+	if _save_override != null:
+		return _save_override
 	var t := Engine.get_main_loop() as SceneTree
-	return t.root.get_node_or_null("SaveManager") if t != null else null
+	return t.root.get_node_or_null("SaveManager") if t != null and t.root != null else null
+
+
+var _save_override: Node = null
+var _economy_override: Node = null
+var _auto_store: bool = true
+
+
+func configurar(save_ref: Node = null, eco_ref: Node = null) -> void:
+	_save_override = save_ref
+	_economy_override = eco_ref
+
+
+func set_auto_store(enabled: bool) -> void:
+	_auto_store = enabled
+
+
+func listar_trajes() -> Array:
+	var out: Array = []
+	for id in TRAJES:
+		var row: Dictionary = (TRAJES[id] as Dictionary).duplicate(true)
+		row["id"] = str(id)
+		out.append(row)
+	return out
+
+
+func traje(id: String) -> Dictionary:
+	var row: Variant = TRAJES.get(id, {})
+	return (row as Dictionary).duplicate(true) if row is Dictionary else {}
+
+
+func serialize(_save_ref: Node = null) -> Dictionary:
+	return {
+		"trajes_desbloqueados": desbloqueados().duplicate(),
+		"traje_equipado": equipado(),
+	}
+
+
+func deserialize(lista_raw: Variant, equipado_raw: Variant, save_ref: Node = null) -> void:
+	var save := save_ref if save_ref != null else _save()
+	var limpos: Array = []
+	if lista_raw is Array:
+		for item in lista_raw:
+			var id := str(item)
+			if TRAJES.has(id) and not limpos.has(id):
+				limpos.append(id)
+	var eq := str(equipado_raw) if equipado_raw is String else ""
+	if eq != "" and not limpos.has(eq):
+		eq = ""
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["trajes_desbloqueados"] = limpos
+		save.save_data["traje_equipado"] = eq
+
+
+func reset_estado() -> void:
+	var save := _save()
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["trajes_desbloqueados"] = []
+		save.save_data["traje_equipado"] = ""

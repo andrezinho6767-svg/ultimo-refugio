@@ -1,5 +1,4 @@
 extends Node
-class_name ArvoreLinhagem
 ## Árvore da Linhagem v99 — seção 8.2 do mapa.
 ## Custo 5×(L+1) PB por nível. Nós com pais, nível máx e bônus por nível.
 ## Sem autoload obrigatório: ArvoreLinhagem.obter().
@@ -25,14 +24,14 @@ const NOS := {
 static var _instancia = null
 
 
-static func obter() -> ArvoreLinhagem:
+static func obter():
 	var t := Engine.get_main_loop() as SceneTree
 	if t != null and t.root != null:
 		var n := t.root.get_node_or_null("ArvoreLinhagem")
-		if n != null and n is ArvoreLinhagem:
+		if n != null and n.get_script() == load("res://scripts/systems/ArvoreLinhagem.gd"):
 			return n
 	if _instancia == null or not is_instance_valid(_instancia):
-		_instancia = ArvoreLinhagem.new()
+		_instancia = load("res://scripts/systems/ArvoreLinhagem.gd").new()
 	return _instancia
 
 
@@ -46,7 +45,7 @@ func nivel(id: String) -> int:
 
 func custo_proximo(id: String) -> int:
 	var atual := nivel(id)
-	return 5 * (atual + 1)
+	return pb_custo_base * (atual + 1)
 
 
 func pode_upar(id: String) -> Dictionary:
@@ -103,12 +102,14 @@ func _salvar(dados: Dictionary) -> void:
 	var sd := _save_data()
 	sd["arvore_linhagem"] = dados
 	var save := _save()
-	if save != null and save.has_method("store"):
+	if _auto_store and save != null and save.has_method("store"):
 		save.store()
 
 
 func _pb_atual() -> int:
 	var eco := _economy()
+	if eco != null and eco.has_method("get_balance"):
+		return int(eco.get_balance("pb"))
 	if eco != null and eco.has_method("saldo"):
 		return int(eco.saldo("pb"))
 	var sd := _save_data()
@@ -117,7 +118,9 @@ func _pb_atual() -> int:
 
 func _gastar_pb(qtd: int) -> void:
 	var eco := _economy()
-	if eco != null and eco.has_method("gastar"):
+	if eco != null and eco.has_method("spend"):
+		eco.spend("pb", qtd, "arvore")
+	elif eco != null and eco.has_method("gastar"):
 		eco.gastar("pb", qtd, "arvore")
 	elif eco != null and eco.has_method("debitar"):
 		eco.debitar("pb", qtd)
@@ -129,10 +132,79 @@ func _save_data() -> Dictionary:
 
 
 func _economy() -> Node:
+	if _economy_override != null:
+		return _economy_override
 	var t := Engine.get_main_loop() as SceneTree
-	return t.root.get_node_or_null("EconomyManager") if t != null else null
+	return t.root.get_node_or_null("EconomyManager") if t != null and t.root != null else null
 
 
 func _save() -> Node:
+	if _save_override != null:
+		return _save_override
 	var t := Engine.get_main_loop() as SceneTree
-	return t.root.get_node_or_null("SaveManager") if t != null else null
+	return t.root.get_node_or_null("SaveManager") if t != null and t.root != null else null
+
+
+var pb_custo_base: int = 5
+var _save_override: Node = null
+var _economy_override: Node = null
+var _auto_store: bool = true
+
+
+func configurar(save_ref: Node = null, eco_ref: Node = null) -> void:
+	_save_override = save_ref
+	_economy_override = eco_ref
+
+
+func set_auto_store(enabled: bool) -> void:
+	_auto_store = enabled
+
+
+func listar_nos() -> Array:
+	var out: Array = []
+	for id in NOS:
+		var row: Dictionary = (NOS[id] as Dictionary).duplicate(true)
+		row["id"] = str(id)
+		out.append(row)
+	return out
+
+
+func no_def(id: String) -> Dictionary:
+	var row: Variant = NOS.get(id, {})
+	return (row as Dictionary).duplicate(true) if row is Dictionary else {}
+
+
+func total_niveis() -> int:
+	var total := 0
+	for id in niveis():
+		total += int(niveis()[id])
+	return total
+
+
+func serialize() -> Dictionary:
+	return niveis().duplicate(true)
+
+
+func deserialize(raw: Variant, save_ref: Node = null) -> void:
+	var save := save_ref if save_ref != null else _save()
+	var limpo: Dictionary = {}
+	if raw is Dictionary:
+		for id in raw:
+			var key := str(id)
+			if not NOS.has(key):
+				continue
+			var nv: Variant = raw[id]
+			if not (nv is int or nv is float):
+				continue
+			var max_n := int((NOS[key] as Dictionary).get("max", 10))
+			var nivel_n := clampi(int(nv), 0, max_n)
+			if nivel_n > 0:
+				limpo[key] = nivel_n
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["arvore_linhagem"] = limpo
+
+
+func reset_estado() -> void:
+	var save := _save()
+	if save != null and save.get("save_data") is Dictionary:
+		save.save_data["arvore_linhagem"] = {}

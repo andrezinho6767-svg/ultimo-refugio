@@ -6,6 +6,13 @@ extends CanvasLayer
 const Catalog := preload("res://ui/lobby/lobby_tab_catalog.gd")
 const IconScript := preload("res://ui/lobby/ar_tab_icon.gd")
 const HOLO_SHADER := "res://shaders/ar_holo_panel.gdshader"
+const DEDICATED_PANELS := {
+	"loja": "res://scenes/ui/LobbyShop.tscn",
+	"loteria": "res://scenes/ui/LobbyLottery.tscn",
+	"missoes": "res://scenes/ui/LobbyMissions.tscn",
+	"ranking": "res://scenes/ui/LobbyRanking.tscn",
+	"contas": "res://scenes/ui/LobbyAccounts.tscn",
+}
 
 var _root: Control
 var _icon_layer: Control
@@ -17,6 +24,7 @@ var _actions: HBoxContainer
 var _extra: VBoxContainer
 var _status: Label
 var _icons: Dictionary = {}
+var _dedicated: Control
 var _active_id: String = ""
 var _lottery_msg: String = ""
 var _shop_msg: String = ""
@@ -35,6 +43,7 @@ func _after_hub() -> void:
 	_layout_icons()
 	if get_viewport() != null and not get_viewport().size_changed.is_connected(_layout_icons):
 		get_viewport().size_changed.connect(_layout_icons)
+		get_viewport().size_changed.connect(_layout_dedicated)
 
 
 func _process(_delta: float) -> void:
@@ -62,16 +71,21 @@ func open_tab(tab_id: String) -> void:
 		return
 	_active_id = tab_id
 	_refresh_icon_states()
+	if DEDICATED_PANELS.has(tab_id):
+		_show_dedicated(tab_id)
+		return
 	_show_panel(tab_id)
 
 
 func close_tab() -> void:
 	_active_id = ""
 	_refresh_icon_states()
+	_clear_dedicated()
 	if _panel_host != null:
 		_panel_host.visible = false
 	if _panel != null:
 		_panel.visible = false
+		_panel.modulate.a = 1.0
 
 
 func _build_shell() -> void:
@@ -171,7 +185,51 @@ func _build_shell() -> void:
 	vbox.add_child(_actions)
 
 
+func _show_dedicated(tab_id: String) -> void:
+	_clear_dedicated()
+	_clear_dynamic()
+	_status.text = ""
+	_panel_host.visible = true
+	_panel.visible = true
+	_panel.modulate.a = 0.0
+	_layout_panel()
+	var packed := load(String(DEDICATED_PANELS.get(tab_id, ""))) as PackedScene
+	if packed == null:
+		_panel.modulate.a = 1.0
+		_show_panel(tab_id)
+		return
+	_dedicated = packed.instantiate() as Control
+	_panel_host.add_child(_dedicated)
+	if _dedicated.has_signal("closed"):
+		_dedicated.connect("closed", close_tab)
+	_layout_dedicated()
+
+
+func _clear_dedicated() -> void:
+	if _dedicated != null and is_instance_valid(_dedicated):
+		if _dedicated.get_parent() != null:
+			_dedicated.get_parent().remove_child(_dedicated)
+		_dedicated.queue_free()
+	_dedicated = null
+
+
+func _layout_dedicated() -> void:
+	if _dedicated == null:
+		return
+	var vp := Vector2(1280, 720)
+	if get_viewport() != null:
+		vp = get_viewport().get_visible_rect().size
+	_dedicated.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dedicated.offset_left = 100.0
+	_dedicated.offset_right = -100.0
+	_dedicated.offset_top = 56.0
+	_dedicated.offset_bottom = -20.0
+
+
 func _show_panel(tab_id: String) -> void:
+	_clear_dedicated()
+	if _panel != null:
+		_panel.modulate.a = 1.0
 	_clear_dynamic()
 	_status.text = ""
 	var spec := Catalog.tab_by_id(tab_id)
@@ -786,6 +844,7 @@ func _layout_panel() -> void:
 	var h := minf(500.0, vp.y - 150.0)
 	_panel.size = Vector2(w, h)
 	_panel.position = Vector2((vp.x - w) * 0.5, 78.0)
+	_layout_dedicated()
 
 
 func _refresh_icon_states() -> void:

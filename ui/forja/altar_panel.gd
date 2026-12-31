@@ -10,6 +10,7 @@ const ThemeBoot := preload("res://ui/theme/visual_theme_boot.gd")
 const Catalog := preload("res://ui/forja/altar_catalog.gd")
 const Icons := preload("res://ui/icons/IconCatalog.gd")
 const HoldAction := preload("res://ui/quantity/hold_action.gd")
+const Motion := preload("res://ui/theme/panel_motion.gd")
 
 var _overlay_host: Node = null
 var _standalone: bool = true
@@ -74,10 +75,16 @@ func try_forge() -> Dictionary:
 	if forge != null and forge.has_method("forge"):
 		var result: Variant = forge.call("forge", 0)
 		if result is Dictionary:
-			_status.text = str((result as Dictionary).get("msg", "Forja concluída."))
+			var payload := result as Dictionary
+			var ok := bool(payload.get("success", payload.get("ok", false)))
+			_status.text = str(payload.get("msg", "Forja concluída."))
+			Motion.pulse(_forge_btn, ok)
+			Motion.flash_label(_status, ok)
 			refresh()
-			return result
+			return payload
 	_status.text = "Preview: ForjaSys indisponível nesta base. Pedras e materiais só leitura. Save intacto."
+	Motion.pulse(_forge_btn, false)
+	Motion.flash_label(_status, false)
 	return {"ok": false, "preview": true, "msg": _status.text}
 
 
@@ -110,7 +117,7 @@ func _build() -> void:
 	shell.name = "ForgeAltarShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 24
-	shell.offset_top = 16
+	shell.offset_top = 64
 	shell.offset_right = -24
 	shell.offset_bottom = -16
 	ThemeKit.style_panel(shell)

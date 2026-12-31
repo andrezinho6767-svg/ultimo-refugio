@@ -41,10 +41,10 @@ func _run() -> void:
 	check(Scale.FONT_MIN >= 16 and Scale.FONT_BODY >= 17, "Escala de fontes 16/17")
 	check(TabCatalog.TABS.size() == 15, "Catálogo com 15 abas")
 	check(LotteryService.economy_api_ok(root), "EconomyManager expõe get_balance/spend/add")
-	check(not LotteryService.manager_ready(), "LoteriaManager ainda não parseia nesta base")
-	check(Bridge.arvore() == null, "ArvoreLinhagem ausente ou sem parse nesta base")
-	check(Bridge.trajes() == null, "TrajesManager ausente ou sem parse nesta base")
-	check(Bridge.metamorfose() == null, "MetamorfoseManager ausente ou sem parse nesta base")
+	check(LotteryService.manager_ready(), "LoteriaManager parseia nesta base")
+	check(Bridge.arvore() != null, "ArvoreLinhagem disponível nesta base")
+	check(Bridge.trajes() != null, "TrajesManager disponível nesta base")
+	check(Bridge.metamorfose() != null, "MetamorfoseManager disponível nesta base")
 
 	var save := root.get_node_or_null("SaveManager")
 	if save != null:
@@ -109,11 +109,16 @@ func _run() -> void:
 		if save != null:
 			before_lot = (save.save_data.get("lot", []) as Array).size()
 		var result: Dictionary = await lottery.spin_once(false)
-		check(bool(result.get("ok", false)), "Giro de preview conclui o fluxo")
-		check(bool(result.get("preview", false)), "Giro sem manager fica em preview")
-		if save != null:
-			check((save.save_data.get("lot", []) as Array).size() == before_lot, "Preview não grava save.lot")
-		check(LotteryService.lot_stock(lottery).size() >= 1 or str(result.get("tipo", "")) == "jackpot", "Estoque de preview ou jackpot após o giro")
+		check(bool(result.get("ok", false)), "Giro conclui o fluxo")
+		if LotteryService.manager_ready():
+			check(not bool(result.get("preview", false)), "Giro real usa o LoteriaManager")
+			if save != null and str(result.get("tipo", "")) != "jackpot":
+				check((save.save_data.get("lot", []) as Array).size() >= before_lot, "Giro real atualiza save.lot")
+		else:
+			check(bool(result.get("preview", false)), "Giro sem manager fica em preview")
+			if save != null:
+				check((save.save_data.get("lot", []) as Array).size() == before_lot, "Preview não grava save.lot")
+		check(LotteryService.lot_stock(lottery).size() >= 1 or str(result.get("tipo", "")) == "jackpot", "Estoque ou jackpot após o giro")
 		var jack := LotteryPreview.force_jackpot("comum")
 		var normalized := LotteryService.normalize_result(lottery, "comum", jack)
 		check(str(normalized.get("prize", {}).get("item", "")) == "jackpot", "Jackpot normalizado para o painel")
@@ -193,8 +198,11 @@ func _run() -> void:
 	check(player != null and player.get_node_or_null("MetamorfoseAura") != null, "Aura 3D anexada ao herói do combate")
 	if bar != null and bar.has_method("set_preview_furia") and bar.has_method("try_activate"):
 		bar.call("set_preview_furia", 100.0)
+		var meta := Bridge.metamorfose()
+		if meta != null and meta.has_method("adicionar_furia"):
+			meta.call("adicionar_furia", 100.0)
 		var activated: Dictionary = bar.call("try_activate")
-		check(bool(activated.get("ok", false)), "Preview ativa a Metamorfose")
+		check(bool(activated.get("ok", false)), "Metamorfose ativa com fúria cheia")
 		await _wait(4)
 		var aura := player.get_node_or_null("MetamorfoseAura") if player != null else null
 		check(aura != null and bool(aura.get("active")), "Aura 3D liga com a Metamorfose")

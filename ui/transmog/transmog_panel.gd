@@ -95,7 +95,7 @@ func _build() -> void:
 	shell.name = "TransmogShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 28
-	shell.offset_top = 18
+	shell.offset_top = 64
 	shell.offset_right = -28
 	shell.offset_bottom = -18
 	ThemeKit.style_panel(shell)

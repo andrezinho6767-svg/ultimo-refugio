@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const Catalog := preload("res://ui/lobby/lobby_tab_catalog.gd")
 const IconScript := preload("res://ui/lobby/ar_tab_icon.gd")
+const HERO_SCENE := preload("res://scenes/ui/CharacterEquipment.tscn")
 const HOLO_SHADER := "res://shaders/ar_holo_panel.gdshader"
 
 var _root: Control
@@ -17,6 +18,7 @@ var _actions: HBoxContainer
 var _extra: VBoxContainer
 var _status: Label
 var _icons: Dictionary = {}
+var _hero_panel: Control = null
 var _active_id: String = ""
 var _lottery_msg: String = ""
 var _shop_msg: String = ""
@@ -63,15 +65,36 @@ func open_tab(tab_id: String) -> void:
 	_active_id = tab_id
 	_refresh_icon_states()
 	_show_panel(tab_id)
+	if tab_id == "heroi":
+		_show_hero_panel()
+	else:
+		_hide_hero_panel()
 
 
 func close_tab() -> void:
 	_active_id = ""
 	_refresh_icon_states()
+	_hide_hero_panel()
 	if _panel_host != null:
 		_panel_host.visible = false
 	if _panel != null:
 		_panel.visible = false
+
+
+func _show_hero_panel() -> void:
+	_hide_hero_panel()
+	_hero_panel = HERO_SCENE.instantiate() as Control
+	_hero_panel.name = "CharacterEquipment"
+	_hero_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_hero_panel)
+	if _hero_panel.has_method("setup_as_overlay"):
+		_hero_panel.call("setup_as_overlay", self)
+
+
+func _hide_hero_panel() -> void:
+	if _hero_panel != null and is_instance_valid(_hero_panel):
+		_hero_panel.queue_free()
+	_hero_panel = null
 
 
 func _build_shell() -> void:

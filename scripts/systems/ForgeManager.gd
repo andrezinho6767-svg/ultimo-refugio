@@ -26,7 +26,8 @@ const STONE_KEY_PLUS_1 := "pedra"
 const STONE_ALIAS_PLUS_1 := "pedra_1"
 const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
 const QUALITY_MAX := 5
-const QUALITY_FRAG_COST := 2
+const QUALITY_MAX := 5
+const QUALIDADE_BONUS := 0.05
 const REFINE_BONUS := 0.12
 const SPIRIT_MAX := 10
 
@@ -608,17 +609,20 @@ func upgrade_quality(item_index: int) -> Dictionary:
 	var qual := quality_level(item)
 	if qual >= QUALITY_MAX:
 		return _fail("max_qualidade", "Qualidade máxima")
-	if not _can_pay(0, {"frag": QUALITY_FRAG_COST}):
-		return _fail("recursos", "Material insuficiente: Fragmentos")
-	if not _pay(0, {"frag": QUALITY_FRAG_COST}, "forja_qualidade"):
-		return _fail("recursos", "Material insuficiente: Fragmentos")
-	item["qualidade"] = qual + 1
-	item["qualidade_nivel"] = qual + 1
+	var prox := qual + 1
+	var jade := 5 * prox
+	var frag := 20 * prox
+	if not _can_pay(0, {"jade": jade, "frag": frag}):
+		return _fail("recursos", "Material insuficiente: Jade ou Fragmentos")
+	if not _pay(0, {"jade": jade, "frag": frag}, "forja_qualidade"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["qualidade"] = prox
+	item["qualidade_nivel"] = prox
 	save.save_data["inv"][item_index] = item
 	save.store()
-	quality_upgraded.emit(item, qual + 1)
+	quality_upgraded.emit(item, prox)
 	materials_changed.emit()
-	return {"success": true, "msg": "Qualidade aumentada!", "item": item, "qualidade": qual + 1}
+	return {"success": true, "msg": "Qualidade %d (+5%%)" % prox, "item": item, "qualidade": prox}
 
 
 func forge_spiritual(item_index: int, attribute: String) -> Dictionary:

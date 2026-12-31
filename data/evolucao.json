@@ -1,0 +1,42 @@
+{
+  "versao": "v99",
+  "descricao": "Evolução de raridade Divino → Celestial → Ancestral → Primordial. Mapa v99 completo não estava acessível; custos e multiplicadores vêm do PR #6. Nível 8 Transcendente vira Celestial e conserva mult 2.70.",
+  "cadeia": ["divino", "celestial", "ancestral", "primordial"],
+  "raridade_max": 10,
+  "percent_por_plus": 0.08,
+  "formula": "stat = (base + 8% * base * plus + flat * plus) * mult_evo",
+  "chance": 1.0,
+  "falha_consome_recursos": true,
+  "falha_reduz_nivel": false,
+  "migracao_transcendente": {
+    "de": "transcendente",
+    "para": "celestial",
+    "nivel": 8,
+    "mult_evo_preservado": 2.7
+  },
+  "raridades": {
+    "0": {"id": "comum", "nome": "Comum", "mult_evo": 1.0},
+    "1": {"id": "incomum", "nome": "Incomum", "mult_evo": 1.12},
+    "2": {"id": "raro", "nome": "Raro", "mult_evo": 1.25},
+    "3": {"id": "elite", "nome": "Elite", "mult_evo": 1.4},
+    "4": {"id": "super", "nome": "Super", "mult_evo": 1.55},
+    "5": {"id": "epico", "nome": "Épico", "mult_evo": 1.75},
+    "6": {"id": "lendario", "nome": "Lendário", "mult_evo": 2.0},
+    "7": {"id": "divino", "nome": "Divino", "mult_evo": 2.3},
+    "8": {"id": "celestial", "nome": "Celestial", "mult_evo": 2.7},
+    "9": {"id": "ancestral", "nome": "Ancestral", "mult_evo": 3.15},
+    "10": {"id": "primordial", "nome": "Primordial", "mult_evo": 3.65}
+  },
+  "passos": {
+    "8": {"de": 7, "para": 8, "id": "celestial", "plus_min": 12, "essencia": 1, "frag_maior": 0, "perola": 0, "ouro": 0},
+    "9": {"de": 8, "para": 9, "id": "ancestral", "plus_min": 12, "essencia": 2, "frag_maior": 2, "perola": 1, "ouro": 1500},
+    "10": {"de": 9, "para": 10, "id": "primordial", "plus_min": 15, "essencia": 3, "frag_maior": 4, "perola": 3, "ouro": 3000}
+  },
+  "origem": {
+    "cadeia_e_custos": "PR #6 (compose_evolucao.json): Divino→Celestial +12 e 1 essência; Celestial→Ancestral +12, 2 essência, 2 frag maior, 1 pérola, 1500 ouro, mult 3.15; Ancestral→Primordial +15, 3 essência, 4 frag maior, 3 pérola, 3000 ouro, mult 3.65",
+    "mult_0_a_8": "PR #3 (raridades 0-8). Nível 8 era Transcendente 2.70 e no PR #6 passou a Celestial",
+    "formula": "PR #3: (base + 8%*base*plus + flat*plus) * mult_evo",
+    "chance": "escolhido — evolução sem falha no PR #6; RNG semeável pronto",
+    "nota_save": "SaveManager ainda limita forge a 12. Plus 15 do passo Primordial exige compose +13..+20 (PR #6) ou o campo plus/compose no item. Este manager lê forge, plus e compose."
+  }
+}

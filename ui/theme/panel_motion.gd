@@ -2,7 +2,7 @@ extends RefCounted
 ## Transições de abertura e feedback visual de ações.
 ## Só anima nós de UI. Não altera save nem sistemas.
 
-const FADE_SEC := 0.18
+const FADE_SEC := 0.12
 
 
 static func fade_in(node: CanvasItem, duration: float = FADE_SEC) -> void:

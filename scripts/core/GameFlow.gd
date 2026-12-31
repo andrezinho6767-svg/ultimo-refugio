@@ -42,6 +42,8 @@ const PHASE_MISSIONS_DEF := {
 }
 
 var daily_return_scene: String = MENU
+## Compatível com ModeSelectUI, que grava o modo escolhido antes do combate.
+var current_mode: String = "campanha"
 
 var in_combat: bool = false
 var endless_mode: bool = false

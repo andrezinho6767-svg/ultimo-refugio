@@ -1,47 +1,551 @@
 {
+  "_meta": {
+    "mapa": "v99",
+    "versao_catalogo": 1,
+    "ranking_top_n": 10,
+    "estrelas_max": 3,
+    "energia_max": 100,
+    "aliases": {
+      "infinito": "sobrevivencia",
+      "sobrevivencia_infinita": "sobrevivencia",
+      "modo_infinito": "sobrevivencia"
+    },
+    "desempate_ranking": ["pontuacao", "onda", "fase", "mortes", "estrelas", "tempo_menor", "timestamp_mais_antigo"],
+    "estrelas": {
+      "1": "Concluir a fase",
+      "2": "Concluir sem usar poções",
+      "3": "Terminar com pelo menos 50% de vida ou combo x10"
+    },
+    "notas": "Catálogo do mapa v99. Valores ausentes no esqueleto original foram preenchidos de forma coerente com modes.json, energy.json, difficulty.json, rewards.json, camp.json, waves.json, stages.json, bosses.json e o Modo Infinito jogável."
+  },
   "campanha": {
+    "id": "campanha",
     "nome": "Campanha",
     "descricao": "Progressão linear (~300 fases)",
-    "energia": 5
+    "energia": 5,
+    "tipo": "fases",
+    "ranking": false,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "sempre"},
+    "regras": {
+      "ondas_por_fase": 5,
+      "chefe_na_ultima_onda": true,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_todas_ondas"
+    },
+    "fases": {
+      "total": 300,
+      "ondas_por_fase": 5,
+      "nomes_ciclo": [
+        "Floresta dos Espíritos",
+        "Caverna Profunda",
+        "Ruínas Antigas",
+        "Castelo Sombrio",
+        "Vulcão das Cinzas",
+        "Interior do Vulcão",
+        "Lago de Lava",
+        "Pico do Vulcão"
+      ],
+      "mapas_iniciais": [
+        {"fase": 1, "id_mapa": "floresta", "nome": "Floresta dos Espíritos", "ondas": 5, "chefe": true, "xp_base": 50},
+        {"fase": 2, "id_mapa": "caverna", "nome": "Caverna Profunda", "ondas": 5, "chefe": true, "xp_base": 70},
+        {"fase": 3, "id_mapa": "ruinas", "nome": "Ruínas Antigas", "ondas": 5, "chefe": true, "xp_base": 120},
+        {"fase": 4, "id_mapa": "castelo", "nome": "Castelo Sombrio", "ondas": 5, "chefe": true, "xp_base": 200},
+        {"fase": 5, "id_mapa": "vulcao", "nome": "Vulcão das Cinzas", "ondas": 8, "chefe": true, "xp_base": 250}
+      ]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.0,
+      "dano_mult_base": 1.0,
+      "hp_mult_por_fase": 1.08,
+      "dano_mult_por_fase": 1.05,
+      "ouro_mult_por_fase": 1.03,
+      "inimigos_base": 3,
+      "inimigos_por_fase": 0.04,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 50, "xp": 30},
+      "por_onda": {"ouro": 8, "xp": 6},
+      "primeira_conclusao": {"ouro": 40, "xp": 20},
+      "por_estrela": {"ouro": 15, "xp": 8},
+      "materiais_chefe": {"pedra": 1}
+    }
   },
   "torre": {
+    "id": "torre",
     "nome": "Torre do Abismo",
     "descricao": "Andares progressivos (~300)",
-    "energia": 8
+    "energia": 8,
+    "tipo": "andares",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "fase_campanha", "fase": 1, "descricao": "Conclua a Fase 1 da Campanha"},
+    "regras": {
+      "ondas_por_fase": 1,
+      "chefe_a_cada": 5,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_andar",
+      "formula_pontuacao": "andar * 100 + mortes * 2 + estrelas * 25"
+    },
+    "fases": {
+      "total": 300,
+      "ondas_por_fase": 1,
+      "nomes_ciclo": ["Portão do Abismo", "Salão das Correntes", "Poço Sem Fundo", "Câmara do Vigia", "Ápice da Torre"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.05,
+      "dano_mult_base": 1.04,
+      "hp_mult_por_fase": 1.12,
+      "dano_mult_por_fase": 1.08,
+      "ouro_mult_por_fase": 1.05,
+      "inimigos_base": 4,
+      "inimigos_por_fase": 0.03,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 80, "xp": 50, "frag": 1},
+      "por_onda": {"ouro": 12, "xp": 8},
+      "primeira_conclusao": {"ouro": 60, "frag": 1},
+      "por_estrela": {"ouro": 20},
+      "marco_a_cada": 10,
+      "marco": {"ouro": 100, "perola": 1}
+    }
   },
   "arena": {
+    "id": "arena",
     "nome": "Arena",
     "descricao": "Combate PvP ou ranking",
-    "energia": 3
+    "energia": 3,
+    "tipo": "arena",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": false,
+    "desbloqueio": {"tipo": "nivel", "nivel": 5, "descricao": "Alcance o nível 5"},
+    "regras": {
+      "ondas_por_fase": 3,
+      "rodadas": 3,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "vencer_rodadas",
+      "formula_pontuacao": "vitorias * 120 + mortes * 3 + pb",
+      "pb_por_vitoria": 10
+    },
+    "fases": {
+      "total": 10,
+      "ondas_por_fase": 3,
+      "nomes_ciclo": ["Bronze", "Prata", "Ouro", "Platina", "Diamante", "Mestre", "Grão-Mestre", "Lenda", "Mítico", "Campeão"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.1,
+      "dano_mult_base": 1.08,
+      "hp_mult_por_fase": 1.06,
+      "dano_mult_por_fase": 1.04,
+      "ouro_mult_por_fase": 1.02,
+      "inimigos_base": 1,
+      "inimigos_por_fase": 0.2,
+      "inimigos_max": 4
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 40, "xp": 25, "pb": 10},
+      "por_onda": {"ouro": 10, "xp": 6},
+      "derrota": {"ouro": 8, "xp": 4, "pb": 2}
+    }
   },
   "sobrevivencia": {
+    "id": "sobrevivencia",
     "nome": "Sobrevivência",
     "descricao": "Ondas infinitas",
-    "energia": 10
+    "energia": 10,
+    "tipo": "infinito",
+    "ranking": true,
+    "infinito": true,
+    "estrelas": false,
+    "desbloqueio": {"tipo": "sempre"},
+    "regras": {
+      "ondas_por_fase": 0,
+      "desbloqueio_sequencial": false,
+      "permite_repetir": true,
+      "vitoria": "nunca_termina",
+      "chefe_a_cada": 5,
+      "marco_a_cada": 5,
+      "cristal_a_cada": 10,
+      "afixo_a_cada": 3,
+      "ciclo_a_partir_onda": 27,
+      "formula_pontuacao": "onda * 50 + mortes * 2 + ciclo * 20"
+    },
+    "fases": {
+      "total": 0,
+      "ondas_por_fase": 0,
+      "nomes_ciclo": ["Modo Infinito"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.0,
+      "dano_mult_base": 1.0,
+      "hp_mult_por_onda": 1.1,
+      "dano_mult_por_onda": 1.06,
+      "ouro_mult_por_onda": 1.04,
+      "xp_mult_por_onda": 1.03,
+      "inimigos_base": 3,
+      "inimigos_por_onda": 0.35,
+      "inimigos_max": 12,
+      "hp_teto": 80.0,
+      "dano_teto": 24.0
+    },
+    "recompensas": {
+      "vitoria_sobrevivencia": {"ouro": 20, "xp": 15},
+      "por_onda": {"ouro": 20, "xp": 15},
+      "marco": {"ouro_base": 50, "ouro_por_onda": 10, "perola": 1, "selo_a_partir": 10, "cristais_a_cada": 10}
+    }
   },
   "chefes": {
+    "id": "chefes",
     "nome": "Chefes Clássicos",
     "descricao": "Encontros especiais de boss",
-    "energia": 6
+    "energia": 6,
+    "tipo": "chefes",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "fase_campanha", "fase": 2, "descricao": "Conclua a Fase 2 da Campanha"},
+    "regras": {
+      "ondas_por_fase": 1,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "derrotar_chefe",
+      "formula_pontuacao": "fase * 80 + (1000 - tempo) + estrelas * 40"
+    },
+    "fases": {
+      "total": 6,
+      "ondas_por_fase": 1,
+      "encontros": [
+        {"fase": 1, "id_chefe": "ogro_pedra", "nome": "Ogro de Pedra", "hp": 500, "dano": 25, "ouro": 200},
+        {"fase": 2, "id_chefe": "serpente_jade", "nome": "Serpente de Jade", "hp": 450, "dano": 30, "ouro": 180},
+        {"fase": 3, "id_chefe": "rainha_aranha", "nome": "Rainha Aranha", "hp": 600, "dano": 28, "ouro": 250},
+        {"fase": 4, "id_chefe": "lorde_gelo", "nome": "Lorde do Gelo", "hp": 700, "dano": 35, "ouro": 300},
+        {"fase": 5, "id_chefe": "imperador_demonio", "nome": "Imperador Demônio", "hp": 800, "dano": 40, "ouro": 400},
+        {"fase": 6, "id_chefe": "fenix_negra", "nome": "Fênix Negra", "hp": 900, "dano": 45, "ouro": 500}
+      ]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.0,
+      "dano_mult_base": 1.0,
+      "hp_mult_por_fase": 1.15,
+      "dano_mult_por_fase": 1.08,
+      "ouro_mult_por_fase": 1.06,
+      "inimigos_base": 0,
+      "inimigos_max": 4
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 150, "xp": 100, "essencia": 1},
+      "primeira_conclusao": {"ouro": 80, "selo": 1},
+      "por_estrela": {"ouro": 30, "xp": 15}
+    }
   },
   "ascensao": {
+    "id": "ascensao",
     "nome": "Ascensão",
     "descricao": "Modo de ascensão",
-    "energia": 7
+    "energia": 7,
+    "tipo": "andares",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "andar_torre", "andar": 10, "descricao": "Alcance o andar 10 da Torre do Abismo"},
+    "regras": {
+      "ondas_por_fase": 2,
+      "chefe_a_cada": 4,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_andar",
+      "formula_pontuacao": "andar * 140 + mortes * 2 + estrelas * 30"
+    },
+    "fases": {
+      "total": 50,
+      "ondas_por_fase": 2,
+      "nomes_ciclo": ["Primeiro Véu", "Céu Partido", "Escada Solar", "Trono do Vento", "Coroa da Ascensão"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.12,
+      "dano_mult_base": 1.1,
+      "hp_mult_por_fase": 1.1,
+      "dano_mult_por_fase": 1.07,
+      "ouro_mult_por_fase": 1.04,
+      "inimigos_base": 4,
+      "inimigos_por_fase": 0.08,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 90, "xp": 60, "frag": 1},
+      "por_onda": {"ouro": 14, "xp": 10},
+      "primeira_conclusao": {"cristais": 1},
+      "por_estrela": {"ouro": 18}
+    }
   },
   "espiritual": {
+    "id": "espiritual",
     "nome": "Espiritual",
     "descricao": "Modo espiritual",
-    "energia": 5
+    "energia": 5,
+    "tipo": "fases",
+    "ranking": false,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "nivel", "nivel": 8, "descricao": "Alcance o nível 8"},
+    "regras": {
+      "ondas_por_fase": 4,
+      "chefe_na_ultima_onda": true,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_todas_ondas"
+    },
+    "fases": {
+      "total": 20,
+      "ondas_por_fase": 4,
+      "nomes_ciclo": ["Véu Espiritual", "Jardim dos Ecos", "Rio das Almas", "Santuário Interior", "Portal do Espírito"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 0.95,
+      "dano_mult_base": 1.0,
+      "hp_mult_por_fase": 1.07,
+      "dano_mult_por_fase": 1.05,
+      "ouro_mult_por_fase": 1.03,
+      "inimigos_base": 3,
+      "inimigos_por_fase": 0.1,
+      "inimigos_max": 10
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 45, "xp": 40, "frag": 2},
+      "por_onda": {"ouro": 7, "xp": 8},
+      "primeira_conclusao": {"frag": 3},
+      "por_estrela": {"xp": 10, "frag": 1}
+    }
   },
   "tita": {
+    "id": "tita",
     "nome": "Titã",
     "descricao": "Super chefe",
-    "energia": 15
+    "energia": 15,
+    "tipo": "chefe_unico",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "modo_completo", "modo": "chefes", "descricao": "Derrote todos os Chefes Clássicos"},
+    "regras": {
+      "ondas_por_fase": 3,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "derrotar_tita",
+      "formula_pontuacao": "dano_causado + (estrelas * 200) + max(0, 600 - tempo)"
+    },
+    "fases": {
+      "total": 3,
+      "ondas_por_fase": 3,
+      "encontros": [
+        {"fase": 1, "id_chefe": "tita_despertar", "nome": "Titã — Despertar", "hp": 2500, "dano": 50, "ondas": 3},
+        {"fase": 2, "id_chefe": "tita_furia", "nome": "Titã — Fúria", "hp": 4000, "dano": 65, "ondas": 3},
+        {"fase": 3, "id_chefe": "tita_apocalipse", "nome": "Titã — Apocalipse", "hp": 6000, "dano": 80, "ondas": 4}
+      ]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.4,
+      "dano_mult_base": 1.25,
+      "hp_mult_por_fase": 1.2,
+      "dano_mult_por_fase": 1.12,
+      "ouro_mult_por_fase": 1.1,
+      "inimigos_base": 2,
+      "inimigos_max": 6
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 400, "xp": 250, "essencia": 2, "cristais": 3},
+      "primeira_conclusao": {"jade": 20, "selo": 2},
+      "por_estrela": {"ouro": 80, "cristais": 1}
+    }
   },
   "acampamento": {
+    "id": "acampamento",
     "nome": "Acampamento",
     "descricao": "Ondas configuráveis",
-    "energia": 4
+    "energia": 4,
+    "tipo": "configuravel",
+    "ranking": false,
+    "infinito": false,
+    "estrelas": true,
+    "desbloqueio": {"tipo": "sempre"},
+    "regras": {
+      "ondas_base": 5,
+      "ondas_min": 3,
+      "ondas_max": 20,
+      "intervalo": 30,
+      "crescimento": 1.15,
+      "chefe_a_cada": 5,
+      "desbloqueio_sequencial": false,
+      "permite_repetir": true,
+      "vitoria": "concluir_ondas_configuradas"
+    },
+    "fases": {
+      "total": 1,
+      "ondas_por_fase": 5,
+      "nomes_ciclo": ["Defesa do Acampamento"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.0,
+      "dano_mult_base": 1.0,
+      "hp_mult_por_onda": 1.15,
+      "dano_mult_por_onda": 1.08,
+      "ouro_mult_por_onda": 1.05,
+      "inimigos_base": 4,
+      "inimigos_por_onda": 0.4,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 30, "xp": 20},
+      "por_onda": {"ouro": 30, "xp": 20},
+      "por_estrela": {"ouro": 10}
+    }
+  },
+  "campanha_dificil": {
+    "id": "campanha_dificil",
+    "nome": "Campanha Difícil",
+    "descricao": "Campanha com multiplicador 1.5",
+    "energia": 8,
+    "tipo": "fases",
+    "ranking": false,
+    "infinito": false,
+    "estrelas": true,
+    "variante_de": "campanha",
+    "mult": 1.5,
+    "desbloqueio": {"tipo": "fase_campanha", "fase": 4, "descricao": "Conclua a Fase 4 da Campanha"},
+    "regras": {
+      "ondas_por_fase": 5,
+      "chefe_na_ultima_onda": true,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_todas_ondas"
+    },
+    "fases": {
+      "total": 300,
+      "ondas_por_fase": 5,
+      "nomes_ciclo": [
+        "Floresta Sombria",
+        "Caverna Maldita",
+        "Ruínas Profanadas",
+        "Cidadela do Imperador",
+        "Vulcão em Erupção",
+        "Forja Infernal",
+        "Mar de Magma",
+        "Cratera do Juízo"
+      ]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.5,
+      "dano_mult_base": 1.5,
+      "hp_mult_por_fase": 1.08,
+      "dano_mult_por_fase": 1.05,
+      "ouro_mult_por_fase": 1.05,
+      "inimigos_base": 4,
+      "inimigos_por_fase": 0.05,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 90, "xp": 55},
+      "por_onda": {"ouro": 12, "xp": 9},
+      "primeira_conclusao": {"ouro": 70, "perola": 1},
+      "por_estrela": {"ouro": 25, "xp": 12}
+    }
+  },
+  "torre_infernal": {
+    "id": "torre_infernal",
+    "nome": "Torre Infernal",
+    "descricao": "Torre com multiplicador 2.0",
+    "energia": 12,
+    "tipo": "andares",
+    "ranking": true,
+    "infinito": false,
+    "estrelas": true,
+    "variante_de": "torre",
+    "mult": 2.0,
+    "desbloqueio": {"tipo": "andar_torre", "andar": 20, "descricao": "Alcance o andar 20 da Torre do Abismo"},
+    "regras": {
+      "ondas_por_fase": 1,
+      "chefe_a_cada": 5,
+      "desbloqueio_sequencial": true,
+      "permite_repetir": true,
+      "vitoria": "concluir_andar",
+      "formula_pontuacao": "andar * 180 + mortes * 3 + estrelas * 40"
+    },
+    "fases": {
+      "total": 100,
+      "ondas_por_fase": 1,
+      "nomes_ciclo": ["Brasa", "Fornalha", "Magma", "Inferno", "Núcleo"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 2.0,
+      "dano_mult_base": 2.0,
+      "hp_mult_por_fase": 1.12,
+      "dano_mult_por_fase": 1.08,
+      "ouro_mult_por_fase": 1.08,
+      "inimigos_base": 5,
+      "inimigos_por_fase": 0.04,
+      "inimigos_max": 12
+    },
+    "recompensas": {
+      "vitoria": {"ouro": 160, "xp": 100, "frag": 2},
+      "por_onda": {"ouro": 20, "xp": 14},
+      "primeira_conclusao": {"ouro": 120, "essencia": 1},
+      "marco_a_cada": 10,
+      "marco": {"ouro": 200, "selo": 1}
+    }
+  },
+  "sobrevivencia_extrema": {
+    "id": "sobrevivencia_extrema",
+    "nome": "Sobrevivência Extrema",
+    "descricao": "Ondas infinitas com multiplicador 1.8",
+    "energia": 14,
+    "tipo": "infinito",
+    "ranking": true,
+    "infinito": true,
+    "estrelas": false,
+    "variante_de": "sobrevivencia",
+    "mult": 1.8,
+    "desbloqueio": {"tipo": "onda_modo", "modo": "sobrevivencia", "onda": 15, "descricao": "Alcance a onda 15 na Sobrevivência"},
+    "regras": {
+      "ondas_por_fase": 0,
+      "desbloqueio_sequencial": false,
+      "permite_repetir": true,
+      "vitoria": "nunca_termina",
+      "chefe_a_cada": 5,
+      "marco_a_cada": 5,
+      "cristal_a_cada": 10,
+      "afixo_a_cada": 3,
+      "ciclo_a_partir_onda": 21,
+      "formula_pontuacao": "onda * 80 + mortes * 3 + ciclo * 30"
+    },
+    "fases": {
+      "total": 0,
+      "ondas_por_fase": 0,
+      "nomes_ciclo": ["Sobrevivência Extrema"]
+    },
+    "dificuldade": {
+      "hp_mult_base": 1.8,
+      "dano_mult_base": 1.8,
+      "hp_mult_por_onda": 1.12,
+      "dano_mult_por_onda": 1.08,
+      "ouro_mult_por_onda": 1.06,
+      "xp_mult_por_onda": 1.04,
+      "inimigos_base": 4,
+      "inimigos_por_onda": 0.4,
+      "inimigos_max": 12,
+      "hp_teto": 120.0,
+      "dano_teto": 36.0
+    },
+    "recompensas": {
+      "por_onda": {"ouro": 32, "xp": 24},
+      "marco": {"ouro_base": 80, "ouro_por_onda": 14, "perola": 1, "selo_a_partir": 10, "cristais_a_cada": 10}
+    }
   }
 }

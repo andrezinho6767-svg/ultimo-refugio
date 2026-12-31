@@ -1,0 +1,9 @@
+{
+  "critico": {"chance_base": 0.05, "multiplicador_base": 1.5},
+  "esquiva": {"chance_base": 0.05, "maxima": 0.50},
+  "furia": {"max_nivel": 5, "bonus_por_nivel": 0.10},
+  "roubo_vida": {"maximo": 0.30},
+  "penetracao": {"maxima": 0.75},
+  "reducao_dano": {"maxima": 0.80},
+  "mana": {"maxima_base": 100, "regeneracao_por_segundo": 5}
+}

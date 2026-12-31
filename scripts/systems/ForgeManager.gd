@@ -959,3 +959,34 @@ func _add_mat(sd: Dictionary, mat_id: String, delta: int) -> void:
 func _fail(reason: String, msg: String) -> Dictionary:
 	forge_failed.emit(reason, msg)
 	return {"success": false, "msg": msg, "reason": reason}
+
+# Bênção v99 (mapa seção 3.6) — redução de dano 1/3/5/7%, custos exatos.
+const BENCAO_REDUCAO := [0, 1, 3, 5, 7]
+const BENCAO_SELOS := [0, 1, 2, 3, 4]
+const BENCAO_OURO := [0, 200, 400, 600, 800]
+
+func bless_item(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var nivel := int(item.get("bencao", 0))
+	if nivel >= 4:
+		return _fail("max_bencao", "Bênção máxima (4)")
+	var prox := nivel + 1
+	var selos := BENCAO_SELOS[prox]
+	var ouro := BENCAO_OURO[prox]
+	if not _can_pay(ouro, {"selo": selos}):
+		return _fail("recursos", "Material insuficiente: Selo Sagrado ou ouro")
+	if not _pay(ouro, {"selo": selos}, "forja_bencao"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["bencao"] = prox
+	item["bencao_reducao"] = BENCAO_REDUCAO[prox]
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Bênção +%d (%d%% redução)" % [prox, BENCAO_REDUCAO[prox]], "item": item, "bencao": prox}

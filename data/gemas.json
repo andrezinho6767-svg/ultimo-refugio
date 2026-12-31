@@ -1,0 +1,23 @@
+{
+  "gemas": {
+    "dragao": {"nome": "Gema do Dragão", "stat": "atk", "bonus_base": 0.08},
+    "fenix": {"nome": "Gema da Fênix", "stat": "atk", "bonus_base": 0.10},
+    "tartaruga": {"nome": "Gema da Tartaruga", "stat": "def", "bonus_base": 0.06},
+    "furia": {"nome": "Gema da Fúria", "stat": "crit", "bonus_base": 0.05}
+  },
+  "graus": ["comum", "raro", "epico", "lendario"],
+  "mult_grau": {
+    "comum": 1.0,
+    "raro": 1.5,
+    "epico": 2.2,
+    "lendario": 3.0
+  },
+  "fusao": {
+    "quantidade": 3,
+    "proximo_grau": {
+      "comum": "raro",
+      "raro": "epico",
+      "epico": "lendario"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "versao": "v99",
+  "descricao": "Refino espiritual por atributo (atk/def/vida/vel), até 20. Custo: 1 Essência Celestial e ouro 50+30*nível_atual. +1 flat por nível. Mapa v99 completo não estava acessível; valores portados do PR #4 e de data/materials.json.",
+  "campo": "espiritual",
+  "max": 20,
+  "atributos": ["atk", "def", "vida", "vel"],
+  "aliases": {
+    "hp": "vida",
+    "health": "vida",
+    "speed": "vel",
+    "spd": "vel",
+    "attack": "atk",
+    "defense": "def"
+  },
+  "flat_por_nivel": 1,
+  "custo_essencia": 1,
+  "ouro_base": 50,
+  "ouro_por_nivel": 30,
+  "chance": 1.0,
+  "falha_consome_recursos": true,
+  "falha_reduz_nivel": false,
+  "origem": {
+    "atributos_e_max": "PR #4 e pedido do dono (atk/def/vida/vel até 20). RefineSystem.gd legado também ia até 20, mas cobrava Fragmento. ForgeSys.forge_spiritual ainda para em 10 e grava esp_atk/esp_def/...",
+    "custo": "PR #4 e materials.json espiritual: 1 essência, ouro 50 + 30*nível",
+    "flat_por_nivel": "PR #4 (+1 no atributo por nível)",
+    "chance": "escolhido — sem tabela de falha; 1.0 com RNG semeável"
+  }
+}

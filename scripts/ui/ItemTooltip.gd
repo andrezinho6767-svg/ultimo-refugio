@@ -2,6 +2,8 @@ class_name ItemTooltip
 extends PanelContainer
 ## Painel informativo da Mochila: nome, +nível, raridade, stats, soquetes, gemas e custo.
 
+const ItemDataScript := preload("res://scripts/inventory/ItemData.gd")
+
 var _body: RichTextLabel
 
 
@@ -28,7 +30,7 @@ func _ready() -> void:
 	add_child(_body)
 
 
-func show_item(item: ItemData, at: Vector2 = Vector2.ZERO) -> void:
+func show_item(item, at: Vector2 = Vector2.ZERO) -> void:
 	if item == null:
 		hide_tip()
 		return
@@ -45,11 +47,11 @@ func hide_tip() -> void:
 	visible = false
 
 
-func build_bbcode(item: ItemData) -> String:
+func build_bbcode(item) -> String:
 	var inv := get_node_or_null("/root/InventorySys")
 	var forge := get_node_or_null("/root/ForgeSys")
 	var gems: Dictionary = inv.gem_catalog() if inv != null and inv.has_method("gem_catalog") else {}
-	var col := item.rarity_color().to_html(false)
+	var col: String = item.rarity_color().to_html(false)
 	var lines: PackedStringArray = []
 	lines.append("[color=#%s][b]%s[/b][/color]" % [col, item.display_name()])
 	lines.append("[color=#%s]%s[/color]" % [col, item.rarity_label()])
@@ -60,7 +62,7 @@ func build_bbcode(item: ItemData) -> String:
 		lines.append("Soquetes: %s" % item.format_sockets())
 		lines.append("Gemas: %s" % item.format_gems(gems))
 		if forge != null and item.forge < 12:
-			var raw := item.to_dict()
+			var raw: Dictionary = item.to_dict()
 			raw["slot"] = item.slot
 			raw["forge"] = item.forge
 			var gold := int(forge.cost_for(raw))
@@ -70,7 +72,7 @@ func build_bbcode(item: ItemData) -> String:
 			lines.append("Materiais: %s" % mat_txt)
 		elif item.forge >= 12:
 			lines.append("Upgrade: máximo +12")
-	elif item.categoria == ItemData.CATEGORIA_CONSUMIVEL:
+	elif item.categoria == ItemDataScript.CATEGORIA_CONSUMIVEL:
 		lines.append("Efeito: %s +%d" % [item.efeito, int(item.valor)])
 	elif item.virtual_entry:
 		lines.append("Quantidade: %d" % item.quantidade)

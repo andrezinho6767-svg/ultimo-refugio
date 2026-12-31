@@ -3,6 +3,8 @@ extends Control
 ## Toda regra de custo/chance/consumo fica no ForgeSys; persistência no SaveManager.
 
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
+const ItemSlotFactory := preload("res://scripts/ui/ItemSlotFactory.gd")
+const ItemDataScript := preload("res://scripts/inventory/ItemData.gd")
 
 var _item_index: int = -1
 var _fuse_level: int = 1
@@ -201,10 +203,13 @@ func _refresh_strip() -> void:
 	for i in inv.size():
 		if not (inv[i] is Dictionary):
 			continue
-		var data := ItemData.from_dict(inv[i], i)
+		var data := ItemDataScript.from_dict(inv[i], i)
 		if not data.is_equipment():
 			continue
-		var slot := SLOT_SCENE.instantiate() as ItemSlotButton
+		var slot := ItemSlotFactory.instantiate_slot()
+		if slot == null:
+			push_error("ForgePanel: instantiate() as ItemSlotButton devolveu Nil")
+			continue
 		slot.custom_minimum_size = Vector2(56, 56)
 		slot.setup_item(data, i, "inv", i == _item_index)
 		var idx := i
@@ -241,7 +246,7 @@ func _refresh_info() -> void:
 		_set_msg("Consumíveis não podem ser forjados", false)
 		return
 	var preview: Dictionary = forge.preview_forge(item) if forge.has_method("preview_forge") else {}
-	var data := ItemData.from_dict(item, _item_index)
+	var data := ItemDataScript.from_dict(item, _item_index)
 	var inv_sys := get_node_or_null("/root/InventorySys")
 	var gems: Dictionary = inv_sys.gem_catalog() if inv_sys != null else {}
 	var lines: PackedStringArray = []

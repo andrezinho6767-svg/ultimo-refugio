@@ -7,6 +7,8 @@ signal selection_changed(index: int)
 
 const MAX_SLOTS := 100
 const SAMPLE_FLAG := "mochila_amostra_v1"
+const ItemDataScript := preload("res://scripts/inventory/ItemData.gd")
+const ItemStructureScript := preload("res://scripts/systems/ItemStructure.gd")
 
 var selected_index: int = -1
 var _ready_done: bool = false
@@ -157,11 +159,18 @@ func normalize_inventory() -> void:
 		if not (inv[i] is Dictionary):
 			continue
 		var raw: Dictionary = inv[i]
-		var item := ItemData.from_dict(raw, i)
+		var item := ItemDataScript.from_dict(raw, i)
 		var merged: Dictionary = raw.duplicate(true)
+		var structured: Dictionary = ItemStructureScript.normalize(raw, i)
 		merged["categoria"] = item.categoria
 		merged["raridade"] = item.raridade
 		merged["forge"] = item.forge
+		if str(merged.get("nome", "")).strip_edges() == "":
+			merged["nome"] = str(structured.get("nome", item.nome))
+		if not (merged.get("stats", null) is Dictionary):
+			merged["stats"] = item.stats.duplicate(true)
+		if str(structured.get("icone", "")) != "":
+			merged["icone"] = str(structured.get("icone", ""))
 		if item.is_equipment():
 			merged["sockets"] = item.sockets
 			merged["gems"] = item.gems.duplicate()
@@ -187,11 +196,11 @@ func get_item_dict(index: int) -> Dictionary:
 	return inv[index]
 
 
-func get_item(index: int) -> ItemData:
+func get_item(index: int):
 	var raw := get_item_dict(index)
 	if raw.is_empty():
 		return null
-	return ItemData.from_dict(raw, index)
+	return ItemDataScript.from_dict(raw, index)
 
 
 func item_count() -> int:
@@ -225,7 +234,7 @@ func get_entries(categoria: String = "todos") -> Array[Dictionary]:
 	for i in inv.size():
 		if not (inv[i] is Dictionary):
 			continue
-		var item := ItemData.from_dict(inv[i], i)
+		var item := ItemDataScript.from_dict(inv[i], i)
 		if categoria != "todos" and item.categoria != categoria:
 			continue
 		out.append({
@@ -233,9 +242,9 @@ func get_entries(categoria: String = "todos") -> Array[Dictionary]:
 			"inv_index": i,
 			"item": item,
 		})
-	if categoria == "todos" or categoria == ItemData.CATEGORIA_MATERIAL:
+	if categoria == "todos" or categoria == ItemDataScript.CATEGORIA_MATERIAL:
 		out.append_array(_material_entries())
-	if categoria == "todos" or categoria == ItemData.CATEGORIA_GEMA or categoria == ItemData.CATEGORIA_MATERIAL:
+	if categoria == "todos" or categoria == ItemDataScript.CATEGORIA_GEMA or categoria == ItemDataScript.CATEGORIA_MATERIAL:
 		out.append_array(_gem_entries())
 	return out
 
@@ -251,14 +260,14 @@ func _material_entries() -> Array[Dictionary]:
 		var info: Dictionary = catalog[key]
 		var raw := {
 			"nome": str(info.get("nome", key)),
-			"categoria": ItemData.CATEGORIA_MATERIAL,
+			"categoria": ItemDataScript.CATEGORIA_MATERIAL,
 			"tipo": "material",
 			"mat_id": str(key),
 			"quantidade": qty,
 			"raridade": str(info.get("raridade", "comum")),
 			"virtual_entry": true,
 		}
-		out.append({"kind": "mat", "inv_index": -1, "mat_id": str(key), "item": ItemData.from_dict(raw, -1)})
+		out.append({"kind": "mat", "inv_index": -1, "mat_id": str(key), "item": ItemDataScript.from_dict(raw, -1)})
 	return out
 
 
@@ -273,7 +282,7 @@ func _gem_entries() -> Array[Dictionary]:
 		var info: Dictionary = catalog[gid]
 		var raw := {
 			"nome": str(info.get("nome", gid)),
-			"categoria": ItemData.CATEGORIA_GEMA,
+			"categoria": ItemDataScript.CATEGORIA_GEMA,
 			"tipo": "gema",
 			"gem_id": str(gid),
 			"quantidade": qty,
@@ -281,7 +290,7 @@ func _gem_entries() -> Array[Dictionary]:
 			"virtual_entry": true,
 			"stats": {str(info.get("tipo", "bonus")): snappedf(float(info.get("bonus", 0.0)) * 100.0, 0.1)},
 		}
-		out.append({"kind": "gem", "inv_index": -1, "gem_id": str(gid), "item": ItemData.from_dict(raw, -1)})
+		out.append({"kind": "gem", "inv_index": -1, "gem_id": str(gid), "item": ItemDataScript.from_dict(raw, -1)})
 	return out
 
 
@@ -379,7 +388,7 @@ func remove_item(index: int) -> Dictionary:
 	return removed
 
 
-func describe_item(item: ItemData) -> String:
+func describe_item(item) -> String:
 	if item == null:
 		return "Selecione um item."
 	var forge := get_node_or_null("/root/ForgeSys")
@@ -388,14 +397,14 @@ func describe_item(item: ItemData) -> String:
 	lines.append("Raridade: %s" % item.rarity_label())
 	lines.append("Categoria: %s" % item.categoria.capitalize())
 	if item.is_equipment():
-		lines.append("Slot: %s" % str(ItemData.SLOT_LABELS.get(item.slot, item.slot.capitalize())))
+		lines.append("Slot: %s" % str(ItemDataScript.SLOT_LABELS.get(item.slot, item.slot.capitalize())))
 		lines.append("Nível de forja: +%d" % item.forge)
 	lines.append("Atributos: %s" % item.format_stats())
 	if item.is_equipment():
 		lines.append("Soquetes: %s" % item.format_sockets())
 		lines.append("Gemas: %s" % item.format_gems(_gem_catalog()))
 		if forge != null:
-			var raw := item.to_dict()
+			var raw: Dictionary = item.to_dict()
 			raw["slot"] = item.slot
 			raw["forge"] = item.forge
 			if item.forge >= 12:
@@ -407,7 +416,7 @@ func describe_item(item: ItemData) -> String:
 				lines.append("Próximo upgrade: +%d" % (item.forge + 1))
 				lines.append("Custo: %d ouro" % gold)
 				lines.append("Materiais: %s" % mat_txt)
-	if item.categoria == ItemData.CATEGORIA_CONSUMIVEL:
+	if item.categoria == ItemDataScript.CATEGORIA_CONSUMIVEL:
 		lines.append("Efeito: %s (%s)" % [item.efeito, str(int(item.valor))])
 	if item.virtual_entry:
 		lines.append("Quantidade: %d" % item.quantidade)

@@ -1,6 +1,0 @@
-{
-  "base_por_inimigo": 10,
-  "base_por_chefe": 100,
-  "mult_por_nivel": 1.1,
-  "xp_para_nivel": "100 * nivel^1.5"
-}

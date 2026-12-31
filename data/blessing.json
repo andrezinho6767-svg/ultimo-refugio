@@ -1,8 +1,0 @@
-{
-  "max_nivel": 10,
-  "reducao_por_nivel": 0.02,
-  "custo": {
-    "selo": 1,
-    "ouro": 200
-  }
-}

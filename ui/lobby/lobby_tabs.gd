@@ -12,11 +12,15 @@ const LOTTERY_FACTORY_PATH := "res://ui/lottery/lottery_factory.gd"
 const RANKING_FACTORY_PATH := "res://ui/ranking/ranking_factory.gd"
 const SKILLS_FACTORY_PATH := "res://ui/skills/skills_factory.gd"
 const MISSIONS_FACTORY_PATH := "res://ui/missions/missions_factory.gd"
+const LINHAGEM_FACTORY_PATH := "res://ui/linhagem/linhagem_factory.gd"
+const TRAJES_FACTORY_PATH := "res://ui/trajes/trajes_factory.gd"
 const ROUTED_OVERLAYS := {
 	"loteria": LOTTERY_FACTORY_PATH,
 	"ranking": RANKING_FACTORY_PATH,
 	"habilidades": SKILLS_FACTORY_PATH,
 	"missoes": MISSIONS_FACTORY_PATH,
+	"set": LINHAGEM_FACTORY_PATH,
+	"trajes": TRAJES_FACTORY_PATH,
 }
 
 var _root: Control

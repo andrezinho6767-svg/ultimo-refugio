@@ -6,7 +6,7 @@ const TABS: Array[Dictionary] = [
 	{"id": "heroi", "label": "Herói", "glyph": "♛", "tip": "Atributos, classe e equipamento", "accent": Color(0.56, 0.92, 0.98), "gold": Color(0.98, 0.84, 0.42)},
 	{"id": "loja", "label": "Loja", "glyph": "⚖", "tip": "Mercador do Refúgio", "accent": Color(0.96, 0.82, 0.40), "gold": Color(0.54, 0.92, 0.98)},
 	{"id": "loteria", "label": "Loteria", "glyph": "◇", "tip": "Caixas com cristais", "accent": Color(0.86, 0.62, 1.00), "gold": Color(1.00, 0.86, 0.44)},
-	{"id": "set", "label": "Set", "glyph": "❖", "tip": "Bônus de conjuntos", "accent": Color(1.00, 0.70, 0.38), "gold": Color(0.98, 0.84, 0.42)},
+	{"id": "set", "label": "Set", "glyph": "❖", "tip": "Árvore da Linhagem e sets", "accent": Color(1.00, 0.70, 0.38), "gold": Color(0.98, 0.84, 0.42)},
 	{"id": "mochila", "label": "Mochila", "glyph": "▣", "tip": "Abrir a Mochila", "accent": Color(0.56, 0.92, 0.98), "gold": Color(0.98, 0.84, 0.42)},
 	{"id": "moedas", "label": "Moedas", "glyph": "◉", "tip": "Saldos de ouro, jade e cristais", "accent": Color(1.00, 0.88, 0.42), "gold": Color(0.48, 0.98, 0.94)},
 	{"id": "habilidades", "label": "Habilidades", "glyph": "✧", "tip": "4 slots, níveis e skill points", "accent": Color(0.58, 0.86, 1.00), "gold": Color(0.98, 0.84, 0.42)},

@@ -90,7 +90,7 @@ func _bind_tree(node: Node) -> void:
 		_bind_shop(node)
 	elif node.name == "LobbyTabs" or _script_ends(node, "lobby_tabs.gd"):
 		_bind_lobby_tabs(node)
-	elif node.name in ["LotteryPanel", "SkillsPanel", "MissionsPanel", "RankingPanel"]:
+	elif node.name in ["LotteryPanel", "SkillsPanel", "MissionsPanel", "RankingPanel", "LinhagemPanel", "TrajesPanel"]:
 		_bind_overlay_panel(node)
 	elif _is_pending_panel(node):
 		_bind_generic_panel(node)

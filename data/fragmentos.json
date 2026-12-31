@@ -1,0 +1,6 @@
+{
+  "tipos": ["menor", "medio", "maior"],
+  "valor": {"menor": 1, "medio": 3, "maior": 10},
+  "grau_maximo": 5,
+  "pontos_por_grau": 10
+}

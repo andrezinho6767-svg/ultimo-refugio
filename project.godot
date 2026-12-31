@@ -58,6 +58,7 @@ SetManager="*res://scripts/systems/SetManager.gd"
 LoteriaManager="*res://scripts/systems/LoteriaManager.gd"
 TrajesManager="*res://scripts/systems/TrajesManager.gd"
 MetamorfoseManager="*res://scripts/systems/MetamorfoseManager.gd"
+SistemasIntegracao="*res://scripts/systems/SistemasIntegracao.gd"
 
 [display]
 

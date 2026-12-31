@@ -1,0 +1,16 @@
+{
+  "pontos_por_forge": 10,
+  "fragmentos_por_raridade": {
+    "comum": 0,
+    "incomum": 0,
+    "raro": 0,
+    "elite": 1,
+    "super": 1,
+    "epico": 1,
+    "lendario": 1,
+    "divino": 2,
+    "celestial": 2,
+    "ancestral": 3,
+    "primordial": 3
+  }
+}

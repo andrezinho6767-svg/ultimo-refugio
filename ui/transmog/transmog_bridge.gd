@@ -47,4 +47,13 @@ func estilo_atual() -> Dictionary:
 static func find(host: Node) -> Node:
 	if host == null:
 		return null
-	return host.get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	var bridge := host.get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	if bridge != null:
+		return bridge
+	var tree := host.get_tree()
+	if tree == null:
+		return null
+	var boot := tree.root.get_node_or_null("VisualThemeBoot")
+	if boot == null:
+		return null
+	return boot.get_node_or_null("TransmogBridge")

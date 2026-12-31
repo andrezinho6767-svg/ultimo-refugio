@@ -49,12 +49,11 @@ func _run() -> void:
 		if id == "mochila" or id == "ferreiro":
 			continue
 		tabs.call("open_tab", id)
-		await _wait(3)
-		var panel := tabs.find_child("TabPanel", true, false)
-		check(panel != null and (panel as CanvasItem).visible, "Aba %s abre painel" % id)
+		await _wait(8)
+		check(_aba_aberta(tabs, id), "Aba %s abre painel" % id)
 		tabs.call("close_tab")
-		await _wait(2)
-		check(panel != null and not (panel as CanvasItem).visible, "Voltar fecha a aba %s" % id)
+		await _wait(3)
+		check(not _aba_aberta(tabs, id), "Voltar fecha a aba %s" % id)
 
 	tabs.call("open_tab", "moedas")
 	await _wait(2)
@@ -68,31 +67,51 @@ func _run() -> void:
 
 	tabs.call("open_tab", "mochila")
 	await _wait(8)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Bag.tscn"), "Mochila abre a tela nova do inventário")
-	if current_scene != null:
+	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Lobby.tscn"), "Mochila abre sobre o Lobby")
+	check(current_scene != null and current_scene.find_child("BagOverlay", true, false) != null, "Mochila abre o inventário")
+	if tabs != null:
 		var back := InputEventKey.new()
 		back.pressed = true
 		back.keycode = KEY_ESCAPE
 		back.physical_keycode = KEY_ESCAPE
-		current_scene._unhandled_input(back)
+		tabs._unhandled_input(back)
 		await _wait(8)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Lobby.tscn"), "ESC na Mochila retorna ao lobby")
+	check(current_scene != null and current_scene.find_child("BagOverlay", true, false) == null, "ESC fecha a Mochila e mantém o Lobby")
 
 	tabs = current_scene.get_node_or_null("LobbyTabs") if current_scene != null else null
 	if tabs != null:
 		tabs.call("open_tab", "ferreiro")
 		await _wait(8)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Forge.tscn"), "Ferreiro abre a tela nova da forja")
-	if current_scene != null:
+	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Lobby.tscn"), "Ferreiro abre sobre o Lobby")
+	check(current_scene != null and current_scene.find_child("ForgeAltarPanel", true, false) != null, "Ferreiro abre a forja")
+	if tabs != null:
 		var back2 := InputEventKey.new()
 		back2.pressed = true
 		back2.keycode = KEY_ESCAPE
 		back2.physical_keycode = KEY_ESCAPE
-		current_scene._unhandled_input(back2)
+		tabs._unhandled_input(back2)
 		await _wait(8)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Lobby.tscn"), "ESC no Ferreiro retorna ao lobby")
+	check(current_scene != null and current_scene.find_child("ForgeAltarPanel", true, false) == null, "ESC fecha o Ferreiro e mantém o Lobby")
 
 	_finish()
+
+
+func _aba_aberta(tabs: Node, id: String) -> bool:
+	var overlays := {
+		"jogar": "ModosPanel",
+		"loteria": "LotteryPanel",
+		"ranking": "RankingPanel",
+		"habilidades": "SkillsPanel",
+		"missoes": "MissionsPanel",
+		"set": "LinhagemPanel",
+		"trajes": "TrajesPanel",
+	}
+	if overlays.has(id):
+		var overlay := tabs.find_child(str(overlays[id]), true, false)
+		if overlay is CanvasItem and (overlay as CanvasItem).visible:
+			return true
+	var panel := tabs.find_child("TabPanel", true, false)
+	return panel != null and (panel as CanvasItem).visible
 
 
 func _finish() -> void:

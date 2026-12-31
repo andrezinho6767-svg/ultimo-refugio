@@ -78,9 +78,10 @@ func _run() -> void:
 		check(body != null and body.get_parsed_text().contains("Pontos Espirituais"), "Moedas mostram Pontos Espirituais")
 		tabs.call("open_tab", "jogar")
 		await _wait(6)
-		body = tabs.find_child("TabBody", true, false) as RichTextLabel
-		check(body != null and body.get_parsed_text().contains("Torre do Abismo"), "Jogar lista a Torre")
-		check(body != null and body.get_parsed_text().contains("Tempestade de Aço"), "Jogar lista os combos")
+		var modos := tabs.find_child("ModosPanel", true, false)
+		check(modos != null, "Jogar abre o painel de modos")
+		check(modos != null and modos.find_child("Sub_torre", true, false) != null, "Jogar lista a Torre")
+		check(modos != null and modos.find_child("Card_campanha", true, false) != null, "Jogar lista a Campanha")
 		tabs.call("open_tab", "mochila")
 		await _wait(12)
 		var bag := current_scene.find_child("BagOverlay", true, false)

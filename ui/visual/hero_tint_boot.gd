@@ -21,6 +21,10 @@ func _process(_delta: float) -> void:
 		return
 	var class_id := Palette.current_class(self)
 	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	if bridge == null:
+		var boot: Node = load("res://ui/theme/visual_theme_boot.gd").boot_atual(get_tree())
+		if boot != null and boot.is_inside_tree():
+			bridge = boot.get_node_or_null("TransmogBridge")
 	if bridge != null and str(bridge.get("classe")) != "":
 		class_id = str(bridge.get("classe"))
 	var key := "%s:%s" % [str(hero.get_instance_id()), class_id]

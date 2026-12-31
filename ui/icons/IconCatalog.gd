@@ -7,9 +7,11 @@ extends RefCounted
 ## - r/: ícones de recursos (pedras, gemas, materiais, modos) — não são molduras de raridade
 ## - classes/: retrato/ícone de classe
 ##
-## Procura primeiro res://assets/icons/ e, se faltar, res://ui/icons/.
+## Pasta canônica: res://assets/icons/. A UI resolve por caminho e pelo uid desse .import.
+## res://ui/icons/ permanece como cópia de segurança, com uid próprio.
 ## Se o arquivo não existir, devolve null e a UI mantém o placeholder.
 
+const CANONICAL_ROOT := "res://assets/icons"
 const ROOTS: PackedStringArray = ["res://assets/icons", "res://ui/icons"]
 const EXTENSIONS: PackedStringArray = [".webp", ".png"]
 
@@ -220,6 +222,20 @@ static func texture_for_gem(gem_id: String, level: int = 0) -> Texture2D:
 static func texture_for_stone_level(level: int) -> Texture2D:
 	var path := path_for_stone_level(level)
 	return load_texture(path) if path != "" else null
+
+
+static func uid_of(path: String) -> String:
+	## Lê o uid do .import canônico. Cenas e scripts devem gravar esse uid, não o da cópia.
+	if path == "":
+		return ""
+	var import_path := path + ".import"
+	if not FileAccess.file_exists(import_path):
+		return ""
+	var text := FileAccess.get_file_as_string(import_path)
+	for line in text.split("\n"):
+		if line.begins_with("uid="):
+			return line.get_slice("\"", 1)
+	return ""
 
 
 static func load_texture(path: String) -> Texture2D:

@@ -1,6 +1,7 @@
 extends Node
 ## Sobe o tema visual para /root e o mantém entre cenas.
 ## Não exige autoload em project.godot.
+## add_child na raiz nunca acontece dentro de _ready: a raiz ainda está montando filhos.
 
 const BINDER_SCRIPT := preload("res://ui/theme/visual_theme_binder.gd")
 const QTY_SCRIPT := preload("res://ui/quantity/quantity_host.gd")
@@ -10,18 +11,28 @@ const TRANSMOG_SCRIPT := preload("res://ui/transmog/transmog_bridge.gd")
 const COMBAT_SCRIPT := preload("res://ui/hud/combat_polish_boot.gd")
 const TELAS_SCRIPT := preload("res://ui/telas/telas_boot.gd")
 const VFX_SCRIPT := preload("res://ui/vfx/vfx_boot.gd")
+const TUTORIAL_SCRIPT := preload("res://ui/tutorial/tutorial_boot.gd")
 const BOOT_NAME := "VisualThemeBoot"
+
+static var _pending_boot: Node = null
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Configurações apaga os filhos no _ready. Sobe uma cópia para /root antes disso.
+	# Configurações apaga os filhos no _ready. A cópia para /root entra depois, com call_deferred.
 	var tree := get_tree()
 	if tree != null and get_parent() != tree.root and tree.root.get_node_or_null(BOOT_NAME) == null:
-		var boot: Node = get_script().new()
-		boot.name = BOOT_NAME
-		tree.root.add_child(boot)
+		_pedir_copia(tree)
 	call_deferred("_promote")
+
+
+func _pedir_copia(tree: SceneTree) -> void:
+	if _pending_boot != null and is_instance_valid(_pending_boot):
+		return
+	var boot: Node = get_script().new()
+	boot.name = BOOT_NAME
+	_pending_boot = boot
+	tree.root.add_child.call_deferred(boot)
 
 
 func _promote() -> void:
@@ -40,6 +51,8 @@ func _promote() -> void:
 			parent.remove_child(self)
 		tree.root.add_child(self)
 	name = BOOT_NAME
+	if _pending_boot == self:
+		_pending_boot = null
 	_ensure_binder()
 
 
@@ -76,6 +89,10 @@ func _ensure_binder() -> void:
 		var vfx: Node = VFX_SCRIPT.new()
 		vfx.name = "VfxBoot"
 		add_child(vfx)
+	if get_node_or_null("TutorialBoot") == null:
+		var tutorial: Node = TUTORIAL_SCRIPT.new()
+		tutorial.name = "TutorialBoot"
+		add_child(tutorial)
 	_restore_transmog()
 
 
@@ -90,17 +107,30 @@ func _restore_transmog() -> void:
 		(mgr as Node).call("aplicar_no_visual")
 
 
-static func ensure(tree: SceneTree) -> Node:
-	if tree == null:
+static func boot_atual(tree: SceneTree) -> Node:
+	if tree == null or tree.root == null:
 		return null
 	var boot := tree.root.get_node_or_null(BOOT_NAME)
+	if boot != null:
+		return boot
+	if _pending_boot != null and is_instance_valid(_pending_boot):
+		return _pending_boot
+	return null
+
+
+static func ensure(tree: SceneTree) -> Node:
+	if tree == null or tree.root == null:
+		return null
+	var boot := boot_atual(tree)
 	if boot == null:
 		boot = load("res://ui/theme/visual_theme_boot.gd").new()
 		boot.name = BOOT_NAME
-		tree.root.add_child(boot)
-	if boot.has_method("_ensure_binder"):
+		_pending_boot = boot
+		tree.root.add_child.call_deferred(boot)
+		return null
+	if boot.is_inside_tree() and boot.has_method("_ensure_binder"):
 		boot.call("_ensure_binder")
-	var binder := boot.get_node_or_null("VisualThemeBinder")
+	var binder := boot.get_node_or_null("VisualThemeBinder") if boot.is_inside_tree() else null
 	if binder != null and binder.has_method("bind_now"):
 		binder.call("bind_now")
-	return binder
+	return binder if boot.is_inside_tree() else null

@@ -102,7 +102,7 @@ static func icon_of(class_id: String) -> Texture2D:
 
 static func portrait_of(class_id: String) -> Texture2D:
 	var key := class_id.to_lower()
-	for root in ["res://ui/icons/classes", "res://assets/icons/classes"]:
+	for root in ["res://assets/icons/classes", "res://ui/icons/classes"]:
 		for ext in [".png", ".webp"]:
 			var path := "%s/retrato-%s%s" % [root, key, ext]
 			if ResourceLoader.exists(path):
@@ -115,6 +115,10 @@ static func current_class(host: Node) -> String:
 		return preview_class
 	if host != null:
 		var bridge := host.get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+		if bridge == null:
+			var boot: Node = load("res://ui/theme/visual_theme_boot.gd").boot_atual(host.get_tree())
+			if boot != null and boot.is_inside_tree():
+				bridge = boot.get_node_or_null("TransmogBridge")
 		if bridge != null and str(bridge.get("classe")) != "":
 			return str(bridge.get("classe")).to_lower()
 	var save := host.get_node_or_null("/root/SaveManager") if host != null else null

@@ -174,7 +174,8 @@ func _run() -> void:
 			await _wait(4)
 			var panel := tabs.find_child("TabPanel", true, false) as Control
 			var overlay := (
-				tabs.find_child("LotteryPanel", true, false)
+				tabs.find_child("ModosPanel", true, false)
+				or tabs.find_child("LotteryPanel", true, false)
 				or tabs.find_child("SkillsPanel", true, false)
 				or tabs.find_child("MissionsPanel", true, false)
 				or tabs.find_child("RankingPanel", true, false)
@@ -184,7 +185,7 @@ func _run() -> void:
 			)
 			var hero_panel := current_scene.find_child("CharacterEquipment", true, false) if current_scene != null else null
 			check((panel != null and panel.visible) or overlay != null or hero_panel != null or tid == "heroi", "Aba %s abre painel ou overlay" % tid)
-			if tid in ["loteria", "ranking", "habilidades", "missoes", "set", "trajes", "ferreiro"]:
+			if tid in ["jogar", "loteria", "ranking", "habilidades", "missoes", "set", "trajes", "ferreiro"]:
 				tabs.call("close_tab")
 				await _wait(2)
 		var hero := current_scene.get_node_or_null("Hero")

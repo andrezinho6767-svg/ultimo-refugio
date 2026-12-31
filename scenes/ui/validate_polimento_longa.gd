@@ -54,7 +54,8 @@ func _run() -> void:
 			await _wait(5)
 			var panel := tabs.find_child("TabPanel", true, false) as Control
 			var overlay := (
-				tabs.find_child("LotteryPanel", true, false)
+				tabs.find_child("ModosPanel", true, false)
+				or tabs.find_child("LotteryPanel", true, false)
 				or tabs.find_child("SkillsPanel", true, false)
 				or tabs.find_child("MissionsPanel", true, false)
 				or tabs.find_child("RankingPanel", true, false)
@@ -70,7 +71,7 @@ func _run() -> void:
 				check(alpha <= 0.35 and alpha >= 0.25, "Aba %s fundo ~30%% (%.2f)" % [tid, alpha])
 				var body := tabs.find_child("TabBody", true, false) as RichTextLabel
 				check(body != null and body.get_theme_font_size("normal_font_size") >= 16, "Aba %s fonte do corpo >= 16" % tid)
-			if overlay != null or tid in ["loteria", "ranking", "habilidades", "missoes", "set", "trajes", "ferreiro"]:
+			if overlay != null or tid in ["jogar", "loteria", "ranking", "habilidades", "missoes", "set", "trajes", "ferreiro"]:
 				tabs.call("close_tab")
 				await _wait(2)
 		tabs.call("open_tab", "loja")

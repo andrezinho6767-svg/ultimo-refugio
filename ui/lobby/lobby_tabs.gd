@@ -18,8 +18,10 @@ const TRAJES_FACTORY_PATH := "res://ui/trajes/trajes_factory.gd"
 const FORGE_FACTORY_PATH := "res://ui/forja/altar_factory.gd"
 const BAG_FACTORY_PATH := "res://ui/bag/bag_overlay_factory.gd"
 const TRANSMOG_FACTORY_PATH := "res://ui/transmog/transmog_factory.gd"
+const MODOS_FACTORY_PATH := "res://ui/modos/modos_factory.gd"
 const TransmogFactory := preload("res://ui/transmog/transmog_factory.gd")
 const ROUTED_OVERLAYS := {
+	"jogar": MODOS_FACTORY_PATH,
 	"loteria": LOTTERY_FACTORY_PATH,
 	"ranking": RANKING_FACTORY_PATH,
 	"habilidades": SKILLS_FACTORY_PATH,
@@ -140,6 +142,9 @@ func _close_routed_overlays() -> void:
 		if factory != null and factory.has_method("close_overlay"):
 			factory.close_overlay(self)
 	TransmogFactory.close_overlay(self)
+	var ModosFactory := load(MODOS_FACTORY_PATH)
+	if ModosFactory != null and ModosFactory.has_method("close_overlay"):
+		ModosFactory.close_overlay(self)
 	var OficinaFactory := load("res://ui/oficina/oficina_factory.gd")
 	if OficinaFactory != null:
 		OficinaFactory.close_overlay(self)

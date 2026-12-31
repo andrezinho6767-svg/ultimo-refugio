@@ -199,6 +199,9 @@ func item_count() -> int:
 
 
 func get_gold() -> int:
+	var save := _save()
+	if save != null and save.has_method("get_ouro"):
+		return int(save.get_ouro())
 	return int(_data().get("ouro", 0))
 
 

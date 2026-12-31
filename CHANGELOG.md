@@ -1,5 +1,13 @@
 # Changelog - Último Refúgio 3D
 
+## Integração Lobby + Forja v99 + Economia
+- Une os PRs #5 (Lobby com 15 abas), #2 (Forja v99) e #11 (Economia/moedas) numa única linha, preservando o histórico com merge commits.
+- O PR #5 parte da branch do PR #1 (Mochila/Forja); essa base entra junto para as telas `Bag.tscn` e `Forge.tscn` continuarem abrindo a partir do lobby.
+- `SaveManager` mantém uma única rotina de migração/sanitização: pedras `pedra_1`..`pedra_12`, gemas, estado forjado dos itens, bloco `economia` e espelho dos campos legados (`ouro`, `cristais`, `jade`, `pb`, `esp`, `mat.*`).
+- `ForgeSys` permanece na reescrita v99 do PR #2. Custos em moedas (ouro, fragmentos, essência etc.) passam por `EconomyManager.can_afford`/`spend_many` quando o autoload existe, com fallback no save legado. Pedras e gemas por nível continuam no inventário de materiais.
+- Aliases de API (`preview_forge`, `can_forge`, `fusion_ratio`, `can_fuse`, `get_mat_count`, `gem_count`) mantêm o painel da forja e as abas do lobby funcionando com as regras v99.
+- Autoloads `EconomyManager` e `InventorySys` convivem em `project.godot`; o diagnóstico espera 34 autoloads e 6 arquivos de dados.
+
 ## Forja v99
 - Reescrita do `ForgeSys` (`scripts/systems/ForgeManager.gd`) segundo as regras v99: refino +0..+12 sem falha, fusão de pedras, soquetes e gemas.
 - `data/materials.json` passa a ser a fonte das tabelas `PEDRA_CUSTO` e `PEDRA_FUSAO`, pedras +1..+12, gemas e materiais.

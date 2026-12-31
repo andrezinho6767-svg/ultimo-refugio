@@ -57,6 +57,10 @@ static func save_data(host: Node) -> Dictionary:
 	var sm := host.get_node_or_null("/root/SaveManager")
 	if sm == null:
 		return {}
+	# Espelha o saldo do EconomyManager nos campos legados lidos pelas abas.
+	var eco := host.get_node_or_null("/root/EconomyManager")
+	if eco != null and eco.has_method("persist_to_save"):
+		eco.persist_to_save(false)
 	var sd: Variant = sm.get("save_data")
 	return sd if sd is Dictionary else {}
 

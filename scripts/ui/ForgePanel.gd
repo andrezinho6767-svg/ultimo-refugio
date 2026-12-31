@@ -143,12 +143,14 @@ func refresh() -> void:
 func _refresh_header() -> void:
 	if not has_node("/root/SaveManager"):
 		return
-	var s: Dictionary = get_node("/root/SaveManager").save_data
+	var save := get_node("/root/SaveManager")
+	var s: Dictionary = save.save_data
 	var m: Dictionary = s.get("mat", {})
 	var forge := get_node_or_null("/root/ForgeSys")
 	var p1 := int(forge.get_stone_count(1)) if forge != null and forge.has_method("get_stone_count") else int(m.get("pedra", 0))
+	var gold := int(save.get_ouro()) if save.has_method("get_ouro") else int(s.get("ouro", 0))
 	var txt := "Ouro: %d  |  Pedra +1: %d  |  Pedra +2: %d  |  Frag: %d  |  Pérola: %d  |  Broca: %d  |  Selo: %d" % [
-		int(s.get("ouro", 0)),
+		gold,
 		p1,
 		int(m.get("pedra_2", 0)),
 		int(m.get("frag", 0)),

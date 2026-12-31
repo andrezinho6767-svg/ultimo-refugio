@@ -71,6 +71,8 @@ var slot_ids: Array[String] = [
 func _ready() -> void:
 	load_data()
 	_ensure_save_state()
+	if not materials_changed.is_connected(_notify_inventory):
+		materials_changed.connect(_notify_inventory)
 
 
 func load_data() -> void:
@@ -351,16 +353,83 @@ func get_gem_count(gem_id: String) -> int:
 	return maxi(0, int(gems.get(gem_id, 0)))
 
 
+# Aliases usados pelo painel da Mochila/Forja (PR #1/#5).
+func get_mat_count(key: String) -> int:
+	return get_material_count(key)
+
+
+func gem_count(gem_id: String) -> int:
+	return get_gem_count(gem_id)
+
+
+func fusion_ratio(from_level: int) -> int:
+	return fusion_cost(from_level)
+
+
+func stones_needed(item: Dictionary) -> int:
+	return stones_needed_for(item)
+
+
+func required_stone_level(item: Dictionary) -> int:
+	return stone_level_needed_for(item)
+
+
 func has_materials(item: Dictionary) -> bool:
 	var save := _save()
 	if save == null:
 		return false
 	_ensure_save_state()
+	return _can_pay(cost_for(item), materials_for(item))
+
+
+func can_forge(item: Dictionary) -> Dictionary:
+	if not is_equipment(item):
+		return {"ok": false, "msg": "Só equipamentos podem ser forjados"}
+	var current := int(item.get("forge", 0))
+	if current >= MAX_PLUS:
+		return {"ok": false, "msg": "Máximo +12 atingido"}
+	if _save() == null:
+		return {"ok": false, "msg": "Sem save"}
+	_ensure_save_state()
+	var gold_cost := cost_for(item)
+	if _gold_balance() < gold_cost:
+		return {"ok": false, "msg": "Ouro insuficiente (%d)" % gold_cost}
 	var req := materials_for(item)
-	for k in req:
-		if _mat_count(save.save_data, str(k)) < int(req[k]):
-			return false
-	return int(save.save_data.get("ouro", 0)) >= cost_for(item)
+	if not has_materials(item):
+		return {"ok": false, "msg": "Material insuficiente: precisa de %s" % format_materials(req)}
+	return {"ok": true, "msg": "Pronto para forjar"}
+
+
+func preview_forge(item: Dictionary) -> Dictionary:
+	var current := int(item.get("forge", 0))
+	var req := materials_for(item)
+	var stone_lv := stone_level_needed_for(item)
+	var check := can_forge(item)
+	return {
+		"nivel_atual": current,
+		"proximo_nivel": mini(current + 1, MAX_PLUS),
+		"maximo": current >= MAX_PLUS,
+		"ouro": cost_for(item),
+		"materiais": req,
+		"materiais_txt": format_materials(req),
+		"pedra_nivel": stone_lv,
+		"pedra_nome": stone_name(stone_lv) if stone_lv > 0 else "Pedra",
+		"pedra_qtd": stones_needed_for(item) if current < MAX_PLUS else 0,
+		"pedra_possui": get_stone_count(stone_lv) if stone_lv > 0 else 0,
+		"chance": chance_for(item),
+		"pode": bool(check.get("ok", false)),
+		"motivo": str(check.get("msg", "")),
+	}
+
+
+func can_fuse(from_level: int) -> Dictionary:
+	var ratio := fusion_cost(from_level)
+	if ratio <= 0:
+		return {"ok": false, "msg": "Pedra +%d não pode ser fundida" % from_level}
+	var have := get_stone_count(from_level)
+	if have < ratio:
+		return {"ok": false, "msg": "Precisa de %d× %s (possui %d)" % [ratio, stone_name(from_level), have]}
+	return {"ok": true, "msg": "Pronto para fundir"}
 
 
 func can_refine(item_index: int) -> Dictionary:
@@ -383,9 +452,8 @@ func refine(item_index: int) -> Dictionary:
 	var gold_cost := cost_for(item)
 	var req := materials_for(item)
 	# Consome de forma atômica: ouro + pedras, depois aplica o +1.
-	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - gold_cost
-	for k in req:
-		_add_mat(save.save_data, str(k), -int(req[k]))
+	if not _pay(gold_cost, req, "forja_refino"):
+		return _fail("recursos", "Não foi possível debitar ouro e materiais")
 	item["forge"] = current + 1
 	_recompute_stats(item)
 	inv[item_index] = item
@@ -540,9 +608,10 @@ func upgrade_quality(item_index: int) -> Dictionary:
 	var qual := quality_level(item)
 	if qual >= QUALITY_MAX:
 		return _fail("max_qualidade", "Qualidade máxima")
-	if _mat_count(save.save_data, "frag") < QUALITY_FRAG_COST:
+	if not _can_pay(0, {"frag": QUALITY_FRAG_COST}):
 		return _fail("recursos", "Material insuficiente: Fragmentos")
-	_add_mat(save.save_data, "frag", -QUALITY_FRAG_COST)
+	if not _pay(0, {"frag": QUALITY_FRAG_COST}, "forja_qualidade"):
+		return _fail("recursos", "Material insuficiente: Fragmentos")
 	item["qualidade"] = qual + 1
 	item["qualidade_nivel"] = qual + 1
 	save.save_data["inv"][item_index] = item
@@ -565,12 +634,12 @@ func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
 	if current >= SPIRIT_MAX:
 		return _fail("max_espiritual", "Máximo atingido")
 	var cost := 50 + current * 30
-	if _mat_count(save.save_data, "essencia") < 1:
+	if not _can_pay(0, {"essencia": 1}):
 		return _fail("recursos", "Material insuficiente: Essência")
-	if int(save.save_data.get("ouro", 0)) < cost:
+	if _gold_balance() < cost:
 		return _fail("recursos", "Ouro insuficiente")
-	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - cost
-	_add_mat(save.save_data, "essencia", -1)
+	if not _pay(cost, {"essencia": 1}, "forja_espiritual"):
+		return _fail("recursos", "Não foi possível debitar ouro e essência")
 	item[key] = current + 1
 	save.save_data["inv"][item_index] = item
 	save.store()
@@ -616,12 +685,14 @@ func _validate_refine(item_index: int) -> Dictionary:
 	if current >= MAX_PLUS:
 		return {"ok": false, "reason": "max", "msg": "Máximo +12 atingido"}
 	var gold_cost := cost_for(item)
-	if int(save.save_data.get("ouro", 0)) < gold_cost:
+	if _gold_balance() < gold_cost:
 		return {"ok": false, "reason": "recursos", "msg": "Ouro insuficiente (%d)" % gold_cost}
 	var req := materials_for(item)
 	for k in req:
 		if _mat_count(save.save_data, str(k)) < int(req[k]):
 			return {"ok": false, "reason": "recursos", "msg": "Material insuficiente: precisa de %s" % format_materials(req)}
+	if not _can_pay(gold_cost, req):
+		return {"ok": false, "reason": "recursos", "msg": "Ouro ou materiais insuficientes"}
 	return {"ok": true, "item": item, "cost": gold_cost, "req": req}
 
 
@@ -637,6 +708,143 @@ func _equipment_at(save: Node, item_index: int) -> Dictionary:
 
 func _save() -> Node:
 	return get_node_or_null("/root/SaveManager")
+
+
+func _economy() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/EconomyManager")
+
+
+func _notify_inventory() -> void:
+	var inv_sys := get_node_or_null("/root/InventorySys")
+	if inv_sys != null and inv_sys.has_signal("inventory_changed"):
+		inv_sys.inventory_changed.emit()
+
+
+func _currency_id(raw: String) -> String:
+	var eco := _economy()
+	if eco != null and eco.has_method("canonical_id") and eco.has_method("currency_def"):
+		var cid := str(eco.canonical_id(raw))
+		if cid != "" and not eco.currency_def(cid).is_empty():
+			return cid
+		return ""
+	const FALLBACK := {
+		"ouro": "ouro", "gold": "ouro", "jade": "jade",
+		"cristais": "cristais", "cristal": "cristais",
+		"frag": "frag", "essencia": "essencia", "pb": "pb",
+		"esp": "pontos_espirituais", "pontos_espirituais": "pontos_espirituais",
+		"frag_menor": "frag_menor", "frag_medio": "frag_medio", "frag_maior": "frag_maior",
+	}
+	return str(FALLBACK.get(raw, ""))
+
+
+func _gold_balance() -> int:
+	var eco := _economy()
+	if eco != null and eco.has_method("get_ouro"):
+		return int(eco.get_ouro())
+	var save := _save()
+	if save == null:
+		return 0
+	return maxi(0, int(save.save_data.get("ouro", 0)))
+
+
+func _split_payment(gold: int, mats: Dictionary) -> Dictionary:
+	var currencies: Dictionary = {}
+	var materials: Dictionary = {}
+	if gold > 0:
+		currencies["ouro"] = gold
+	for k in mats:
+		var key := str(k)
+		var need := int(mats[k])
+		if need <= 0:
+			continue
+		var cid := _currency_id(key)
+		if cid != "":
+			currencies[cid] = int(currencies.get(cid, 0)) + need
+		else:
+			materials[key] = int(materials.get(key, 0)) + need
+	return {"currencies": currencies, "materials": materials}
+
+
+func _can_pay(gold: int, mats: Dictionary) -> bool:
+	var save := _save()
+	if save == null:
+		return false
+	var split := _split_payment(gold, mats)
+	var materials: Dictionary = split["materials"]
+	for k in materials:
+		if _mat_count(save.save_data, str(k)) < int(materials[k]):
+			return false
+	var currencies: Dictionary = split["currencies"]
+	if currencies.is_empty():
+		return true
+	var eco := _economy()
+	if eco != null and eco.has_method("can_afford"):
+		return bool(eco.can_afford(currencies))
+	if int(currencies.get("ouro", 0)) > _gold_balance():
+		return false
+	for cid in currencies:
+		if str(cid) == "ouro":
+			continue
+		if _legacy_currency_balance(str(cid)) < int(currencies[cid]):
+			return false
+	return true
+
+
+func _pay(gold: int, mats: Dictionary, motivo: String) -> bool:
+	if not _can_pay(gold, mats):
+		return false
+	var save := _save()
+	if save == null:
+		return false
+	var split := _split_payment(gold, mats)
+	var currencies: Dictionary = split["currencies"]
+	var materials: Dictionary = split["materials"]
+	if not currencies.is_empty():
+		var eco := _economy()
+		if eco != null and eco.has_method("spend_many"):
+			var res: Dictionary = eco.spend_many(currencies, motivo)
+			if not bool(res.get("ok", false)):
+				return false
+		else:
+			if int(currencies.get("ouro", 0)) > 0:
+				save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - int(currencies["ouro"])
+			for cid in currencies:
+				if str(cid) == "ouro":
+					continue
+				_legacy_currency_spend(str(cid), int(currencies[cid]))
+	for k in materials:
+		_add_mat(save.save_data, str(k), -int(materials[k]))
+	return true
+
+
+func _legacy_currency_balance(cid: String) -> int:
+	var save := _save()
+	if save == null:
+		return 0
+	match cid:
+		"ouro":
+			return maxi(0, int(save.save_data.get("ouro", 0)))
+		"jade", "cristais", "pb":
+			return _mat_count(save.save_data, cid)
+		"pontos_espirituais":
+			return maxi(0, int(save.save_data.get("esp", 0)))
+		_:
+			return _mat_count(save.save_data, cid)
+
+
+func _legacy_currency_spend(cid: String, amount: int) -> void:
+	var save := _save()
+	if save == null or amount <= 0:
+		return
+	match cid:
+		"jade", "cristais", "pb":
+			_add_mat(save.save_data, cid, -amount)
+		"pontos_espirituais":
+			save.save_data["esp"] = maxi(0, int(save.save_data.get("esp", 0)) - amount)
+		_:
+			_add_mat(save.save_data, cid, -amount)
 
 
 func _ensure_save_state() -> void:

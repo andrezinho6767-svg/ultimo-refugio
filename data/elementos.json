@@ -1,0 +1,12 @@
+{
+  "elementos": ["fogo", "gelo", "raio", "veneno", "sagrado", "sombrio"],
+  "vantagens": {
+    "fogo": "gelo",
+    "gelo": "raio",
+    "raio": "veneno",
+    "veneno": "sagrado",
+    "sagrado": "sombrio",
+    "sombrio": "fogo"
+  },
+  "bonus_vantagem": 0.25
+}

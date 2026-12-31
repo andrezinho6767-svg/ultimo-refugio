@@ -1,0 +1,5 @@
+{
+  "fases_por_capitulo": 10,
+  "recompensa_base": {"ouro": 30, "xp": 15},
+  "capitulos": ["Floresta", "Deserto", "Montanha", "Vulcão", "Abismo"]
+}

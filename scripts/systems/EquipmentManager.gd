@@ -190,9 +190,18 @@ func save() -> void:
 
 
 func compute_item_stats(item: Dictionary) -> Dictionary:
+	# Mantém a fórmula base v99. Bônus avançados (pd, bênção, polimento, grau, espiritual, gemas)
+	# entram em effective_item_stats / get_total_stats.
 	var prepared := item.duplicate(true)
 	_ItemStats.normalize_item(prepared)
 	return _ItemStats.compute_item_stats(prepared, true)
+
+
+func effective_item_stats(item: Dictionary) -> Dictionary:
+	var forge := get_node_or_null("/root/ForgeSys")
+	if forge != null and forge.has_method("effective_stats"):
+		return forge.effective_stats(item)
+	return compute_item_stats(item)
 
 
 func item_mult_evo(item: Dictionary) -> float:

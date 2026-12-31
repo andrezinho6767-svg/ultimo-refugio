@@ -33,9 +33,13 @@
     "frag": {"id": "frag", "nome": "Fragmento Espiritual", "uso": "Qualidade / espiritual", "custo_qualidade": 2},
     "perola": {"id": "perola", "nome": "Pérola do Dragão", "uso": "Material raro de forja"},
     "selo": {"id": "selo", "nome": "Selo Sagrado", "uso": "Bênção"},
-    "jade": {"id": "jade", "nome": "Jade", "uso": "Moeda premium", "onde": "save.jade"},
+    "jade": {"id": "jade", "nome": "Jade", "uso": "Moeda premium / polimento", "onde": "save.jade"},
     "cristais": {"id": "cristais", "nome": "Cristais", "uso": "Moeda de drop", "onde": "save.cristais"},
-    "pb": {"id": "pb", "nome": "Pontos de Batalha", "uso": "Ranking", "onde": "save.pb"}
+    "pb": {"id": "pb", "nome": "Pontos de Batalha", "uso": "Ranking", "onde": "save.pb"},
+    "pedra_encaixada": {"id": "pedra_encaixada", "nome": "Pedra Encaixada", "uso": "Subir pd 0..5 no item"},
+    "frag_menor": {"id": "frag_menor", "nome": "Fragmento de Item Menor", "uso": "Grau do item / conversão"},
+    "frag_medio": {"id": "frag_medio", "nome": "Fragmento de Item Médio", "uso": "Grau do item / conversão"},
+    "frag_maior": {"id": "frag_maior", "nome": "Fragmento de Item Maior", "uso": "Grau do item"}
   },
   "outros": {
     "perola": {"nome": "Pérola do Dragão", "uso": "Material raro de forja"},
@@ -57,19 +61,25 @@
     "forge": "int 0..12 — nível de refino",
     "sockets": "int 0..2 — soquetes abertos",
     "gems": "array de ids de gema, tamanho <= sockets",
-    "qualidade": "int 0..5 ou string de raridade legada",
-    "raridade": "comum|incomum|raro|epico|lendario",
-    "stats": "dictionary de atributos atuais (já com bônus de refino)",
+    "qualidade": "int 0..5 (polimento) ou string de raridade legada",
+    "raridade": "comum|incomum|raro|epico|lendario|elite|super|divino|transcendente",
+    "stats": "dictionary da fórmula base (plus + raridade), sem bônus avançados",
     "stats_base": "dictionary dos atributos em +0, sem gemas",
+    "pd": "int 0..5 — Pedra Encaixada",
+    "bencao": "int 0..4 — Bênção com Selo Sagrado",
+    "grau": "int 0..5 — Grau do item",
+    "espiritual": "dictionary {atk, def, vida, vel} cada um 0..20",
     "id": "string opcional"
   },
   "qualidade_max": 5,
   "custo_qualidade_frag": 2,
   "bonus_refino_por_nivel": 0.12,
   "espiritual": {
-    "max": 10,
+    "max": 20,
     "custo_essencia": 1,
     "ouro_base": 50,
-    "ouro_por_nivel": 30
-  }
+    "ouro_por_nivel": 30,
+    "atributos": ["atk", "def", "vida", "vel"]
+  },
+  "itens_avancados": "res://data/itens_avancados.json"
 }

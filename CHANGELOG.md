@@ -1,5 +1,12 @@
 # Changelog - Último Refúgio 3D
 
+## Itens avançados v99
+- Estende `ForgeSys` e `EquipSys` com Pedra Encaixada (`pd` 0–5, chance de falha e RNG semeável), Bênção com Selo Sagrado (0–4), polimento/qualidade com Jade + Fragmentos Espirituais, refino espiritual (atk/def/vida/vel até 20), fragmentos de item (Menor/Médio/Maior), grau do item (0–5) e fusão de 3 gemas iguais para o grau seguinte.
+- Tabelas em `data/itens_avancados.json`. `data/blessing.json` passa a máximo 4; grau 2 das gemas reusa os bônus de `data/gem_variants.json`. Gemas grau 1 continuam nas chaves antigas (`dragao`, `fenix`, `tartaruga`, `furia`).
+- A fórmula base `(base + 8% * base * plus + flat * plus) * mult_evo` permanece em `item.stats`. Os bônus avançados entram em `ForgeSys.effective_stats`, usado por `EquipSys.get_total_stats`.
+- Saves antigos sem os campos novos recebem defaults; `SaveManager` em `scripts/core/` não foi alterado porque já preserva chaves extras do item e materiais numéricos.
+- Teste headless em `tests/test_itens_avancados_v99.gd`.
+
 ## Equipamentos e personagem v99
 - Integra o sistema de equipamentos e personagem ao mapa v99: 5 classes (`warrior`, `trojan`, `archer`, `taoist`, `ninja`), sem Monk. Saves com `monk`/`monge` migram para `warrior`.
 - 15 slots: capacete, armadura, arma, secundaria, colar, anel, pulseira, botas, acessorio + extras asas, montaria, reliquia, mascote, cinto, luvas. Aliases antigos (`elmo`, `escudo`) continuam válidos.

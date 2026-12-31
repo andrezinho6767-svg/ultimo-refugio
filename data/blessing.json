@@ -1,8 +1,9 @@
 {
-  "max_nivel": 10,
+  "max_nivel": 4,
   "reducao_por_nivel": 0.02,
   "custo": {
     "selo": 1,
     "ouro": 200
-  }
+  },
+  "nota": "v99: bênção do item vai de 0 a 4 com Selo Sagrado. reducao_por_nivel 0.02 e o custo base (1 selo + 200 ouro) vêm desta tabela; ouro escala por nível em data/itens_avancados.json."
 }

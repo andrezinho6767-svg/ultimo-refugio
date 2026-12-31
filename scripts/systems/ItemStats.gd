@@ -374,6 +374,10 @@ static func normalize_item(item: Dictionary) -> Dictionary:
 			item["stats_base"] = _infer_base_dict(item)
 	item["flat"] = flat_stats_of(item)
 	item["stats"] = compute_item_stats(item, true)
+	# Campos avançados: defaults para saves antigos. A fórmula base acima não muda.
+	item["pd"] = clampi(int(item.get("pd", 0)), 0, 5)
+	item["bencao"] = clampi(int(item.get("bencao", item.get("bless", 0))), 0, 4)
+	item["grau"] = clampi(int(item.get("grau", 0)), 0, 5)
 	if item.has("classe"):
 		var cls := str(item.get("classe", "")).strip_edges()
 		if cls != "":

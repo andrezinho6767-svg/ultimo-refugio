@@ -3,24 +3,33 @@
     "nome": "Gema do Dragão",
     "tipo": "atk_fisico",
     "bonus": 0.08,
-    "descricao": "Ataque físico"
+    "descricao": "Ataque físico",
+    "grau": 1
   },
   "fenix": {
     "nome": "Gema da Fênix",
     "tipo": "atk_magico",
     "bonus": 0.1,
-    "descricao": "Ataque mágico (Taoist)"
+    "descricao": "Ataque mágico (Taoist)",
+    "grau": 1
   },
   "tartaruga": {
     "nome": "Gema da Tartaruga",
     "tipo": "reducao",
     "bonus": 0.06,
-    "descricao": "Redução de dano"
+    "descricao": "Redução de dano",
+    "grau": 1
   },
   "furia": {
     "nome": "Gema da Fúria",
     "tipo": "crit",
     "bonus": 0.05,
-    "descricao": "Chance crítica"
+    "descricao": "Chance crítica",
+    "grau": 1
+  },
+  "fusao": {
+    "quantidade": 3,
+    "grau_max": 5,
+    "descricao": "3 gemas iguais do mesmo grau geram 1 gema do grau seguinte. Grau 1 usa a chave legada (dragao). Grau 2 usa o sufixo _maior de data/gem_variants.json."
   }
 }

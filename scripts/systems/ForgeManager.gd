@@ -7,6 +7,7 @@ class_name ForgeManager
 # Stats do item: (base + 8% * base * plus + flat * plus) * mult_evo.
 
 const _ItemStats := preload("res://scripts/systems/ItemStats.gd")
+const _ItemAdvanced := preload("res://scripts/systems/ItemAdvanced.gd")
 
 signal forged(item: Dictionary, success: bool)
 signal item_refined(item: Dictionary, new_plus: int)
@@ -17,6 +18,15 @@ signal gem_removed(item: Dictionary, gem_id: String)
 signal quality_upgraded(item: Dictionary, quality: int)
 signal forge_failed(reason: String, msg: String)
 signal materials_changed
+signal pd_upgraded(item: Dictionary, pd: int)
+signal pd_failed(item: Dictionary, pd: int)
+signal item_blessed(item: Dictionary, bencao: int)
+signal spiritual_refined(item: Dictionary, attribute: String, level: int)
+signal grau_upgraded(item: Dictionary, grau: int)
+signal item_dismantled(item: Dictionary, yielded: Dictionary)
+signal fragments_fused(from_id: String, to_id: String, amount: int)
+signal gems_fused(gem_id: String, from_grade: int, to_grade: int, amount: int)
+signal operation_failed(op: String, reason: String, msg: String)
 
 const DATA_PATH := "res://data/materials.json"
 const MAX_PLUS := 12
@@ -31,7 +41,11 @@ const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
 const QUALITY_MAX := 5
 const QUALITY_FRAG_COST := 2
 const REFINE_BONUS := 0.08
-const SPIRIT_MAX := 10
+const SPIRIT_MAX := 20
+const PD_MAX := 5
+const BLESS_MAX := 4
+const GRAU_MAX := 5
+const GEM_GRADE_MAX := 5
 
 const MAT_NAMES := {
 	"pedra": "Pedra +1",
@@ -59,12 +73,18 @@ const MAT_NAMES := {
 	"fenix": "Gema da Fênix",
 	"tartaruga": "Gema da Tartaruga",
 	"furia": "Gema da Fúria",
+	"pedra_encaixada": "Pedra Encaixada",
+	"frag_menor": "Fragmento de Item Menor",
+	"frag_medio": "Fragmento de Item Médio",
+	"frag_maior": "Fragmento de Item Maior",
 }
 
 var data: Dictionary = {}
 var pedra_custo: Array[int] = FALLBACK_PEDRA_CUSTO.duplicate()
 var pedra_fusao: Array[int] = FALLBACK_PEDRA_FUSAO.duplicate()
 var gem_defs: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var _forced_roll: float = -1.0
 var slot_ids: Array[String] = [
 	"arma", "secundaria", "capacete", "armadura", "botas", "colar", "anel",
 	"pulseira", "cinto", "luvas", "asas", "montaria", "reliquia", "mascote", "acessorio",
@@ -72,8 +92,28 @@ var slot_ids: Array[String] = [
 
 
 func _ready() -> void:
+	rng.randomize()
 	load_data()
 	_ensure_save_state()
+
+
+func set_rng_seed(seed_value: int) -> void:
+	rng.seed = seed_value
+	_forced_roll = -1.0
+
+
+func set_forced_roll(value: float) -> void:
+	_forced_roll = value
+
+
+func clear_forced_roll() -> void:
+	_forced_roll = -1.0
+
+
+func _roll() -> float:
+	if _forced_roll >= 0.0:
+		return _forced_roll
+	return rng.randf()
 
 
 func load_data() -> void:
@@ -82,6 +122,7 @@ func load_data() -> void:
 	pedra_fusao = FALLBACK_PEDRA_FUSAO.duplicate()
 	gem_defs = {}
 	_ItemStats.ensure_loaded()
+	_ItemAdvanced.reload()
 	slot_ids = _ItemStats.slot_ids()
 	if not FileAccess.file_exists(DATA_PATH):
 		push_warning("ForgeSys: %s ausente; usando tabelas v99 embutidas" % DATA_PATH)
@@ -108,7 +149,9 @@ func load_data() -> void:
 		gem_defs = data["gems"]
 	else:
 		_load_fallback_gems()
+	_expand_gem_grades()
 	_ItemStats.ensure_loaded()
+	_ItemAdvanced.reload()
 	slot_ids = _ItemStats.slot_ids()
 	if data.get("slots_equipamento", null) is Array:
 		for s in data["slots_equipamento"]:
@@ -125,6 +168,24 @@ func _load_fallback_gems() -> void:
 		"tartaruga": {"nome": "Gema da Tartaruga", "bonus": 0.06, "stat": "def"},
 		"furia": {"nome": "Gema da Fúria", "bonus": 0.05, "stat": "crit"},
 	}
+	_expand_gem_grades()
+
+
+func _expand_gem_grades() -> void:
+	_ItemAdvanced.ensure_loaded()
+	for key in _ItemAdvanced.all_gem_storage_keys():
+		var info: Dictionary = _ItemAdvanced.gem_bonus(key)
+		if info.is_empty():
+			continue
+		var gid := str(info.get("id", ""))
+		var base: Dictionary = gem_defs.get(gid, {})
+		gem_defs[key] = {
+			"nome": str(base.get("nome", gid)),
+			"bonus": float(info.get("bonus", 0.0)),
+			"stat": str(info.get("stat", base.get("stat", "atk"))),
+			"grau": int(info.get("grau", 1)),
+			"id": gid,
+		}
 
 
 func _assert_tables() -> void:
@@ -186,7 +247,10 @@ func normalize_item(item: Dictionary) -> Dictionary:
 	if raw_gems is Array:
 		for g in raw_gems:
 			var gid := str(g)
-			if GEM_IDS.has(gid) or gem_defs.has(gid):
+			var parsed: Dictionary = _ItemAdvanced.parse_gem(gid)
+			if not parsed.is_empty():
+				gems.append(str(parsed["id"]) if int(parsed.get("grau", 1)) <= 1 else str(parsed["key"]))
+			elif GEM_IDS.has(gid) or gem_defs.has(gid):
 				gems.append(gid)
 	while gems.size() > int(item["sockets"]):
 		gems.pop_back()
@@ -194,6 +258,7 @@ func normalize_item(item: Dictionary) -> Dictionary:
 	if not (item.get("stats", null) is Dictionary):
 		item["stats"] = {}
 	_ItemStats.normalize_item(item)
+	_ItemAdvanced.normalize_fields(item)
 	item["qualidade_nivel"] = quality_level(item)
 	return item
 
@@ -220,6 +285,10 @@ func make_item(nome: String, slot: String, stats: Dictionary, raridade: String =
 		"qualidade": 0,
 		"qualidade_nivel": 0,
 		"raridade": raridade,
+		"pd": 0,
+		"bencao": 0,
+		"grau": 0,
+		"espiritual": {"atk": 0, "def": 0, "vida": 0, "vel": 0},
 	}
 	return normalize_item(item)
 
@@ -242,9 +311,15 @@ func effective_stats(item: Dictionary) -> Dictionary:
 		stats = _ItemStats.compute_item_stats(item, true)
 	elif item.get("stats", null) is Dictionary:
 		stats = (item["stats"] as Dictionary).duplicate(true)
+	# Bônus avançados depois da fórmula base. Com campos zerados o resultado não muda.
+	stats = _ItemAdvanced.apply_bonuses(item, stats)
 	var gems: Array = item.get("gems", []) if item.get("gems", []) is Array else []
 	for g in gems:
 		var def: Dictionary = gem_defs.get(str(g), {})
+		if def.is_empty():
+			var info: Dictionary = _ItemAdvanced.gem_bonus(str(g))
+			if not info.is_empty():
+				def = {"stat": str(info.get("stat", "")), "bonus": float(info.get("bonus", 0.0))}
 		var stat := str(def.get("stat", ""))
 		var bonus := float(def.get("bonus", 0.0))
 		if stat == "" or bonus == 0.0:
@@ -327,8 +402,10 @@ func get_gem_count(gem_id: String) -> int:
 	if save == null:
 		return 0
 	_ensure_save_state()
+	var parsed: Dictionary = _ItemAdvanced.parse_gem(gem_id)
+	var key := str(parsed.get("key", gem_id)) if not parsed.is_empty() else gem_id
 	var gems: Dictionary = save.save_data.get("gem", {})
-	return maxi(0, int(gems.get(gem_id, 0)))
+	return maxi(0, int(gems.get(key, 0)))
 
 
 func has_materials(item: Dictionary) -> bool:
@@ -457,9 +534,11 @@ func insert_gem(item_index: int, gem_id: String) -> Dictionary:
 	if save == null:
 		return _fail("save", "Sem save")
 	_ensure_save_state()
-	var gid := gem_id.strip_edges().to_lower()
-	if not GEM_IDS.has(gid) and not gem_defs.has(gid):
+	var parsed: Dictionary = _ItemAdvanced.parse_gem(gem_id)
+	if parsed.is_empty():
 		return _fail("gema", "Gema inválida")
+	var gid := str(parsed["id"]) if int(parsed.get("grau", 1)) <= 1 else str(parsed["key"])
+	var store_key := str(parsed["key"])
 	var item := _equipment_at(save, item_index)
 	if item.is_empty():
 		return _fail("item", "Item inválido")
@@ -468,10 +547,10 @@ func insert_gem(item_index: int, gem_id: String) -> Dictionary:
 	var gems: Array = item.get("gems", [])
 	if gems.size() >= sockets:
 		return _fail("soquete", "Sem soquete livre")
-	if get_gem_count(gid) < 1:
-		return _fail("recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(gid, gid)))
+	if get_gem_count(store_key) < 1:
+		return _fail("recursos", "Material insuficiente: %s" % gem_display_name(store_key))
 	var bag: Dictionary = save.save_data["gem"]
-	bag[gid] = int(bag.get(gid, 0)) - 1
+	bag[store_key] = int(bag.get(store_key, 0)) - 1
 	gems.append(gid)
 	item["gems"] = gems
 	save.save_data["inv"][item_index] = item
@@ -497,10 +576,12 @@ func remove_gem(item_index: int, socket_index: int = -1) -> Dictionary:
 	if idx < 0 or idx >= gems.size():
 		return _fail("gema", "Soquete inválido")
 	var gid := str(gems[idx])
+	var parsed_rm: Dictionary = _ItemAdvanced.parse_gem(gid)
+	var store_key := str(parsed_rm.get("key", gid)) if not parsed_rm.is_empty() else gid
 	gems.remove_at(idx)
 	item["gems"] = gems
 	var bag: Dictionary = save.save_data["gem"]
-	bag[gid] = int(bag.get(gid, 0)) + 1
+	bag[store_key] = int(bag.get(store_key, 0)) + 1
 	save.save_data["inv"][item_index] = item
 	save.store()
 	gem_removed.emit(item, gid)
@@ -509,20 +590,35 @@ func remove_gem(item_index: int, socket_index: int = -1) -> Dictionary:
 
 
 func upgrade_quality(item_index: int) -> Dictionary:
+	return polish_item(item_index)
+
+
+func polish_item(item_index: int) -> Dictionary:
 	var save := _save()
 	if save == null:
-		return _fail("save", "Sem save")
+		return _fail_op("polimento", "save", "Sem save")
 	_ensure_save_state()
 	var item := _equipment_at(save, item_index)
 	if item.is_empty():
-		return _fail("item", "Item inválido")
+		return _fail_op("polimento", "item", "Item inválido")
 	normalize_item(item)
 	var qual := quality_level(item)
-	if qual >= QUALITY_MAX:
-		return _fail("max_qualidade", "Qualidade máxima")
-	if _mat_count(save.save_data, "frag") < QUALITY_FRAG_COST:
-		return _fail("recursos", "Material insuficiente: Fragmentos")
-	_add_mat(save.save_data, "frag", -QUALITY_FRAG_COST)
+	var qmax := _ItemAdvanced.quality_max()
+	if qual >= qmax:
+		return _fail_op("polimento", "max_qualidade", "Qualidade máxima")
+	var row: Dictionary = _ItemAdvanced.polish_level_row(qual + 1)
+	var need_frag := int(row.get("frag", QUALITY_FRAG_COST))
+	var need_jade := int(row.get("jade", 0))
+	var need_gold := int(row.get("ouro", 0))
+	if _mat_count(save.save_data, "frag") < need_frag:
+		return _fail_op("polimento", "recursos", "Material insuficiente: Fragmentos")
+	if _mat_count(save.save_data, "jade") < need_jade:
+		return _fail_op("polimento", "recursos", "Material insuficiente: Jade")
+	if int(save.save_data.get("ouro", 0)) < need_gold:
+		return _fail_op("polimento", "recursos", "Ouro insuficiente (%d)" % need_gold)
+	_add_mat(save.save_data, "frag", -need_frag)
+	_add_mat(save.save_data, "jade", -need_jade)
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - need_gold
 	item["qualidade"] = qual + 1
 	item["qualidade_nivel"] = qual + 1
 	save.save_data["inv"][item_index] = item
@@ -535,27 +631,270 @@ func upgrade_quality(item_index: int) -> Dictionary:
 func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
 	var save := _save()
 	if save == null:
-		return _fail("save", "Sem save")
+		return _fail_op("espiritual", "save", "Sem save")
 	_ensure_save_state()
 	var item := _equipment_at(save, item_index)
 	if item.is_empty():
-		return _fail("item", "Item inválido")
-	var key := "esp_" + attribute
-	var current := int(item.get(key, 0))
-	if current >= SPIRIT_MAX:
-		return _fail("max_espiritual", "Máximo atingido")
-	var cost := 50 + current * 30
-	if _mat_count(save.save_data, "essencia") < 1:
-		return _fail("recursos", "Material insuficiente: Essência")
+		return _fail_op("espiritual", "item", "Item inválido")
+	normalize_item(item)
+	var attr := _ItemAdvanced.canonical_spirit_attr(attribute)
+	if attr == "":
+		return _fail_op("espiritual", "atributo", "Atributo espiritual inválido")
+	var spirit: Dictionary = item.get("espiritual", {})
+	var current := int(spirit.get(attr, 0))
+	var smax := _ItemAdvanced.spirit_max()
+	if current >= smax:
+		return _fail_op("espiritual", "max_espiritual", "Máximo atingido")
+	var cost := _ItemAdvanced.spirit_gold_cost(current)
+	var need_ess := _ItemAdvanced.spirit_essence_cost()
+	if _mat_count(save.save_data, "essencia") < need_ess:
+		return _fail_op("espiritual", "recursos", "Material insuficiente: Essência")
 	if int(save.save_data.get("ouro", 0)) < cost:
-		return _fail("recursos", "Ouro insuficiente")
+		return _fail_op("espiritual", "recursos", "Ouro insuficiente")
 	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - cost
-	_add_mat(save.save_data, "essencia", -1)
-	item[key] = current + 1
+	_add_mat(save.save_data, "essencia", -need_ess)
+	spirit[attr] = current + 1
+	item["espiritual"] = spirit
+	item["esp_" + attr] = current + 1
+	if not (item.get("refino", null) is Dictionary):
+		item["refino"] = {}
+	item["refino"][attr] = current + 1
 	save.save_data["inv"][item_index] = item
 	save.store()
+	spiritual_refined.emit(item, attr, current + 1)
 	materials_changed.emit()
-	return {"success": true, "msg": "%s espiritual +1" % attribute.capitalize(), "item": item}
+	return {"success": true, "msg": "%s espiritual +1" % attr.capitalize(), "item": item, "atributo": attr, "nivel": current + 1}
+
+
+func upgrade_pd(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("pd", "save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail_op("pd", "item", "Item inválido")
+	normalize_item(item)
+	var current := int(item.get("pd", 0))
+	var pmax := _ItemAdvanced.pd_max()
+	if current >= pmax:
+		return _fail_op("pd", "max_pd", "Pedra Encaixada máxima (5)")
+	var row: Dictionary = _ItemAdvanced.pd_level_row(current + 1)
+	var need_stones := int(row.get("pedras", 1))
+	var need_gold := int(row.get("ouro", 0))
+	var chance := float(row.get("chance", 1.0))
+	var mat_id := str(_ItemAdvanced.section("pedra_encaixada").get("material", "pedra_encaixada"))
+	if _mat_count(save.save_data, mat_id) < need_stones:
+		return _fail_op("pd", "recursos", "Material insuficiente: Pedra Encaixada")
+	if int(save.save_data.get("ouro", 0)) < need_gold:
+		return _fail_op("pd", "recursos", "Ouro insuficiente (%d)" % need_gold)
+	_add_mat(save.save_data, mat_id, -need_stones)
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - need_gold
+	var roll := _roll()
+	if roll >= chance:
+		save.save_data["inv"][item_index] = item
+		save.store()
+		pd_failed.emit(item, current)
+		materials_changed.emit()
+		forge_failed.emit("falha", "A Pedra Encaixada falhou")
+		operation_failed.emit("pd", "falha", "A Pedra Encaixada falhou")
+		return {
+			"success": false,
+			"reason": "falha",
+			"msg": "A Pedra Encaixada falhou",
+			"item": item,
+			"pd": current,
+			"chance": chance,
+			"roll": roll,
+		}
+	item["pd"] = current + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	pd_upgraded.emit(item, int(item["pd"]))
+	materials_changed.emit()
+	return {
+		"success": true,
+		"msg": "Pedra Encaixada %d" % int(item["pd"]),
+		"item": item,
+		"pd": int(item["pd"]),
+		"chance": chance,
+		"roll": roll,
+	}
+
+
+func bless_item(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("bencao", "save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail_op("bencao", "item", "Item inválido")
+	normalize_item(item)
+	var current := int(item.get("bencao", 0))
+	var bmax := _ItemAdvanced.bless_max()
+	if current >= bmax:
+		return _fail_op("bencao", "max_bencao", "Bênção máxima (4)")
+	var row: Dictionary = _ItemAdvanced.bless_level_row(current + 1)
+	var need_selo := int(row.get("selo", 1))
+	var need_gold := int(row.get("ouro", 200))
+	if _mat_count(save.save_data, "selo") < need_selo:
+		return _fail_op("bencao", "recursos", "Material insuficiente: Selo Sagrado")
+	if int(save.save_data.get("ouro", 0)) < need_gold:
+		return _fail_op("bencao", "recursos", "Ouro insuficiente (%d)" % need_gold)
+	_add_mat(save.save_data, "selo", -need_selo)
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - need_gold
+	item["bencao"] = current + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	item_blessed.emit(item, int(item["bencao"]))
+	materials_changed.emit()
+	return {"success": true, "msg": "Bênção %d" % int(item["bencao"]), "item": item, "bencao": int(item["bencao"])}
+
+
+func upgrade_grau(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("grau", "save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail_op("grau", "item", "Item inválido")
+	normalize_item(item)
+	var current := int(item.get("grau", 0))
+	var gmax := _ItemAdvanced.grau_max()
+	if current >= gmax:
+		return _fail_op("grau", "max_grau", "Grau máximo")
+	var row: Dictionary = _ItemAdvanced.grau_level_row(current + 1)
+	var need_gold := int(row.get("ouro", 0))
+	for frag_id in _ItemAdvanced.FRAG_IDS:
+		var need := int(row.get(frag_id, 0))
+		if need > 0 and _mat_count(save.save_data, frag_id) < need:
+			return _fail_op("grau", "recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(frag_id, frag_id)))
+	if int(save.save_data.get("ouro", 0)) < need_gold:
+		return _fail_op("grau", "recursos", "Ouro insuficiente (%d)" % need_gold)
+	for frag_id in _ItemAdvanced.FRAG_IDS:
+		var need := int(row.get(frag_id, 0))
+		if need > 0:
+			_add_mat(save.save_data, frag_id, -need)
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - need_gold
+	item["grau"] = current + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	grau_upgraded.emit(item, int(item["grau"]))
+	materials_changed.emit()
+	return {"success": true, "msg": "Grau %d" % int(item["grau"]), "item": item, "grau": int(item["grau"])}
+
+
+func dismantle_item(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("desmonte", "save", "Sem save")
+	_ensure_save_state()
+	var inv: Array = save.save_data.get("inv", [])
+	if item_index < 0 or item_index >= inv.size():
+		return _fail_op("desmonte", "item", "Item inválido")
+	var item: Variant = inv[item_index]
+	if not is_equipment(item):
+		return _fail_op("desmonte", "item", "Só equipamentos podem ser desmontados")
+	normalize_item(item)
+	var rarity := _ItemStats.rarity_level(item)
+	var grau := int(item.get("grau", 0))
+	var yielded: Dictionary = _ItemAdvanced.dismantle_yield(rarity, grau)
+	inv.remove_at(item_index)
+	save.save_data["inv"] = inv
+	for frag_id in _ItemAdvanced.FRAG_IDS:
+		var amt := int(yielded.get(frag_id, 0))
+		if amt > 0:
+			_add_mat(save.save_data, frag_id, amt)
+	save.store()
+	item_dismantled.emit(item, yielded)
+	materials_changed.emit()
+	return {"success": true, "msg": "Item desmontado", "fragmentos": yielded, "item": item}
+
+
+func fuse_fragments(frag_id: String, quantity: int = 1) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("fragmentos", "save", "Sem save")
+	_ensure_save_state()
+	if quantity <= 0:
+		return _fail_op("fragmentos", "quantidade", "Quantidade inválida")
+	var row: Dictionary = _ItemAdvanced.fragment_convert_row(frag_id)
+	if row.is_empty():
+		return _fail_op("fragmentos", "fragmento", "Fragmento não pode ser convertido")
+	var need_each := int(row.get("precisa", 3))
+	var produce := str(row.get("produz", ""))
+	var have := _mat_count(save.save_data, frag_id)
+	if have < need_each * quantity:
+		return _fail_op("fragmentos", "recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(frag_id, frag_id)))
+	_add_mat(save.save_data, frag_id, -need_each * quantity)
+	_add_mat(save.save_data, produce, quantity)
+	save.store()
+	fragments_fused.emit(frag_id, produce, quantity)
+	materials_changed.emit()
+	return {
+		"success": true,
+		"msg": "Converteu %d× %s → %d× %s" % [need_each * quantity, frag_id, quantity, produce],
+		"produzidas": quantity,
+		"consumidas": need_each * quantity,
+	}
+
+
+func fuse_gems(gem_id: String, quantity: int = 1) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail_op("fusao_gema", "save", "Sem save")
+	_ensure_save_state()
+	if quantity <= 0:
+		return _fail_op("fusao_gema", "quantidade", "Quantidade inválida")
+	var parsed: Dictionary = _ItemAdvanced.parse_gem(gem_id)
+	if parsed.is_empty():
+		return _fail_op("fusao_gema", "gema", "Gema inválida")
+	var grau := int(parsed.get("grau", 1))
+	var gmax := _ItemAdvanced.gem_grade_max()
+	if grau >= gmax:
+		return _fail_op("fusao_gema", "max_grau", "Gema já está no grau máximo")
+	var need_each := _ItemAdvanced.gem_fuse_need()
+	var from_key := str(parsed["key"])
+	var to_key := _ItemAdvanced.gem_storage_key(str(parsed["id"]), grau + 1)
+	var have := get_gem_count(from_key)
+	if have < need_each * quantity:
+		return _fail_op("fusao_gema", "recursos", "Material insuficiente: precisa de %d× %s" % [need_each * quantity, gem_display_name(from_key)])
+	var bag: Dictionary = save.save_data["gem"]
+	bag[from_key] = have - need_each * quantity
+	bag[to_key] = int(bag.get(to_key, 0)) + quantity
+	save.store()
+	gems_fused.emit(str(parsed["id"]), grau, grau + 1, quantity)
+	materials_changed.emit()
+	return {
+		"success": true,
+		"msg": "Fundiu %d× %s → %d× %s" % [need_each * quantity, gem_display_name(from_key), quantity, gem_display_name(to_key)],
+		"produzidas": quantity,
+		"consumidas": need_each * quantity,
+		"de": from_key,
+		"para": to_key,
+	}
+
+
+func gem_display_name(gem_key: String) -> String:
+	var parsed: Dictionary = _ItemAdvanced.parse_gem(gem_key)
+	if parsed.is_empty():
+		return str(MAT_NAMES.get(gem_key, gem_key))
+	var base := str(MAT_NAMES.get(str(parsed["id"]), parsed["id"]))
+	var grau := int(parsed.get("grau", 1))
+	if grau <= 1:
+		return base
+	if grau == 2:
+		return base + " Maior"
+	return "%s Grau %d" % [base, grau]
+
+
+func pd_chance_for(item: Dictionary) -> float:
+	var current := clampi(int(item.get("pd", 0)), 0, _ItemAdvanced.pd_max())
+	if current >= _ItemAdvanced.pd_max():
+		return 0.0
+	return float(_ItemAdvanced.pd_level_row(current + 1).get("chance", 0.0))
 
 
 func add_stones(level: int, amount: int) -> void:
@@ -573,8 +912,10 @@ func add_gems(gem_id: String, amount: int) -> void:
 	if save == null or amount == 0:
 		return
 	_ensure_save_state()
+	var parsed: Dictionary = _ItemAdvanced.parse_gem(gem_id)
+	var key := str(parsed.get("key", gem_id)) if not parsed.is_empty() else gem_id
 	var bag: Dictionary = save.save_data["gem"]
-	bag[gem_id] = maxi(0, int(bag.get(gem_id, 0)) + amount)
+	bag[key] = maxi(0, int(bag.get(key, 0)) + amount)
 	save.store()
 	materials_changed.emit()
 
@@ -639,7 +980,7 @@ func _ensure_save_state() -> void:
 			mats[key] = maxi(0, int(mats[key]))
 	if not mats.has(STONE_ALIAS_PLUS_1):
 		mats[STONE_ALIAS_PLUS_1] = int(mats.get(STONE_KEY_PLUS_1, 0))
-	for extra in ["frag", "perola", "selo", "broca", "essencia"]:
+	for extra in ["frag", "perola", "selo", "broca", "essencia", "pedra_encaixada", "frag_menor", "frag_medio", "frag_maior"]:
 		if not mats.has(extra):
 			mats[extra] = 0
 		else:
@@ -650,6 +991,11 @@ func _ensure_save_state() -> void:
 			gems[gid] = 0
 		else:
 			gems[gid] = maxi(0, int(gems[gid]))
+	for gkey in _ItemAdvanced.all_gem_storage_keys():
+		if not gems.has(gkey):
+			gems[gkey] = 0
+		else:
+			gems[gkey] = maxi(0, int(gems[gkey]))
 	for i in save.save_data["inv"].size():
 		var it: Variant = save.save_data["inv"][i]
 		if it is Dictionary and is_equipment(it):
@@ -694,14 +1040,16 @@ func _set_stone_count(sd: Dictionary, level: int, value: int) -> void:
 func _mat_count(sd: Dictionary, mat_id: String) -> int:
 	if mat_id == STONE_ALIAS_PLUS_1 or mat_id == STONE_KEY_PLUS_1:
 		return _stone_count(sd, 1)
-	if mat_id.begins_with("pedra_"):
+	if _is_stone_level_key(mat_id):
 		return _stone_count(sd, int(mat_id.substr(6)))
 	if TOP_LEVEL_CURRENCIES.has(mat_id):
 		var top := int(sd.get(mat_id, 0))
 		var in_mat := int(sd.get("mat", {}).get(mat_id, 0))
 		return maxi(0, maxi(top, in_mat))
-	if GEM_IDS.has(mat_id):
-		return maxi(0, int(sd.get("gem", {}).get(mat_id, 0)))
+	if GEM_IDS.has(mat_id) or not _ItemAdvanced.parse_gem(mat_id).is_empty():
+		var parsed: Dictionary = _ItemAdvanced.parse_gem(mat_id)
+		var gkey := str(parsed.get("key", mat_id)) if not parsed.is_empty() else mat_id
+		return maxi(0, int(sd.get("gem", {}).get(gkey, 0)))
 	return maxi(0, int(sd.get("mat", {}).get(mat_id, 0)))
 
 
@@ -709,7 +1057,7 @@ func _add_mat(sd: Dictionary, mat_id: String, delta: int) -> void:
 	if mat_id == STONE_ALIAS_PLUS_1 or mat_id == STONE_KEY_PLUS_1:
 		_set_stone_count(sd, 1, _stone_count(sd, 1) + delta)
 		return
-	if mat_id.begins_with("pedra_"):
+	if _is_stone_level_key(mat_id):
 		var lv := int(mat_id.substr(6))
 		_set_stone_count(sd, lv, _stone_count(sd, lv) + delta)
 		return
@@ -718,16 +1066,30 @@ func _add_mat(sd: Dictionary, mat_id: String, delta: int) -> void:
 		if sd.get("mat", null) is Dictionary:
 			sd["mat"][mat_id] = int(sd[mat_id])
 		return
-	if GEM_IDS.has(mat_id):
+	if GEM_IDS.has(mat_id) or not _ItemAdvanced.parse_gem(mat_id).is_empty():
 		if not (sd.get("gem", null) is Dictionary):
 			sd["gem"] = {}
-		sd["gem"][mat_id] = maxi(0, int(sd["gem"].get(mat_id, 0)) + delta)
+		var parsed: Dictionary = _ItemAdvanced.parse_gem(mat_id)
+		var gkey := str(parsed.get("key", mat_id)) if not parsed.is_empty() else mat_id
+		sd["gem"][gkey] = maxi(0, int(sd["gem"].get(gkey, 0)) + delta)
 		return
 	if not (sd.get("mat", null) is Dictionary):
 		sd["mat"] = {}
 	sd["mat"][mat_id] = maxi(0, int(sd["mat"].get(mat_id, 0)) + delta)
 
 
+func _is_stone_level_key(mat_id: String) -> bool:
+	if not mat_id.begins_with("pedra_"):
+		return false
+	var suffix := mat_id.substr(6)
+	return suffix.is_valid_int()
+
+
 func _fail(reason: String, msg: String) -> Dictionary:
 	forge_failed.emit(reason, msg)
 	return {"success": false, "msg": msg, "reason": reason}
+
+
+func _fail_op(op: String, reason: String, msg: String) -> Dictionary:
+	operation_failed.emit(op, reason, msg)
+	return _fail(reason, msg)

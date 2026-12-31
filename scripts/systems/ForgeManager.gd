@@ -26,7 +26,6 @@ const STONE_KEY_PLUS_1 := "pedra"
 const STONE_ALIAS_PLUS_1 := "pedra_1"
 const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
 const QUALITY_MAX := 5
-const QUALITY_MAX := 5
 const QUALIDADE_BONUS := 0.05
 const REFINE_BONUS := 0.12
 const SPIRIT_MAX := 10
@@ -637,7 +636,7 @@ func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
 	var current := int(item.get(key, 0))
 	if current >= 20:
 		return _fail("max_espiritual", "Máximo 20")
-	var frag := 1 + current // 4
+	var frag := 1 + int(current / 4.0)
 	var ouro := 100 * (current + 1)
 	if not _can_pay(ouro, {"frag": frag}):
 		return _fail("recursos", "Material insuficiente")
@@ -981,8 +980,8 @@ func bless_item(item_index: int) -> Dictionary:
 	if nivel >= 4:
 		return _fail("max_bencao", "Bênção máxima (4)")
 	var prox := nivel + 1
-	var selos := BENCAO_SELOS[prox]
-	var ouro := BENCAO_OURO[prox]
+	var selos: int = BENCAO_SELOS[prox]
+	var ouro: int = BENCAO_OURO[prox]
 	if not _can_pay(ouro, {"selo": selos}):
 		return _fail("recursos", "Material insuficiente: Selo Sagrado ou ouro")
 	if not _pay(ouro, {"selo": selos}, "forja_bencao"):
@@ -1052,7 +1051,7 @@ func compose_spiritual(item_index: int) -> Dictionary:
 	var forge := int(item.get("forge", 0))
 	if forge < 12 or forge >= 20:
 		return _fail("plus", "Compose só de +12 a +19")
-	var pontos_nec := COMPOSE_PONTOS[forge]
+	var pontos_nec: int = COMPOSE_PONTOS[forge]
 	var pontos := int(save.save_data.get("pontos_espirituais", 0))
 	if pontos < pontos_nec:
 		return _fail("pontos", "Pontos Espirituais insuficientes")
@@ -1084,7 +1083,7 @@ func polish_pd(item_index: int) -> Dictionary:
 		return _fail("recursos", "Pedra +%d insuficiente" % pedra_nivel)
 	# gasta a pedra sempre
 	add_stones(pedra_nivel, -1)
-	var chance := PD_CHANCE[pd]
+	var chance: float = PD_CHANCE[pd]
 	if randf() > chance:
 		save.store()
 		return _fail("falha", "Falhou (pedra perdida)")

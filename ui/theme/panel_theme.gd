@@ -100,6 +100,16 @@ static func style_panel(panel: Control) -> void:
 		(panel as PanelContainer).add_theme_stylebox_override("panel", box)
 
 
+static func apply_lobby_chrome(panel: Control) -> void:
+	## Aplica o tema 30% e as fontes do Lobby em um painel já montado.
+	if panel == null:
+		return
+	style_panel(panel)
+	if panel is Control:
+		(panel as Control).theme = shared_theme()
+	Scale.apply_fonts(panel)
+
+
 static func style_button(btn: Button, selected: bool = false) -> void:
 	if btn == null:
 		return
@@ -117,7 +127,7 @@ static func style_button(btn: Button, selected: bool = false) -> void:
 	btn.add_theme_color_override("font_pressed_color", GOLD_BRIGHT)
 	btn.add_theme_color_override("font_focus_color", GOLD_BRIGHT)
 	btn.add_theme_color_override("font_disabled_color", Color(0.86, 0.82, 0.72, 0.88))
-	btn.add_theme_font_size_override("font_size", Scale.FONT_MIN)
+	btn.add_theme_font_size_override("font_size", Scale.FONT_BODY)
 	btn.custom_minimum_size = Vector2(maxf(btn.custom_minimum_size.x, 44.0), maxf(btn.custom_minimum_size.y, 36.0))
 	if selected:
 		btn.add_theme_stylebox_override("normal", _gold_selected_box())
@@ -126,7 +136,7 @@ static func style_button(btn: Button, selected: bool = false) -> void:
 static func style_label(lbl: Label, title: bool = false) -> void:
 	if lbl == null:
 		return
-	lbl.add_theme_font_size_override("font_size", Scale.FONT_TITLE if title else Scale.FONT_MIN)
+	lbl.add_theme_font_size_override("font_size", Scale.FONT_TITLE if title else Scale.FONT_BODY)
 	if title:
 		lbl.add_theme_color_override("font_color", GOLD_BRIGHT)
 

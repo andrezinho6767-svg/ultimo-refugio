@@ -56,7 +56,7 @@ func _ensure_visuals() -> void:
 	_plus.name = "Plus"
 	_plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_plus.position = Vector2(6, 4)
-	_plus.add_theme_font_size_override("font_size", 12)
+	_plus.add_theme_font_size_override("font_size", 16)
 	_plus.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
 	add_child(_plus)
 	_qty = Label.new()
@@ -68,7 +68,7 @@ func _ensure_visuals() -> void:
 	_qty.offset_right = -6
 	_qty.offset_bottom = -4
 	_qty.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_qty.add_theme_font_size_override("font_size", 12)
+	_qty.add_theme_font_size_override("font_size", 16)
 	_qty.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9))
 	add_child(_qty)
 	_apply_border(Color(0.35, 0.34, 0.38), false)
@@ -118,7 +118,7 @@ func set_selected(selected: bool) -> void:
 
 func _apply_border(color: Color, selected: bool) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.07, 0.10, 0.96)
+	sb.bg_color = Color(0.08, 0.09, 0.13, 0.30)
 	sb.border_color = Color(1.0, 0.9, 0.55) if selected else color
 	sb.set_border_width_all(3 if selected else 2)
 	sb.set_corner_radius_all(6)

@@ -225,7 +225,8 @@ func _build_shell() -> void:
 	_body.scroll_active = true
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.custom_minimum_size = Vector2(0, 220)
-	_body.add_theme_font_size_override("normal_font_size", 14)
+	_body.add_theme_font_size_override("normal_font_size", 17)
+	_body.add_theme_font_size_override("bold_font_size", 18)
 	_body.add_theme_color_override("default_color", Color(0.92, 0.95, 1.0))
 	vbox.add_child(_body)
 
@@ -237,7 +238,7 @@ func _build_shell() -> void:
 	_status = Label.new()
 	_status.name = "TabStatus"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 13)
+	_status.add_theme_font_size_override("font_size", 16)
 	_status.add_theme_color_override("font_color", Color(0.70, 0.96, 0.86))
 	vbox.add_child(_status)
 
@@ -888,14 +889,8 @@ func _action_btn(text: String) -> Button:
 
 
 func _style_panel(panel: PanelContainer) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.08, 0.16, 0.88)
-	sb.border_color = Color(0.46, 0.92, 0.98, 0.90)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.shadow_color = Color(0.20, 0.70, 0.90, 0.28)
-	sb.shadow_size = 10
-	panel.add_theme_stylebox_override("panel", sb)
+	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
+	ThemeKit.apply_lobby_chrome(panel)
 
 
 func _style_button(btn: Button) -> void:
@@ -913,4 +908,4 @@ func _style_button(btn: Button) -> void:
 	btn.add_theme_stylebox_override("hover", h)
 	btn.add_theme_stylebox_override("pressed", h)
 	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	btn.add_theme_font_size_override("font_size", 13)
+	btn.add_theme_font_size_override("font_size", 16)

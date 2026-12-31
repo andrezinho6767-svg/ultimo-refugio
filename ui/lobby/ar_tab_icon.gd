@@ -71,7 +71,7 @@ func setup(id: String, label: String, glyph: String, accent: Color, gold: Color,
 	_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_caption.offset_top = -18.0
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption.add_theme_font_size_override("font_size", 9 if label.length() > 10 else 10)
+	_caption.add_theme_font_size_override("font_size", 12)
 	_caption.clip_text = false
 	_caption.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
 	_caption.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.10, 0.94))

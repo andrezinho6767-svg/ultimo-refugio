@@ -54,9 +54,24 @@ Status:
 
 ## Ícones faltantes
 
-- Arte dedicada dos modos Torre, Ascensão, Arena e Titã
-- Ícones próprios de Bênção, Qualidade, Compose e Estrelas (a Oficina usa texto e ícones de material já existentes: selo, jade, frag, essência)
-- Ícones da barra visual de combate `sword_iron`, `shield_elven`, `armor_paladin`, `spirit_essence`, `potion_hp`, `potion_mp` continuam ausentes; os slots usam ícones de habilidade
+Atualizado no bloco 6A.
+
+| Ícone | Arquivo | Onde aparece | Status |
+|---|---|---|---|
+| Torre | `ui/icons/r/modo_torre.webp` e `assets/icons/r/modo_torre.webp` | Aba Jogar e seleção de modos | implementado agora |
+| Ascensão | `modo_ascensao.webp` | Aba Jogar e seleção de modos | implementado agora |
+| Arena | `modo_arena.webp` | Aba Jogar e seleção de modos | implementado agora |
+| Titã | `modo_titan.webp` | Aba Jogar e seleção de modos | implementado agora |
+| Bênção | `bencao.webp` | Lista da Oficina | implementado agora |
+| Qualidade | `qualidade.webp` | Lista da Oficina | implementado agora |
+| Compose | `compose.webp` | Lista da Oficina | implementado agora |
+| Estrelas | `estrelas.webp` | Lista da Oficina | implementado agora |
+| Espada de ferro | `sword_iron.webp` e `icons/sword_iron.png` | Barra visual de combate, slot 1 | implementado agora |
+| Escudo élfico | `shield_elven.webp` e `icons/shield_elven.png` | Barra visual de combate, slot 2 | implementado agora |
+| Armadura de paladino | `armor_paladin.webp` e `icons/armor_paladin.png` | Barra visual de combate, slot 3 | implementado agora |
+| Essência espiritual | `spirit_essence.webp` e `icons/spirit_essence.png` | Barra visual de combate, slot 4 | implementado agora |
+| Poção de vida | `potion_hp.webp`, `pocao_vida.webp` e `icons/potion_hp.png` | Barra visual de combate, tecla Q | implementado agora |
+| Poção de mana | `potion_mp.webp`, `pocao_mana.webp` e `icons/potion_mp.png` | Barra visual de combate, tecla E | implementado agora |
 
 ## Ganchos de sistema para o RefugioCodigo
 

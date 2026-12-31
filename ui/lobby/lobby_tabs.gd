@@ -4,6 +4,7 @@ extends CanvasLayer
 ## para não duplicar entradas. Mochila e Ferreiro abrem as telas do PR #1.
 
 const Catalog := preload("res://ui/lobby/lobby_tab_catalog.gd")
+const IconCatalog := preload("res://ui/icons/IconCatalog.gd")
 const Motion := preload("res://ui/theme/panel_motion.gd")
 const IconScript := preload("res://ui/lobby/ar_tab_icon.gd")
 const HERO_SCENE := preload("res://scenes/ui/CharacterEquipment.tscn")
@@ -343,6 +344,7 @@ func _fill_jogar() -> void:
 	modes_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_MODES, "Modos"))
 	var stages_btn := _action_btn("Fases")
 	stages_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_STAGES, "Fases"))
+	_fill_mode_icons()
 	lines.append("")
 	lines.append("[b]Modos do mapa v99 §5[/b]")
 	lines.append("• Torre do Abismo — 300 andares, chefe a cada 10 com patente")
@@ -999,6 +1001,31 @@ func _clear_dynamic() -> void:
 		c.queue_free()
 	for c in _actions.get_children():
 		c.queue_free()
+
+
+func _fill_mode_icons() -> void:
+	var row := HBoxContainer.new()
+	row.name = "ModosIcones"
+	row.add_theme_constant_override("separation", 8)
+	_extra.add_child(row)
+	var modos: Array[Dictionary] = [
+		{"id": "campanha", "nome": "Campanha"},
+		{"id": "torre", "nome": "Torre"},
+		{"id": "ascensao", "nome": "Ascensão"},
+		{"id": "arena", "nome": "Arena"},
+		{"id": "titan", "nome": "Titã"},
+	]
+	for modo in modos:
+		var btn := Button.new()
+		btn.name = "Modo_%s" % str(modo["id"])
+		btn.text = str(modo["nome"])
+		btn.icon = IconCatalog.texture_for_mode(str(modo["id"]))
+		btn.expand_icon = true
+		btn.add_theme_constant_override("icon_max_width", 40)
+		btn.custom_minimum_size = Vector2(124, 56)
+		_style_button(btn)
+		btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_MODES, "Modos"))
+		row.add_child(btn)
 
 
 func _action_btn(text: String) -> Button:

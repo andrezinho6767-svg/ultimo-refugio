@@ -75,7 +75,7 @@ func _build() -> void:
 	body.add_theme_constant_override("separation", 10)
 	root.add_child(body)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(220, 0)
+	scroll.custom_minimum_size = Vector2(248, 0)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -87,6 +87,10 @@ func _build() -> void:
 		btn.name = "Acao_%s" % str(row.get("id", ""))
 		btn.text = str(row.get("nome", ""))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.icon = Icons.icon_for(str(row.get("icon", row.get("id", ""))))
+		btn.expand_icon = true
+		btn.add_theme_constant_override("icon_max_width", 32)
+		btn.custom_minimum_size = Vector2(0, 40)
 		ThemeKit.style_button(btn, false)
 		var id := str(row.get("id", ""))
 		btn.pressed.connect(func() -> void:

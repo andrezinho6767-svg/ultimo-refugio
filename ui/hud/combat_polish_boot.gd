@@ -6,6 +6,8 @@ const ThemeKit := preload("res://ui/theme/panel_theme.gd")
 const Scale := preload("res://ui/theme/ui_scale.gd")
 const SkillIcons := preload("res://ui/skills/skill_icons.gd")
 const Palette := preload("res://ui/theme/class_palette.gd")
+const IconCatalog := preload("res://ui/icons/IconCatalog.gd")
+const COMBAT_BAR := ["sword_iron", "shield_elven", "armor_paladin", "spirit_essence", "potion_hp", "potion_mp"]
 
 var _last_player_hp: float = -1.0
 var _enemy_hp: Dictionary = {}
@@ -31,6 +33,7 @@ func _process(_delta: float) -> void:
 	_polish_hud(scene)
 	_polish_skills(scene)
 	_fill_visible_skill_icons(scene)
+	_apply_combat_bar_icons(scene)
 	_track_damage(scene)
 
 
@@ -130,6 +133,32 @@ func _polish_skills(scene: Node) -> void:
 	var fourth := bar.find_child("SkillSlot4", true, false)
 	if fourth == null and bar.get_child_count() < 4:
 		pass
+
+
+func _apply_combat_bar_icons(scene: Node) -> void:
+	var rects: Array[TextureRect] = []
+	_collect_bar_icons(scene, rects)
+	if rects.size() < COMBAT_BAR.size():
+		return
+	rects.sort_custom(func(a: TextureRect, b: TextureRect) -> bool:
+		return a.global_position.x < b.global_position.x
+	)
+	# A barra visual de combate usa 6 slots: 1–4, Q e E.
+	var start := rects.size() - COMBAT_BAR.size()
+	for i in COMBAT_BAR.size():
+		var tex := IconCatalog.texture_for_combat(COMBAT_BAR[i])
+		if tex != null:
+			rects[start + i].texture = tex
+
+
+func _collect_bar_icons(node: Node, out: Array[TextureRect]) -> void:
+	if node is TextureRect:
+		var rect := node as TextureRect
+		var host := rect.get_parent() as Control
+		if host != null and host.size.x >= 56.0 and host.size.x <= 72.0 and host.size.y >= 56.0 and host.size.y <= 72.0:
+			out.append(rect)
+	for child in node.get_children():
+		_collect_bar_icons(child, out)
 
 
 func _fill_visible_skill_icons(scene: Node) -> void:

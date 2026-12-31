@@ -11,6 +11,7 @@ const COMBAT_SCRIPT := preload("res://ui/hud/combat_polish_boot.gd")
 const TELAS_SCRIPT := preload("res://ui/telas/telas_boot.gd")
 const VFX_SCRIPT := preload("res://ui/vfx/vfx_boot.gd")
 const TUTORIAL_SCRIPT := preload("res://ui/tutorial/tutorial_boot.gd")
+const MODE_ICONS_SCRIPT := preload("res://ui/modes/mode_select_icons.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
@@ -81,6 +82,10 @@ func _ensure_binder() -> void:
 		var tutorial: Node = TUTORIAL_SCRIPT.new()
 		tutorial.name = "TutorialBoot"
 		add_child(tutorial)
+	if get_node_or_null("ModeSelectIcons") == null:
+		var modes: Node = MODE_ICONS_SCRIPT.new()
+		modes.name = "ModeSelectIcons"
+		add_child(modes)
 	_restore_transmog()
 
 

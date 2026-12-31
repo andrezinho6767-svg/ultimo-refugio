@@ -72,6 +72,32 @@ const MATERIAL_FILES := {
 	"ouro": "ouro",
 	"cristais": "cristais",
 	"pb": "pb",
+	"bencao": "bencao",
+	"qualidade": "qualidade",
+	"compose": "compose",
+	"estrelas": "estrelas",
+	"aprimorar": "aprimorar",
+	"torre": "modo_torre",
+	"modo_torre": "modo_torre",
+	"ascensao": "modo_ascensao",
+	"modo_ascensao": "modo_ascensao",
+	"arena": "modo_arena",
+	"modo_arena": "modo_arena",
+	"titan": "modo_titan",
+	"modo_titan": "modo_titan",
+	"campanha": "modo_campanha",
+	"modo_campanha": "modo_campanha",
+	"sobrevivencia": "modo_sobrevivencia",
+	"chefes": "modo_chefe",
+	"espiritual": "modo_espiritual",
+	"sword_iron": "sword_iron",
+	"shield_elven": "shield_elven",
+	"armor_paladin": "armor_paladin",
+	"spirit_essence": "spirit_essence",
+	"potion_hp": "potion_hp",
+	"potion_mp": "potion_mp",
+	"pocao_vida": "pocao_vida",
+	"pocao_mana": "pocao_mana",
 }
 
 static var _tex_cache: Dictionary = {}
@@ -164,9 +190,9 @@ static func path_for_consumable(item: ItemData) -> String:
 	var efeito := item.efeito.to_lower()
 	var candidates: PackedStringArray = []
 	if efeito == "cura" or "vida" in nome or "poção" in nome or "pocao" in nome:
-		candidates.append_array(["pocao_vida", "consumivel_vida"])
+		candidates.append_array(["pocao_vida", "potion_hp", "consumivel_vida"])
 	if "mana" in nome or efeito == "mana" or efeito == "energia":
-		candidates.append_array(["pocao_mana", "energia"])
+		candidates.append_array(["pocao_mana", "potion_mp", "energia"])
 	if "elixir" in nome or efeito.begins_with("atk"):
 		candidates.append_array(["elixir", "aprimorar"])
 	if item.mat_id != "":
@@ -210,6 +236,18 @@ static func texture_for_class(class_key: String) -> Texture2D:
 static func texture_for_material(mat_id: String) -> Texture2D:
 	var path := path_for_material(mat_id)
 	return load_texture(path) if path != "" else null
+
+
+static func texture_for_mode(mode_id: String) -> Texture2D:
+	var key := mode_id.strip_edges().to_lower()
+	if key == "":
+		return null
+	var mapped := str(MATERIAL_FILES.get(key, "modo_%s" % key))
+	return texture_for_material(mapped)
+
+
+static func texture_for_combat(icon_id: String) -> Texture2D:
+	return texture_for_material(icon_id)
 
 
 static func texture_for_gem(gem_id: String, level: int = 0) -> Texture2D:

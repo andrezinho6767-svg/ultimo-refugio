@@ -2,6 +2,8 @@ extends SceneTree
 ## Gera retratos e ícones novos em ui/icons.
 
 func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/classes"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/r"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://ui/icons/classes"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://ui/icons/r"))
 	for class_id in ["warrior", "archer", "ninja", "trojan", "taoist", "monk"]:
@@ -15,11 +17,12 @@ func _save_portrait(class_id: String) -> void:
 	var img := Image.create(192, 256, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	_paint(img, class_id)
-	var path := "res://ui/icons/classes/retrato-%s.png" % class_id
+	var path := "res://assets/icons/classes/retrato-%s.png" % class_id
 	img.save_png(path)
+	img.save_png("res://ui/icons/classes/retrato-%s.png" % class_id)
 	if class_id == "monk":
-		img.save_png("res://ui/icons/classes/monk.png")
 		img.save_png("res://assets/icons/classes/monk.png")
+		img.save_png("res://ui/icons/classes/monk.png")
 
 
 func _save_socket_stone() -> void:
@@ -28,8 +31,8 @@ func _save_socket_stone() -> void:
 	_circle(img, 32, 32, 26, Color(0.18, 0.28, 0.42, 0.95))
 	_circle(img, 32, 32, 18, Color(0.62, 0.82, 1.0, 0.95))
 	_circle(img, 32, 32, 8, Color(0.95, 0.98, 1.0, 1))
-	img.save_png("res://ui/icons/r/pedra-encaixada.png")
 	img.save_png("res://assets/icons/r/pedra-encaixada.png")
+	img.save_png("res://ui/icons/r/pedra-encaixada.png")
 
 
 func _paint(img: Image, class_id: String) -> void:

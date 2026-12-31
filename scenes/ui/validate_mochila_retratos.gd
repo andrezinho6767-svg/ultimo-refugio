@@ -29,10 +29,11 @@ func _wait(n: int) -> void:
 
 func _run() -> void:
 	for class_id in ["warrior", "archer", "ninja", "trojan", "taoist", "monk"]:
-		check(ResourceLoader.exists("res://ui/icons/classes/retrato-%s.png" % class_id), "Arquivo de retrato %s" % class_id)
+		check(ResourceLoader.exists("res://assets/icons/classes/retrato-%s.png" % class_id), "Arquivo de retrato %s" % class_id)
 		check(Palette.portrait_of(class_id) != null, "Retrato carregado %s" % class_id)
-	check(ResourceLoader.exists("res://ui/icons/classes/monk.png"), "monk.png gerado")
-	check(ResourceLoader.exists("res://ui/icons/r/pedra-encaixada.png"), "pedra-encaixada.png gerado")
+	check(ResourceLoader.exists("res://assets/icons/classes/monk.png"), "monk.png gerado")
+	check(ResourceLoader.exists("res://assets/icons/r/pedra-encaixada.png"), "pedra-encaixada.png gerado")
+	check(FileAccess.file_exists("res://ui/icons/classes/monk.png"), "Cópia ui/icons do monk permanece")
 
 	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
 	await _wait(14)

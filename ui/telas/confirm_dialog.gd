@@ -106,7 +106,10 @@ static func ask(tree: SceneTree, title: String, body: String) -> bool:
 	if existing != null:
 		existing.queue_free()
 	var dlg: CanvasLayer = load("res://ui/telas/confirm_dialog.gd").new()
-	tree.root.add_child(dlg)
+	tree.root.add_child.call_deferred(dlg)
+	await tree.process_frame
+	if not dlg.is_inside_tree():
+		await tree.process_frame
 	dlg.call("setup", title, body)
 	var ok: bool = await dlg.decided
 	return ok

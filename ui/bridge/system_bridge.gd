@@ -123,4 +123,4 @@ static func _ensure_in_tree(mgr: Node, node_name: String) -> void:
 		return
 	if tree.root.get_node_or_null(node_name) == null:
 		mgr.name = node_name
-		tree.root.add_child(mgr)
+		tree.root.add_child.call_deferred(mgr)

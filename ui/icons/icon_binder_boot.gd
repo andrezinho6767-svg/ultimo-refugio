@@ -43,10 +43,10 @@ static func ensure(tree: SceneTree) -> Node:
 	if boot == null:
 		boot = load("res://ui/icons/icon_binder_boot.gd").new()
 		boot.name = BOOT_NAME
-		tree.root.add_child(boot)
-	if boot.has_method("_ensure_binder"):
+		tree.root.add_child.call_deferred(boot)
+	if boot.is_inside_tree() and boot.has_method("_ensure_binder"):
 		boot.call("_ensure_binder")
-	var binder := boot.get_node_or_null("IconPanelBinder")
+	var binder := boot.get_node_or_null("IconPanelBinder") if boot.is_inside_tree() else null
 	if binder != null and binder.has_method("bind_now"):
 		binder.call("bind_now")
 	return binder

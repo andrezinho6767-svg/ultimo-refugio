@@ -560,6 +560,7 @@ func insert_gem(item_index: int, gem_id: String) -> Dictionary:
 		return _fail("recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(gid, gid)))
 	var bag: Dictionary = save.save_data["gem"]
 	bag[gid] = int(bag.get(gid, 0)) - 1
+	_ajustar_gema_grau(gid, 0, -1)
 	gems.append(gid)
 	item["gems"] = gems
 	save.save_data["inv"][item_index] = item
@@ -589,6 +590,7 @@ func remove_gem(item_index: int, socket_index: int = -1) -> Dictionary:
 	item["gems"] = gems
 	var bag: Dictionary = save.save_data["gem"]
 	bag[gid] = int(bag.get(gid, 0)) + 1
+	_ajustar_gema_grau(gid, 0, 1)
 	save.save_data["inv"][item_index] = item
 	save.store()
 	gem_removed.emit(item, gid)
@@ -666,6 +668,17 @@ func add_gems(gem_id: String, amount: int) -> void:
 	_ensure_save_state()
 	var bag: Dictionary = save.save_data["gem"]
 	bag[gem_id] = maxi(0, int(bag.get(gem_id, 0)) + amount)
+	_sincronizar_gemas_por_grau()
+	if GEM_IDS.has(gem_id) and save.save_data.get("gemas_por_grau", {}) is Dictionary:
+		var bloco: Dictionary = save.save_data["gemas_por_grau"]
+		if not (bloco.get(gem_id, null) is Dictionary):
+			bloco[gem_id] = {"0": 0, "1": 0, "2": 0}
+		var por: Dictionary = bloco[gem_id]
+		por["0"] = maxi(0, int(por.get("0", 0)) + amount)
+		bloco[gem_id] = por
+		save.save_data["gemas_por_grau"] = bloco
+		_espelhar_gemas_legado()
+		gemas_por_grau_mudou.emit(get_gemas_por_grau())
 	save.store()
 	materials_changed.emit()
 
@@ -709,7 +722,10 @@ func _equipment_at(save: Node, item_index: int) -> Dictionary:
 
 
 func _save() -> Node:
-	return get_node_or_null("/root/SaveManager")
+	if is_inside_tree():
+		return get_node_or_null("/root/SaveManager")
+	var t := Engine.get_main_loop() as SceneTree
+	return t.root.get_node_or_null("SaveManager") if t != null and t.root != null else null
 
 
 func _economy() -> Node:
@@ -880,6 +896,7 @@ func _ensure_save_state() -> void:
 			gems[gid] = 0
 		else:
 			gems[gid] = maxi(0, int(gems[gid]))
+	_sincronizar_gemas_por_grau()
 	for i in save.save_data["inv"].size():
 		var it: Variant = save.save_data["inv"][i]
 		if it is Dictionary and is_equipment(it):
@@ -1108,8 +1125,146 @@ func fuse_gems(gem_id: String, grau: int, quantity: int = 1) -> Dictionary:
 	if tem < precisa:
 		return _fail("recursos", "Gemas insuficientes")
 	save.save_data["gem"][chave] = tem - precisa
+	_ajustar_gema_grau(gem_id, grau, -precisa)
 	var nova := "%s_%d" % [gem_id, grau + 1]
 	save.save_data["gem"][nova] = int(save.save_data["gem"].get(nova, 0)) + quantity
+	_ajustar_gema_grau(gem_id, grau + 1, quantity)
 	save.store()
 	materials_changed.emit()
 	return {"success": true, "msg": "Fundiu %d → %s" % [quantity, nova], "nova": nova}
+
+
+# Gemas por grau (mapa 3.3: 4 tipos × 3 graus). Chave pública: save.gemas_por_grau.
+signal gemas_por_grau_mudou(estado: Dictionary)
+
+const GEM_GRAUS: Array[int] = [0, 1, 2]
+
+
+func get_gemas_por_grau() -> Dictionary:
+	_ensure_save_state()
+	_sincronizar_gemas_por_grau()
+	var save := _save()
+	if save == null or not (save.save_data.get("gemas_por_grau", null) is Dictionary):
+		return _gemas_por_grau_padrao()
+	return (save.save_data["gemas_por_grau"] as Dictionary).duplicate(true)
+
+
+func get_gema_por_grau(tipo: String, grau: int) -> int:
+	var bloco: Dictionary = get_gemas_por_grau()
+	var por_tipo: Variant = bloco.get(tipo, {})
+	if not (por_tipo is Dictionary):
+		return 0
+	return maxi(0, int((por_tipo as Dictionary).get(str(grau), 0)))
+
+
+func serialize_gemas_por_grau() -> Dictionary:
+	return get_gemas_por_grau()
+
+
+func deserialize_gemas_por_grau(raw: Variant) -> void:
+	var save := _save()
+	if save == null:
+		return
+	_ensure_save_state()
+	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
+		save.save_data["gemas_por_grau"] = {}
+		_sincronizar_gemas_por_grau()
+	else:
+		save.save_data["gemas_por_grau"] = _sanitizar_gemas_por_grau(raw)
+		_espelhar_gemas_legado()
+	gemas_por_grau_mudou.emit(get_gemas_por_grau())
+
+
+func _gemas_por_grau_padrao() -> Dictionary:
+	var out: Dictionary = {}
+	for gid in GEM_IDS:
+		out[gid] = {"0": 0, "1": 0, "2": 0}
+	return out
+
+
+func _sanitizar_gemas_por_grau(raw: Variant) -> Dictionary:
+	var out := _gemas_por_grau_padrao()
+	if not (raw is Dictionary):
+		return out
+	var d: Dictionary = raw
+	# Aceita tipo -> grau -> qtd, ou grau -> qtd (soma aplicada ao grau, tipo omitido).
+	var parece_por_tipo := false
+	for gid in GEM_IDS:
+		if d.has(gid):
+			parece_por_tipo = true
+			break
+	if parece_por_tipo:
+		for gid in GEM_IDS:
+			var bloco: Variant = d.get(gid, {})
+			if bloco is Dictionary:
+				for g in GEM_GRAUS:
+					var chave := str(g)
+					var v: Variant = (bloco as Dictionary).get(chave, (bloco as Dictionary).get(g, 0))
+					out[gid][chave] = maxi(0, int(v)) if (v is int or v is float) else 0
+			elif bloco is int or bloco is float:
+				out[gid]["0"] = maxi(0, int(bloco))
+		return out
+	for g in GEM_GRAUS:
+		var v2: Variant = d.get(str(g), d.get(g, 0))
+		if v2 is int or v2 is float:
+			# Sem tipo: o mapa conta por tipo; o total vai para dragao como fallback seguro.
+			out["dragao"][str(g)] = maxi(0, int(v2))
+	return out
+
+
+func _sincronizar_gemas_por_grau() -> void:
+	var save := _save()
+	if save == null:
+		return
+	if not (save.save_data.get("gem", null) is Dictionary):
+		save.save_data["gem"] = {}
+	var gems: Dictionary = save.save_data["gem"]
+	var atual: Variant = save.save_data.get("gemas_por_grau", null)
+	if not (atual is Dictionary) or (atual as Dictionary).is_empty():
+		var migrado := _gemas_por_grau_padrao()
+		for gid in GEM_IDS:
+			migrado[gid]["0"] = maxi(0, int(gems.get(gid, 0)))
+			for g in GEM_GRAUS:
+				var chave := "%s_%d" % [gid, g]
+				if gems.has(chave):
+					migrado[gid][str(g)] = maxi(0, int(gems.get(chave, 0)))
+		save.save_data["gemas_por_grau"] = migrado
+	else:
+		save.save_data["gemas_por_grau"] = _sanitizar_gemas_por_grau(atual)
+	_espelhar_gemas_legado()
+
+
+func _ajustar_gema_grau(tipo: String, grau: int, delta: int) -> void:
+	var save := _save()
+	if save == null or not GEM_IDS.has(tipo):
+		return
+	_sincronizar_gemas_por_grau()
+	var bloco: Dictionary = save.save_data.get("gemas_por_grau", _gemas_por_grau_padrao())
+	if not (bloco.get(tipo, null) is Dictionary):
+		bloco[tipo] = {"0": 0, "1": 0, "2": 0}
+	var por: Dictionary = bloco[tipo]
+	var chave := str(clampi(grau, 0, 2))
+	por[chave] = maxi(0, int(por.get(chave, 0)) + delta)
+	bloco[tipo] = por
+	save.save_data["gemas_por_grau"] = bloco
+	_espelhar_gemas_legado()
+	gemas_por_grau_mudou.emit(bloco.duplicate(true))
+
+
+func _espelhar_gemas_legado() -> void:
+	var save := _save()
+	if save == null:
+		return
+	if not (save.save_data.get("gem", null) is Dictionary):
+		save.save_data["gem"] = {}
+	var gems: Dictionary = save.save_data["gem"]
+	var bloco: Dictionary = save.save_data.get("gemas_por_grau", _gemas_por_grau_padrao())
+	for gid in GEM_IDS:
+		var por: Dictionary = bloco.get(gid, {}) if bloco.get(gid, {}) is Dictionary else {}
+		var soma := 0
+		for g in GEM_GRAUS:
+			var q := maxi(0, int(por.get(str(g), 0)))
+			gems["%s_%d" % [gid, g]] = q
+			soma += q
+		# get_gem_count continua lendo o total por tipo.
+		gems[gid] = soma

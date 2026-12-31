@@ -79,6 +79,8 @@ const DEFAULTS := {
 	"sets_ativos": {},
 	"set_bonus_definido": {},
 	"sistemas_integracao": {},
+	"gemas_por_grau": {},
+	"transmog_estilo": {},
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,
@@ -545,6 +547,10 @@ func _sanitize_sistemas_v99() -> void:
 		save_data["set_bonus_definido"] = {}
 	if not (save_data.get("sistemas_integracao", null) is Dictionary):
 		save_data["sistemas_integracao"] = {}
+	if not (save_data.get("gemas_por_grau", null) is Dictionary):
+		save_data["gemas_por_grau"] = {}
+	if not (save_data.get("transmog_estilo", null) is Dictionary):
+		save_data["transmog_estilo"] = {}
 	var poder_raw: Variant = save_data.get("poder", 0)
 	if not (poder_raw is int or poder_raw is float):
 		save_data["poder"] = 0
@@ -633,6 +639,12 @@ func _serializar_sistemas() -> void:
 	var sist := _sys_node("SistemasIntegracao", "res://scripts/systems/SistemasIntegracao.gd")
 	if sist != null and sist.has_method("serialize"):
 		save_data["sistemas_integracao"] = sist.serialize()
+	var forge := get_node_or_null("/root/ForgeSys") if is_inside_tree() else null
+	if forge != null and forge.has_method("serialize_gemas_por_grau"):
+		save_data["gemas_por_grau"] = forge.serialize_gemas_por_grau()
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null and transmog.has_method("serialize"):
+		save_data["transmog_estilo"] = transmog.serialize()
 	_serializando_sistemas = false
 
 
@@ -678,6 +690,19 @@ func _restaurar_sistemas(recalcular_poder: bool) -> void:
 			arvore.deserialize(save_data.get("arvore_linhagem", {}), self)
 		if arvore.has_method("serialize"):
 			save_data["arvore_linhagem"] = arvore.serialize()
+	var forge := get_node_or_null("/root/ForgeSys") if is_inside_tree() else null
+	if forge != null and forge.has_method("deserialize_gemas_por_grau"):
+		forge.deserialize_gemas_por_grau(save_data.get("gemas_por_grau", {}))
+		if forge.has_method("serialize_gemas_por_grau"):
+			save_data["gemas_por_grau"] = forge.serialize_gemas_por_grau()
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null:
+		if transmog.has_method("configurar"):
+			transmog.configurar(self)
+		if transmog.has_method("deserialize"):
+			transmog.deserialize(save_data.get("transmog_estilo", {}))
+		if transmog.has_method("serialize"):
+			save_data["transmog_estilo"] = transmog.serialize()
 	var poder_carregado: Variant = save_data.get("poder", 0)
 	var rank := _sys_node("RankingManager", "res://scripts/systems/RankingManager.gd")
 	if rank != null:
@@ -744,6 +769,7 @@ func _resetar_sistemas() -> void:
 		"res://scripts/systems/PoderBatalha.gd",
 		"res://scripts/systems/SetBonusDefinido.gd",
 		"res://scripts/systems/SistemasIntegracao.gd",
+		"res://scripts/systems/TransmogManager.gd",
 	]:
 		var scr: Variant = load(path)
 		if scr == null:
@@ -767,4 +793,6 @@ func _resetar_sistemas() -> void:
 	save_data["sets_ativos"] = {}
 	save_data["set_bonus_definido"] = {}
 	save_data["sistemas_integracao"] = {}
+	save_data["gemas_por_grau"] = {}
+	save_data["transmog_estilo"] = {}
 	_restaurando_sistemas = false

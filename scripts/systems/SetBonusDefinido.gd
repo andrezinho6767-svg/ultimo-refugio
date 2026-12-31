@@ -11,29 +11,39 @@ const BONUS_POR_LIMIAR := {
 }
 
 static func calcular(itens_equipados: Array) -> Dictionary:
+	# Seção 2.4: conta itens com effR >= r (effR = raridade + evo), limiares 3/5/8,
+	# escolhe o maior produto quantidade × raridade.
 	var bonus := {}
-	var por_raridade := {}
-	for item in itens_equipados:
-		if not item is Dictionary:
-			continue
-		var r := int(item.get("raridade_idx", 0)) + int(item.get("evo", 0))
-		por_raridade[r] = int(por_raridade.get(r, 0)) + 1
-
 	var melhor_produto := 0
 	var melhor_limiar := 0
-	for limiar in [3, 5, 8]:
+	var melhor_r := 0
+	for raridade in range(1, 9):
 		var count := 0
-		for r in por_raridade:
-			if int(r) >= limiar:
-				count += por_raridade[r]
-		var produto: int = count * int(limiar)
-		if produto > melhor_produto:
-			melhor_produto = produto
-			melhor_limiar = limiar
+		for item in itens_equipados:
+			if not item is Dictionary:
+				continue
+			var r := 0
+			if item.has("r"):
+				r = int(item.get("r", 0))
+			elif item.has("raridade_idx"):
+				r = int(item.get("raridade_idx", 0))
+			var eff := r + int(item.get("evo", 0))
+			if eff >= raridade:
+				count += 1
+		for limiar in [3, 5, 8]:
+			if count < limiar:
+				continue
+			var produto: int = int(limiar) * raridade
+			if produto > melhor_produto or (produto == melhor_produto and raridade > melhor_r):
+				melhor_produto = produto
+				melhor_limiar = limiar
+				melhor_r = raridade
 
 	if melhor_limiar > 0 and BONUS_POR_LIMIAR.has(melhor_limiar):
 		bonus = BONUS_POR_LIMIAR[melhor_limiar].duplicate()
 		bonus["limiar"] = melhor_limiar
+		bonus["raridade"] = melhor_r
+		bonus["produto"] = melhor_produto
 	return bonus
 
 

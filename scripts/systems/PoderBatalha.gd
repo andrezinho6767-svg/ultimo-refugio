@@ -89,7 +89,7 @@ func _media_qualidade() -> float:
 	var count := 0
 	for slot in eq:
 		var item: Dictionary = eq[slot] if eq[slot] is Dictionary else {}
-		var r := float(item.get("raridade_idx", 0))
+		var r := float(item.get("raridade_idx", item.get("r", 0)))
 		var evo := float(item.get("evo", 0))
 		soma += (r + evo) / 8.0
 		count += 1

@@ -145,14 +145,36 @@ func _gerar_item_equipamento(raridade: String, plus: int) -> Dictionary:
 	# Placeholder: gera um item genérico. Integração real com EquipmentManager/ItemFactory pode ser feita depois.
 	var slots := ["capacete", "armadura", "arma", "secundaria", "colar", "anel", "pulseira", "botas"]
 	var slot: String = str(slots[_rng.randi() % slots.size()])
+	var r_idx := _raridade_idx(raridade)
+	var classe := "x"
+	var save := _save()
+	if save != null and save.get("save_data") is Dictionary and slot in ["arma", "secundaria"]:
+		classe = str(save.save_data.get("classe", "x"))
 	return {
-		"id": "lot_%s_%d" % [slot, Time.get_ticks_msec()],
+		"id": "%s-%s-%d" % [slot, classe, r_idx],
 		"slot": slot,
 		"raridade": raridade,
+		"r": r_idx,
 		"plus": plus,
 		"nome": "%s +%d (%s)" % [slot.capitalize(), plus, raridade.capitalize()],
 		"origem": "loteria",
 	}
+
+
+func _raridade_idx(nome: String) -> int:
+	match nome.strip_edges().to_lower():
+		"refinado", "incomum", "raro":
+			return 1
+		"unico", "único":
+			return 2
+		"elite", "epico":
+			return 3
+		"super", "lendario":
+			return 4
+		"divino":
+			return 5
+		_:
+			return 0
 
 
 func _gerar_fallback_materiais(caixa: String) -> Dictionary:

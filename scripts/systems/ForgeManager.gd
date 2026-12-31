@@ -993,3 +993,43 @@ func bless_item(item_index: int) -> Dictionary:
 	save.store()
 	materials_changed.emit()
 	return {"success": true, "msg": "Bênção +%d (%d%% redução)" % [prox, BENCAO_REDUCAO[prox]], "item": item, "bencao": prox}
+
+# Evolução de Raridade v99 (mapa 3.10) — só Divino r=5.
+const EVO_REQUISITOS := [
+	{}, # 0
+	{"plus": 9, "xp": 1000, "ess": 3, "mult": 1.35, "nome": "Celestial"},
+	{"plus": 11, "xp": 4000, "ess": 8, "mult": 1.8, "nome": "Ancestral"},
+	{"plus": 12, "xp": 12000, "ess": 20, "mult": 2.5, "nome": "Primordial"}
+]
+
+func evolve_rarity(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var rar := str(item.get("raridade", "comum")).to_lower()
+	if rar != "divino" and not item.has("evo"):
+		return _fail("raridade", "Só itens Divinos podem evoluir")
+	var evo := int(item.get("evo", 0))
+	if evo >= 3:
+		return _fail("max_evo", "Evolução máxima")
+	var req: Dictionary = EVO_REQUISITOS[evo + 1]
+	if int(item.get("forge", 0)) < int(req.plus):
+		return _fail("plus", "Precisa de +%d" % int(req.plus))
+	if int(item.get("xp", 0)) < int(req.xp):
+		return _fail("xp", "XP insuficiente")
+	if not _can_pay(0, {"essencia": int(req.ess)}):
+		return _fail("recursos", "Essência insuficiente")
+	if not _pay(0, {"essencia": int(req.ess)}, "forja_evo"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["evo"] = evo + 1
+	item["raridade"] = str(req.nome).to_lower()
+	item["evo_mult"] = float(req.mult)
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Evoluiu para %s" % req.nome, "item": item, "evo": evo + 1}

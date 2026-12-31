@@ -1,0 +1,4 @@
+{
+  "max_nivel": 10,
+  "bonus_por_nivel": {"atk": 0.05, "def": 0.03, "hp": 0.05}
+}

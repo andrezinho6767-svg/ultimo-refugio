@@ -50,6 +50,10 @@ func _ready() -> void:
 	ligar_adaptadores()
 
 
+static func obter() -> MissoesManager:
+	return instancia()
+
+
 static func instancia() -> MissoesManager:
 	if _instancia != null and is_instance_valid(_instancia):
 		return _instancia
@@ -691,18 +695,34 @@ func serialize() -> Dictionary:
 	}
 
 
-func deserialize(bloco: Dictionary) -> void:
-	dia = str(bloco.get("dia", ""))
-	if bloco.get("diarias", {}) is Dictionary:
-		diarias = (bloco.get("diarias", {}) as Dictionary).duplicate(true)
-	if bloco.get("extras", {}) is Dictionary:
-		extras = (bloco.get("extras", {}) as Dictionary).duplicate(true)
-	if bloco.get("escudos", {}) is Dictionary:
-		escudos = (bloco.get("escudos", {}) as Dictionary).duplicate(true)
-	if bloco.get("cronicas", {}) is Dictionary:
-		cronicas = (bloco.get("cronicas", {}) as Dictionary).duplicate(true)
-	if bloco.get("marcos", {}) is Dictionary:
-		marcos = (bloco.get("marcos", {}) as Dictionary).duplicate(true)
+func reset_estado() -> void:
+	dia = ""
+	diarias.clear()
+	extras.clear()
+	escudos.clear()
+	cronicas.clear()
+	marcos.clear()
+	_garantir_estado()
+	_checar_reset()
+	_atualizar_desbloqueio_cronicas()
+
+
+func deserialize(bloco: Variant) -> void:
+	if not (bloco is Dictionary):
+		reset_estado()
+		return
+	var dados: Dictionary = bloco
+	dia = str(dados.get("dia", ""))
+	if dados.get("diarias", {}) is Dictionary:
+		diarias = (dados.get("diarias", {}) as Dictionary).duplicate(true)
+	if dados.get("extras", {}) is Dictionary:
+		extras = (dados.get("extras", {}) as Dictionary).duplicate(true)
+	if dados.get("escudos", {}) is Dictionary:
+		escudos = (dados.get("escudos", {}) as Dictionary).duplicate(true)
+	if dados.get("cronicas", {}) is Dictionary:
+		cronicas = (dados.get("cronicas", {}) as Dictionary).duplicate(true)
+	if dados.get("marcos", {}) is Dictionary:
+		marcos = (dados.get("marcos", {}) as Dictionary).duplicate(true)
 	_garantir_estado()
 	_checar_reset()
 	_atualizar_desbloqueio_cronicas()

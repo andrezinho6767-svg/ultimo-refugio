@@ -1,0 +1,6 @@
+{
+  "receitas": {
+    "pocao_vida": {"custos": {"erva": 3}, "resultado": "pocao_vida"},
+    "pocao_mana": {"custos": {"erva": 2, "cristal": 1}, "resultado": "pocao_mana"}
+  }
+}

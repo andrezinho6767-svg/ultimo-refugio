@@ -106,18 +106,26 @@ func _run() -> void:
 	var altar := current_scene.find_child("ForgeAltarPanel", true, false) if current_scene != null else null
 	check(altar != null, "Forja abre pelo Lobby")
 	_check_panel_alpha(altar, "Forja")
-	var fuse := altar.find_child("AltarForgeBtn", true, false) as Button if altar != null else null
-	check(fuse != null and str(fuse.text).begins_with("Forjar"), "Forja: Fundir Pedras")
-	check(fuse != null and fuse.get_node_or_null("HoldButton") != null, "Fundir Pedras tem modo segurar")
+	var forge_btn := altar.find_child("AltarForgeBtn", true, false) as Button if altar != null else null
+	check(forge_btn != null and str(forge_btn.text).begins_with("Forjar"), "Forja: Forjar")
+	check(forge_btn != null and forge_btn.get_node_or_null("HoldButton") != null, "Forjar tem modo segurar")
 
 	var host := root.get_node_or_null("VisualThemeBoot/QuantityHost")
 	check(host != null, "QuantityHost ativo")
+	# A fusão em lote vive na cena Forge (FuseBtn). O overlay do Altar usa Forjar.
+	change_scene_to_file("res://scenes/forge/Forge.tscn")
+	await _wait(12)
+	ThemeBoot.ensure(self)
+	await _wait(4)
+	host = root.get_node_or_null("VisualThemeBoot/QuantityHost")
+	var fuse := current_scene.get_node_or_null("Panel/FuseBtn") as Button if current_scene != null else null
+	check(fuse != null and fuse.text == "Fundir Pedras", "Forja: Fundir Pedras")
+	check(fuse != null and fuse.get_node_or_null("HoldButton") != null, "Fundir Pedras tem modo segurar")
 	if host != null and fuse != null:
 		var before := 0
 		var forge := root.get_node_or_null("ForgeSys")
-		if forge != null:
-			before = int(forge.get_stone_count(1))
 		if forge != null and forge.has_method("get_stone_count"):
+			before = int(forge.get_stone_count(1))
 			host.call("_run_batch", fuse, 2)
 			await process_frame
 			var after := int(forge.get_stone_count(1))

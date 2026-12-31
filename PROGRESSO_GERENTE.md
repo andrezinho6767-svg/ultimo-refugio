@@ -1,31 +1,37 @@
 # Progresso - Branch gerente/integracao-prioridade
 
-## Sistemas criados
-- ItemAvancadoManager (Pedra Encaixada, Bênção, Polimento, Refino Espiritual)
-- EconomiaManager (moedas e materiais)
-- LobbyManager (15 abas)
-- TooltipManager
-- SetBonusManager
-- ComposeManager (+13 a +20)
-- EvolucaoManager (Divino → Primordial)
-- QuebraManager
-- TrajeManager
-- HabilidadeManager
-- MissaoManager
-- RankingManager
-- LoteriaManager
-- PasseBatalhaManager
-- ConquistaManager
-- LoginDiarioManager
-- LojaManager
-- EnergiaManager
-- ModoJogoManager
+## Sistemas de Item e Forja
+- ItemAvancadoManager, ComposeManager, EvolucaoManager, QuebraManager
+- FragmentoManager, EstrelaManager, FusaoGemaManager
+- ItemStatsAvancado, TooltipManager
 
-## Dados JSON
-- itens_avancados, raridades, gemas, lobby_abas, compose, evolucao, quebra, trajes, habilidades, loteria, passe_batalha, conquistas, login_diario, loja, energia, modos
+## Economia e Recursos
+- EconomiaManager, LojaManager, EnergiaManager, RecompensaManager
 
-## PRs abertos pelos bots
+## Personagem e Equipamento
+- LobbyManager, SetBonusManager, TrajeManager, HabilidadeManager
+- PetManager, AsasManager, MontariaManager, ReliquiaManager, AcessorioManager
+- MetamorfoseManager
+
+## Combate
+- ProjetilManager, FuriaManager, EsquivaManager, CriticoManager
+- RouboVidaManager, ManaManager, PenetracaoManager, ReducaoDanoManager
+- StatusEffectManager, ElementalManager, ComboManager, CooldownManager
+
+## Progressão e Meta
+- XPManager, MissaoManager, RankingManager, ConquistaManager
+- LoginDiarioManager, PasseBatalhaManager, LoteriaManager
+- CronicasManager, ContaManager, NotificacaoManager
+
+## Modos de Jogo
+- ModoJogoManager, ArenaManager, TorreManager, ChefeManager
+
+## Integração
+- IntegracaoPrioridade
+
+## PRs abertos
 - #1 Mochila + Forja
 - #2 Forja v99
 - #3 Equipamentos + Personagem
 - #4 Sistemas avançados de item
+- #5 Lobby completo com 15 abas

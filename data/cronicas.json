@@ -1,0 +1,7 @@
+{
+  "cronicas": {
+    "inicio": {"nome": "O Início", "descricao": "O começo da jornada"},
+    "primeira_vitoria": {"nome": "Primeira Vitória", "descricao": "Derrote o primeiro chefe"},
+    "forja_mestre": {"nome": "Mestre da Forja", "descricao": "Alcance +12"}
+  }
+}

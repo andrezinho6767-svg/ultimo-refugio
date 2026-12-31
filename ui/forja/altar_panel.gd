@@ -135,6 +135,12 @@ func _build() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_label(title, true)
 	head.add_child(title)
+	var oficina := Button.new()
+	oficina.name = "AbrirOficina"
+	oficina.text = "Oficina v99"
+	oficina.pressed.connect(_abrir_oficina)
+	ThemeKit.style_button(oficina, false)
+	head.add_child(oficina)
 	var back := Button.new()
 	back.text = "Voltar"
 	back.pressed.connect(_go_back)
@@ -272,6 +278,13 @@ func _icon_of(id: String) -> String:
 		if str(row.get("id", "")) == id:
 			return str(row.get("icon", id))
 	return id
+
+
+func _abrir_oficina() -> void:
+	var host := _overlay_host if _overlay_host != null else self
+	var Factory := load("res://ui/oficina/oficina_factory.gd")
+	if Factory != null:
+		Factory.open_overlay(host)
 
 
 func _go_back() -> void:

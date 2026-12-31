@@ -140,6 +140,9 @@ func _close_routed_overlays() -> void:
 		if factory != null and factory.has_method("close_overlay"):
 			factory.close_overlay(self)
 	TransmogFactory.close_overlay(self)
+	var OficinaFactory := load("res://ui/oficina/oficina_factory.gd")
+	if OficinaFactory != null:
+		OficinaFactory.close_overlay(self)
 
 
 func _show_hero_panel() -> void:
@@ -340,6 +343,20 @@ func _fill_jogar() -> void:
 	modes_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_MODES, "Modos"))
 	var stages_btn := _action_btn("Fases")
 	stages_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_STAGES, "Fases"))
+	lines.append("")
+	lines.append("[b]Modos do mapa v99 §5[/b]")
+	lines.append("• Torre do Abismo — 300 andares, chefe a cada 10 com patente")
+	lines.append("• Campanha — 300 fases e acampamento com ondas")
+	lines.append("• Ascensão — 10 cavernas, 360 s, escudo 80%")
+	lines.append("• Arena — 4 rivais, limites 5/10/15/20 por passe, PB 5")
+	lines.append("• Titã Imortal — 5 tentativas, 120 s, prêmio por dano")
+	lines.append("• Pulo — 50% / 60% / 75% / 100% conforme o passe")
+	lines.append("")
+	lines.append("[b]Melhorias de partida (UPS) e combos[/b]")
+	lines.append("14 UPS: Força do Dragão, Mãos Ligeiras, Golpe Múltiplo, Perfuração, Olho do Falcão, Presa do Tigre, Selo de Fogo, Lâminas Espirituais, Sopro de Gelo, Passo do Vento, Corpo de Jade, Pele de Ferro, Ímã Espiritual, Meditação.")
+	lines.append("Combos: Tempestade de Aço, Fúria do Dragão, Dança das Lâminas, Inferno Congelado, Imortal do Tigre.")
+	lines.append("Passe: Gratuito, Básico 100 jade, Prata 500, Máximo 1200.")
+	_body.text = "\n".join(lines)
 
 
 func _fill_heroi() -> void:
@@ -487,12 +504,20 @@ func _fill_moedas() -> void:
 	var gem: Dictionary = sd.get("gem", {})
 	var gold_cfg: Variant = Catalog.load_json("res://data/gold.json")
 	var lines: PackedStringArray = []
-	lines.append("[b]Saldos[/b]")
-	lines.append("Ouro: %s" % Catalog.fmt_int(int(sd.get("ouro", 0))))
-	lines.append("Cristais: %s" % Catalog.fmt_int(int(sd.get("cristais", 0))))
-	lines.append("Jade: %s" % Catalog.fmt_int(int(sd.get("jade", 0))))
-	lines.append("Energia: %s" % str(sd.get("energia", 0)))
-	lines.append("Poder de Batalha: %s" % Catalog.fmt_int(int(sd.get("pb", 0))))
+	lines.append("[b]Economia — mapa v99 §11[/b]")
+	lines.append("Ouro: %s    Cristais: %s    Jade: %s" % [Catalog.fmt_int(int(sd.get("ouro", 0))), Catalog.fmt_int(int(sd.get("cristais", 0))), Catalog.fmt_int(int(sd.get("jade", 0)))])
+	lines.append("PB: %s    Energia: %s    Pontos Espirituais: %s" % [Catalog.fmt_int(int(sd.get("pb", 0))), str(sd.get("energia", 0)), str(sd.get("pontos_espirituais", 0))])
+	lines.append("Início do mapa: 300 ouro e 20 cristais.")
+	lines.append("")
+	lines.append("[b]Ganha / gasta[/b]")
+	lines.append("• Ouro — batalhas, venda, missões, calendário / aprimorar, bênção, refino, loja")
+	lines.append("• Cristais — chefes, arena, missões, jackpot / itens raros, trajes, loteria")
+	lines.append("• Jade — fragmentos, passe / polimento")
+	lines.append("• PB — vitórias, arena, chefes, caixas, marcos / árvore")
+	lines.append("• Pontos Espirituais — quebrar itens / Compose +13 a +20")
+	lines.append("• Energia — tempo e passe / entrar em modos")
+	lines.append("• Fragmento Espiritual — fim de luta / refino, estrelas, polimento, trocas")
+	lines.append("• Essência — chefes ≥3º / evolução de raridade")
 	lines.append("")
 	lines.append("[b]Materiais[/b]")
 	for k in mat.keys():
@@ -501,10 +526,18 @@ func _fill_moedas() -> void:
 	lines.append("[b]Gemas[/b]")
 	for k in gem.keys():
 		lines.append("• %s: %s" % [str(k), str(gem[k])])
+	var graus: Variant = sd.get("gemas_por_grau", {})
+	if graus is Dictionary:
+		lines.append("")
+		lines.append("[b]Gemas por grau[/b]")
+		for tipo in (graus as Dictionary).keys():
+			lines.append("• %s: %s" % [str(tipo), str((graus as Dictionary)[tipo])])
 	if gold_cfg is Dictionary:
 		lines.append("")
 		lines.append("Ouro base por inimigo: %s    por chefe: %s" % [str(gold_cfg.get("base_por_inimigo", "-")), str(gold_cfg.get("base_por_chefe", "-"))])
 	_body.text = "\n".join(lines)
+	var oficina := _action_btn("Abrir Oficina v99")
+	oficina.pressed.connect(_abrir_oficina)
 
 
 func _fill_habilidades() -> void:
@@ -569,9 +602,11 @@ func _fill_spirit() -> void:
 	var sd := Catalog.save_data(self)
 	var mat: Dictionary = sd.get("mat", {})
 	var lines: PackedStringArray = []
-	lines.append("[b]Forja Espiritual[/b]")
-	lines.append("Essência: %s    Fragmentos: %s    Ouro: %s" % [str(mat.get("essencia", 0)), str(mat.get("frag", 0)), Catalog.fmt_int(int(sd.get("ouro", 0)))])
-	lines.append("Infusão: +1 em um atributo espiritual. Custo: 1 Essência + ouro (50 + nível×30). Máximo +10.")
+	lines.append("[b]Forja Espiritual — mapa v99 §3.8 a §3.11[/b]")
+	lines.append("Essência: %s    Fragmentos: %s    Ouro: %s    Pontos: %s" % [str(mat.get("essencia", 0)), str(mat.get("frag", 0)), Catalog.fmt_int(int(sd.get("ouro", 0))), str(sd.get("pontos_espirituais", 0))])
+	lines.append("Refino: Lâmina Afiada, Couraça, Vitalidade, Leveza. Máximo 20. Custo: fragmentos 1+floor(q/4) e ouro 100×(q+1).")
+	lines.append("Evolução só em Divino: Celestial +9 / Ancestral +11 / Primordial +12.")
+	lines.append("Compose +13 a +20 usa a tabela de Pontos Espirituais. Estrelas: slots novos, +20% cada.")
 	lines.append("")
 	lines.append("[b]Itens da mochila[/b]")
 	var inv: Array = sd.get("inv", [])
@@ -594,12 +629,20 @@ func _fill_spirit() -> void:
 			b.pressed.connect(func() -> void: _do_spirit(0, attr))
 	var forge_btn := _action_btn("Abrir Ferreiro")
 	forge_btn.pressed.connect(func() -> void: open_tab("ferreiro"))
+	var oficina := _action_btn("Abrir Oficina v99")
+	oficina.pressed.connect(_abrir_oficina)
 
 
 func _fill_cronicas() -> void:
 	var dialogues: Variant = Catalog.load_json("res://data/dialogues.json")
 	var stages: Variant = Catalog.load_json("res://data/stages.json")
 	var lines: PackedStringArray = []
+	lines.append("[b]Crônicas — mapa v99 §7.3[/b]")
+	var V99 := load("res://ui/missions/missions_v99.gd")
+	if V99 != null:
+		for row in V99.CHRONICLES:
+			lines.append("%d. %s · Nv. %s · %s %s" % [int(row.get("n", 0)), str(row.get("titulo", "")), str(row.get("nivel", 0)), str(row.get("tipo", "")), str(row.get("meta", 0))])
+	lines.append("")
 	lines.append("[b]Crônicas da Cidadela Crepuscular[/b]")
 	lines.append("Registros do santuário, da forja e das terras além do altar.")
 	lines.append("")
@@ -771,6 +814,18 @@ func _restore_saved_transmog() -> void:
 	var mgr: Variant = (script as GDScript).call("obter")
 	if mgr is Node and (mgr as Node).has_method("aplicar_no_visual"):
 		(mgr as Node).call("aplicar_no_visual")
+
+
+func _abrir_oficina() -> void:
+	var Factory := load("res://ui/oficina/oficina_factory.gd")
+	if Factory == null:
+		return
+	_close_routed_overlays()
+	if _panel_host != null:
+		_panel_host.visible = false
+	if _panel != null:
+		_panel.visible = false
+	Factory.open_overlay(self)
 
 
 func _spin_lottery() -> void:

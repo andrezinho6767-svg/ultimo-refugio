@@ -716,13 +716,61 @@ func _fill_contas() -> void:
 	_body.text = "\n".join(lines)
 	var save_btn := _action_btn("Salvar agora")
 	save_btn.pressed.connect(func() -> void:
+		_persist_feedback("salvando")
 		var sm := get_node_or_null("/root/SaveManager")
 		if sm != null and sm.has_method("store"):
 			sm.call("store")
-			_status.text = "Progresso salvo."
+			_persist_feedback("salvo")
 		else:
-			_status.text = "SaveManager indisponível."
+			_persist_feedback("erro_salvar")
 	)
+	var load_btn := _action_btn("Carregar save")
+	load_btn.pressed.connect(func() -> void:
+		_persist_feedback("carregando")
+		var sm := get_node_or_null("/root/SaveManager")
+		if sm != null and sm.has_method("load_save"):
+			sm.call("load_save")
+			_restore_saved_transmog()
+			_persist_feedback("carregado")
+			_fill_contas()
+		else:
+			_persist_feedback("erro_carregar")
+	)
+
+
+func _persist_feedback(state: String) -> void:
+	if _status == null:
+		return
+	match state:
+		"salvando":
+			_status.text = "Salvando progresso..."
+			_status.add_theme_color_override("font_color", Color(0.86, 0.90, 0.98))
+		"salvo":
+			_status.text = "Progresso salvo."
+			_status.add_theme_color_override("font_color", Color(0.70, 0.96, 0.78))
+		"carregando":
+			_status.text = "Carregando save..."
+			_status.add_theme_color_override("font_color", Color(0.86, 0.90, 0.98))
+		"carregado":
+			_status.text = "Save carregado."
+			_status.add_theme_color_override("font_color", Color(0.70, 0.96, 0.78))
+		"erro_salvar":
+			_status.text = "Não foi possível salvar."
+			_status.add_theme_color_override("font_color", Color(1.0, 0.62, 0.48))
+		_:
+			_status.text = "Não foi possível carregar o save."
+			_status.add_theme_color_override("font_color", Color(1.0, 0.62, 0.48))
+
+
+func _restore_saved_transmog() -> void:
+	if not ResourceLoader.exists("res://scripts/systems/TransmogManager.gd"):
+		return
+	var script: Variant = load("res://scripts/systems/TransmogManager.gd")
+	if script == null or not (script is GDScript) or not (script as GDScript).can_instantiate():
+		return
+	var mgr: Variant = (script as GDScript).call("obter")
+	if mgr is Node and (mgr as Node).has_method("aplicar_no_visual"):
+		(mgr as Node).call("aplicar_no_visual")
 
 
 func _spin_lottery() -> void:

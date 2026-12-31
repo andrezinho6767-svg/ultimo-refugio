@@ -90,7 +90,7 @@ func try_forge() -> Dictionary:
 
 func refresh() -> void:
 	_fill_grid(_stone_grid, Catalog.STONES)
-	_fill_grid(_mat_grid, Catalog.MATERIALS + Catalog.GEMS)
+	_fill_grid(_mat_grid, Catalog.MATERIALS + Catalog.gem_grade_rows(self))
 	_paint_slot(_slot_a, _input_a, "Entrada A")
 	_paint_slot(_slot_b, _input_b, "Entrada B")
 	var qty := Catalog.qty(self, _selected_id)
@@ -240,7 +240,8 @@ func _fill_grid(grid: GridContainer, rows: Array) -> void:
 		btn.custom_minimum_size = Vector2(108, 78)
 		btn.icon = Catalog.icon_for(str(row.get("icon", id)))
 		btn.expand_icon = true
-		btn.text = "%s\nx%d" % [str(row.get("nome", id)), Catalog.qty(self, id)]
+		var amount := int(row.get("qty", Catalog.qty(self, id)))
+		btn.text = "%s\nx%d" % [str(row.get("nome", id)), amount]
 		btn.pressed.connect(select_material.bind(id))
 		ThemeKit.style_button(btn, id == _selected_id)
 		grid.add_child(btn)
@@ -260,14 +261,14 @@ func _paint_slot(btn: Button, id: String, empty_label: String) -> void:
 
 
 func _label_of(id: String) -> String:
-	for row in Catalog.STONES + Catalog.MATERIALS + Catalog.GEMS:
+	for row in Catalog.STONES + Catalog.MATERIALS + Catalog.GEMS + Catalog.gem_grade_rows(self):
 		if str(row.get("id", "")) == id:
 			return str(row.get("nome", id))
 	return id
 
 
 func _icon_of(id: String) -> String:
-	for row in Catalog.STONES + Catalog.MATERIALS + Catalog.GEMS:
+	for row in Catalog.STONES + Catalog.MATERIALS + Catalog.GEMS + Catalog.gem_grade_rows(self):
 		if str(row.get("id", "")) == id:
 			return str(row.get("icon", id))
 	return id

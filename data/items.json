@@ -2,8 +2,9 @@
   "formula": {
     "percent_por_plus": 0.08,
     "plus_min": 0,
-    "plus_max": 12,
-    "descricao": "stat = (base + 8% * base * plus + flat * plus) * mult_evo. 8%*plus = 8% do base por nível de refino."
+    "plus_max": 20,
+    "plus_refino_max": 12,
+    "descricao": "stat = (base + 8% * base * plus + flat * plus) * mult_evo. 8%*plus = 8% do base por nível. Refino vai até +12; compose leva o mesmo plus até +20."
   },
   "raridades": {
     "0": {"nivel": 0, "id": "comum", "nome": "Comum", "mult_evo": 1.0, "aliases": ["normal", "common", "comum"]},
@@ -14,7 +15,9 @@
     "5": {"nivel": 5, "id": "epico", "nome": "Épico", "mult_evo": 1.75, "aliases": ["épico", "epic", "epico"]},
     "6": {"nivel": 6, "id": "lendario", "nome": "Lendário", "mult_evo": 2.0, "aliases": ["lendário", "legendary", "lendario"]},
     "7": {"nivel": 7, "id": "divino", "nome": "Divino", "mult_evo": 2.3, "aliases": ["mitico", "mítico", "mythic", "divino"]},
-    "8": {"nivel": 8, "id": "transcendente", "nome": "Transcendente", "mult_evo": 2.7, "aliases": ["evoluido", "evoluído", "transcendente"]}
+    "8": {"nivel": 8, "id": "celestial", "nome": "Celestial", "mult_evo": 2.7, "aliases": ["evoluido", "evoluído", "transcendente", "celestial"]},
+    "9": {"nivel": 9, "id": "ancestral", "nome": "Ancestral", "mult_evo": 3.15, "aliases": ["ancestral"]},
+    "10": {"nivel": 10, "id": "primordial", "nome": "Primordial", "mult_evo": 3.65, "aliases": ["primordial"]}
   },
   "classes_validas": ["warrior", "trojan", "archer", "taoist", "ninja"],
   "classes_migracao": {

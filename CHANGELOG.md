@@ -1,5 +1,14 @@
 # Changelog - Último Refúgio 3D
 
+## Compose, evolução, quebra e trajes v99
+- Compose continua o plus de +13 a +20 depois do refino +12. O refino +0..+12, a fusão de pedras e a mensagem de máximo +12 permanecem. Custos em `data/compose_evolucao.json`: Pérola do Dragão, Fragmento de Item Maior e ouro `(plus destino) * 60`. Chance padrão 1.0, no mesmo espírito determinístico do refino; se a chance for menor, o RNG semeável do ForgeSys vale e a falha consome materiais sem reduzir o plus.
+- O plus do compose entra na fórmula `(base + 8% * base * plus + flat * plus) * mult_evo`. `SaveManager` continua limitando `forge` a 12; os campos `plus` e `compose` preservam +13..+20 e a normalização reconstrói o nível.
+- Evolução de raridade: Divino (7, 2.30) → Celestial (8, 2.70) → Ancestral (9, 3.15) → Primordial (10, 3.65). O antigo nível 8 Transcendente vira Celestial e mantém 2.70. O alias `transcendente` e a flag `evoluido` migram saves antigos.
+- A primeira evolução (Divino +12 → Celestial) continua custando 1 Essência Celestial, como o `EvolutionSystem` anterior. Ancestral e Primordial têm custos próprios na mesma tabela. Primordial exige +15.
+- Quebra de item (`break_item`) usa o desmonte de fragmentos já existente, devolve gemas encaixadas e acrescenta materiais extras por raridade e plus. `dismantle_item` passa pelo mesmo caminho, então o rendimento de fragmentos do raro não muda.
+- Trajes ficam numa camada própria (`traje` / `trajes`), fora dos 15 slots. O catálogo une `data/garments.json` e `data/garment_variants.json` em `data/trajes.json`. Bônus entram em `EquipSys.get_total_stats`. Classe incompatível não equipa; a condição `arma+9` da Fênix Dourada só ativa o bônus.
+- Saves antigos sem compose, evolução nova ou traje recebem defaults. Teste headless em `tests/test_compose_evolucao_v99.gd`.
+
 ## Itens avançados v99
 - Estende `ForgeSys` e `EquipSys` com Pedra Encaixada (`pd` 0–5, chance de falha e RNG semeável), Bênção com Selo Sagrado (0–4), polimento/qualidade com Jade + Fragmentos Espirituais, refino espiritual (atk/def/vida/vel até 20), fragmentos de item (Menor/Médio/Maior), grau do item (0–5) e fusão de 3 gemas iguais para o grau seguinte.
 - Tabelas em `data/itens_avancados.json`. `data/blessing.json` passa a máximo 4; grau 2 das gemas reusa os bônus de `data/gem_variants.json`. Gemas grau 1 continuam nas chaves antigas (`dragao`, `fenix`, `tartaruga`, `furia`).

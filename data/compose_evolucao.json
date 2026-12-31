@@ -1,0 +1,61 @@
+{
+  "versao": "v99",
+  "descricao": "Compose +13..+20, evolução de raridade, quebra de item e migração de Transcendente. Valores sem tabela original no repositório estão marcados como escolhidos.",
+  "compose": {
+    "plus_refino_max": 12,
+    "plus_max": 20,
+    "campo": "compose",
+    "chance_padrao": 1.0,
+    "falha_consome_recursos": true,
+    "falha_reduz_plus": false,
+    "nota": "O refino +0..+12 continua sem falha e para em +12. Compose continua o plus até +20. Chance 1.0 mantém a mesma regra determinística do refino; o RNG semeável existe para o dono baixar a chance depois.",
+    "niveis": {
+      "13": {"de": 12, "para": 13, "perola": 1, "frag_maior": 1, "ouro": 840, "chance": 1.0},
+      "14": {"de": 13, "para": 14, "perola": 1, "frag_maior": 2, "ouro": 900, "chance": 1.0},
+      "15": {"de": 14, "para": 15, "perola": 2, "frag_maior": 2, "ouro": 960, "chance": 1.0},
+      "16": {"de": 15, "para": 16, "perola": 2, "frag_maior": 3, "ouro": 1020, "chance": 1.0},
+      "17": {"de": 16, "para": 17, "perola": 3, "frag_maior": 3, "ouro": 1080, "chance": 1.0},
+      "18": {"de": 17, "para": 18, "perola": 3, "frag_maior": 4, "ouro": 1140, "chance": 1.0},
+      "19": {"de": 18, "para": 19, "perola": 4, "frag_maior": 4, "ouro": 1200, "chance": 1.0},
+      "20": {"de": 19, "para": 20, "perola": 5, "frag_maior": 5, "ouro": 1260, "chance": 1.0}
+    }
+  },
+  "evolucao": {
+    "cadeia": ["divino", "celestial", "ancestral", "primordial"],
+    "raridade_max": 10,
+    "migracao_transcendente": {
+      "de": "transcendente",
+      "para": "celestial",
+      "nivel": 8,
+      "mult_evo_preservado": 2.7,
+      "nota": "O nível 8 era Transcendente (mult 2.70), resultado da evolução antiga de Divino. A cadeia pedida começa em Celestial, então o nível 8 passa a se chamar Celestial e mantém 2.70. Saves e itens com raridade transcendente, alias evoluido ou flag evoluido=true viram Celestial sem perder multiplicador."
+    },
+    "mult_evo": {
+      "7": 2.3,
+      "8": 2.7,
+      "9": 3.15,
+      "10": 3.65
+    },
+    "passos": {
+      "8": {"de": 7, "para": 8, "id": "celestial", "plus_min": 12, "essencia": 1, "frag_maior": 0, "perola": 0, "ouro": 0},
+      "9": {"de": 8, "para": 9, "id": "ancestral", "plus_min": 12, "essencia": 2, "frag_maior": 2, "perola": 1, "ouro": 1500},
+      "10": {"de": 9, "para": 10, "id": "primordial", "plus_min": 15, "essencia": 3, "frag_maior": 4, "perola": 3, "ouro": 3000}
+    }
+  },
+  "quebra": {
+    "alias_de": "desmonte",
+    "devolver_gemas": true,
+    "nota": "Quebrar usa o mesmo desmonte de fragmentos do PR #4 e acrescenta devolução de gemas e materiais extras. Não há segunda tabela de fragmentos.",
+    "extra_por_raridade": {
+      "7": {"essencia": 1},
+      "8": {"essencia": 1},
+      "9": {"essencia": 2},
+      "10": {"essencia": 3}
+    },
+    "extra_por_plus_min": [
+      {"plus_min": 13, "perola": 1},
+      {"plus_min": 16, "perola": 2},
+      {"plus_min": 20, "perola": 3}
+    ]
+  }
+}

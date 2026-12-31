@@ -131,7 +131,7 @@ static func dismantle_yield(rarity: int, grau: int) -> Dictionary:
 	var table: Variant = section("fragmentos_item").get("desmonte_por_raridade", {})
 	var base: Dictionary = {"frag_menor": 0, "frag_medio": 0, "frag_maior": 0}
 	if table is Dictionary:
-		var row: Variant = table.get(str(clampi(rarity, 0, 8)), {})
+		var row: Variant = table.get(str(clampi(rarity, 0, 10)), {})
 		if row is Dictionary:
 			for k in FRAG_IDS:
 				base[k] = int(row.get(k, 0))

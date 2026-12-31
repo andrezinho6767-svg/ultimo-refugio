@@ -4,16 +4,21 @@ class_name EquipmentManager
 # 5 classes, 15 slots, raridades 0..8 e fórmula de stats integrada à forja.
 
 const _ItemStats := preload("res://scripts/systems/ItemStats.gd")
+const _CostumeSystem := preload("res://scripts/systems/CostumeSystem.gd")
 
 signal changed
 signal class_changed(classe: String)
+signal costume_changed(traje_id: String)
 
 var equipped: Dictionary = {}
 var classe: String = "warrior"
+var traje_id: String = ""
+var trajes: Array = []
 
 
 func _ready() -> void:
 	_ItemStats.ensure_loaded()
+	_CostumeSystem.ensure_loaded()
 	_load_from_save()
 
 
@@ -24,6 +29,7 @@ func _load_from_save() -> void:
 		var saved = get_node("/root/SaveManager").save_data.get("eq", {})
 		if saved is Dictionary:
 			_apply_saved_equipment(saved)
+	_load_costume_from_save()
 	_normalize_equipped()
 
 
@@ -93,8 +99,12 @@ func set_classe(nova_classe: String) -> bool:
 	if has_node("/root/SaveManager"):
 		get_node("/root/SaveManager").save_data["classe"] = classe
 		get_node("/root/SaveManager").store()
+	if traje_id != "" and not _CostumeSystem.class_allows(traje_id, classe):
+		traje_id = ""
+		costume_changed.emit(traje_id)
 	class_changed.emit(classe)
 	changed.emit()
+	save()
 	return true
 
 
@@ -186,6 +196,8 @@ func save() -> void:
 		var save_node = get_node("/root/SaveManager")
 		save_node.save_data.eq = equipped.duplicate(true)
 		save_node.save_data["classe"] = classe
+		save_node.save_data["traje"] = traje_id
+		save_node.save_data["trajes"] = trajes.duplicate()
 		save_node.store()
 
 
@@ -231,6 +243,8 @@ func get_total_stats() -> Dictionary:
 		stats = _ItemStats.normalize_stats(stats)
 		for k in stats:
 			total[k] = int(total.get(k, 0)) + int(stats[k])
+	var weapon: Dictionary = get_equipped("arma")
+	total = _CostumeSystem.apply_bonus(total, traje_id, classe, weapon)
 	return total
 
 
@@ -262,3 +276,90 @@ func get_character_stats() -> Dictionary:
 func reload_from_save() -> void:
 	_load_from_save()
 	changed.emit()
+
+
+func _load_costume_from_save() -> void:
+	_CostumeSystem.ensure_loaded()
+	traje_id = ""
+	trajes = []
+	if not has_node("/root/SaveManager"):
+		return
+	var sd: Dictionary = get_node("/root/SaveManager").save_data
+	var owned: Variant = sd.get("trajes", [])
+	if owned is Array:
+		for raw in owned:
+			var cid := str(raw).strip_edges().to_lower()
+			if _CostumeSystem.is_valid(cid) and not trajes.has(cid):
+				trajes.append(cid)
+	var equipped_id := str(sd.get("traje", "")).strip_edges().to_lower()
+	if equipped_id != "" and _CostumeSystem.is_valid(equipped_id):
+		if not trajes.has(equipped_id):
+			trajes.append(equipped_id)
+		if _CostumeSystem.class_allows(equipped_id, classe):
+			traje_id = equipped_id
+
+
+func list_trajes() -> Array[String]:
+	return _CostumeSystem.ids()
+
+
+func owned_trajes() -> Array:
+	return trajes.duplicate()
+
+
+func get_traje() -> String:
+	return traje_id
+
+
+func get_traje_def() -> Dictionary:
+	if traje_id == "":
+		return {}
+	return _CostumeSystem.def_of(traje_id)
+
+
+func add_traje(costume_id: String) -> bool:
+	var cid := costume_id.strip_edges().to_lower()
+	if not _CostumeSystem.is_valid(cid):
+		return false
+	if not trajes.has(cid):
+		trajes.append(cid)
+	save()
+	changed.emit()
+	return true
+
+
+func can_equip_traje(costume_id: String) -> Dictionary:
+	var cid := costume_id.strip_edges().to_lower()
+	if not _CostumeSystem.is_valid(cid):
+		return {"ok": false, "reason": "traje", "msg": "Traje inválido"}
+	if not trajes.has(cid):
+		return {"ok": false, "reason": "posse", "msg": "Traje não está na coleção"}
+	if not _CostumeSystem.class_allows(cid, classe):
+		return {"ok": false, "reason": "classe", "msg": "Classe incompatível com o traje"}
+	return {"ok": true, "traje": cid}
+
+
+func equip_traje(costume_id: String) -> bool:
+	var check := can_equip_traje(costume_id)
+	if not bool(check.get("ok", false)):
+		return false
+	traje_id = str(check.get("traje", ""))
+	save()
+	costume_changed.emit(traje_id)
+	changed.emit()
+	return true
+
+
+func unequip_traje() -> String:
+	var prev := traje_id
+	traje_id = ""
+	save()
+	costume_changed.emit(traje_id)
+	changed.emit()
+	return prev
+
+
+func traje_bonus_active() -> bool:
+	if traje_id == "":
+		return false
+	return _CostumeSystem.class_allows(traje_id, classe) and _CostumeSystem.condition_met(traje_id, get_equipped("arma"))

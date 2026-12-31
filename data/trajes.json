@@ -1,0 +1,71 @@
+{
+  "versao": "v99",
+  "descricao": "Trajes equipáveis em camada própria, fora dos 15 slots. Catálogo une data/garments.json e data/garment_variants.json. Bônus com valor absoluto menor que 1 são percentuais sobre o total de equipamento; valores maiores ou iguais a 1 são flat. hp vira vida.",
+  "slot": "traje",
+  "aliases_slot": ["traje", "costume", "skin", "garment"],
+  "persistencia": {
+    "equipado": "traje",
+    "possuidos": "trajes"
+  },
+  "bonus_percentual_se_abs_menor_que": 1.0,
+  "catalogo": {
+    "dragao_escarlate": {
+      "id": "dragao_escarlate",
+      "nome": "Traje do Dragão Escarlate",
+      "classe": ["warrior", "trojan"],
+      "bonus_pct": {"atk": 0.12},
+      "bonus_flat": {},
+      "origem": "garments.json"
+    },
+    "jade_imperial": {
+      "id": "jade_imperial",
+      "nome": "Manto de Jade Imperial",
+      "classe": ["taoist"],
+      "bonus_pct": {},
+      "bonus_flat": {"vida": 120},
+      "origem": "garments.json"
+    },
+    "sombra_lunar": {
+      "id": "sombra_lunar",
+      "nome": "Vestes da Sombra Lunar",
+      "classe": ["ninja", "archer"],
+      "bonus_pct": {"crit": 0.10},
+      "bonus_flat": {"vel": 25},
+      "origem": "garments.json"
+    },
+    "fenix_dourada": {
+      "id": "fenix_dourada",
+      "nome": "Armadura da Fênix Dourada",
+      "classe": [],
+      "condicao": "arma+9",
+      "bonus_pct": {"atk": 0.15},
+      "bonus_flat": {"def": 20},
+      "origem": "garments.json"
+    },
+    "manto_sombrio": {
+      "id": "manto_sombrio",
+      "nome": "Manto Sombrio",
+      "classe": [],
+      "bonus_pct": {"vel": 0.08, "crit": 0.05},
+      "bonus_flat": {},
+      "origem": "garment_variants.json"
+    },
+    "armadura_dourada": {
+      "id": "armadura_dourada",
+      "nome": "Armadura Dourada",
+      "classe": [],
+      "bonus_pct": {"def": 0.10, "vida": 0.05},
+      "bonus_flat": {},
+      "origem": "garment_variants.json"
+    },
+    "vestes_magicas": {
+      "id": "vestes_magicas",
+      "nome": "Vestes Mágicas",
+      "classe": [],
+      "bonus_pct": {"atk": 0.10},
+      "bonus_flat": {},
+      "origem": "garment_variants.json",
+      "nota": "atk_mag e mana do JSON original não existem na ficha v99; atk_mag foi mapeado para atk e mana ficou de fora."
+    }
+  }
+}

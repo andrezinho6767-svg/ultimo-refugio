@@ -2,9 +2,10 @@ extends RefCounted
 class_name ItemStats
 # Cálculo canônico de atributos de equipamento (mapa v99).
 # Fórmula: (base + 8% * base * plus + flat * plus) * mult_evo
-# plus = nível de refino da forja (campo forge, alias plus).
+# plus = nível de refino/compose (campo forge, alias plus; compose guarda o excedente de +12).
 # 8% * plus = 8% do valor base por nível (não 8% composto).
-# mult_evo = multiplicador da raridade/evolução (níveis 0..8).
+# mult_evo = multiplicador da raridade/evolução (níveis 0..10).
+# Nível 8 era Transcendente e passa a Celestial, com o mesmo mult_evo 2.70.
 
 const ITEMS_PATH := "res://data/items.json"
 const SLOTS_PATH := "res://data/slots.json"
@@ -12,9 +13,10 @@ const CLASSES_PATH := "res://data/classes.json"
 
 const PERCENT_PER_PLUS := 0.08
 const PLUS_MIN := 0
-const PLUS_MAX := 12
+const PLUS_MAX := 20
+const REFINE_MAX := 12
 const RARITY_MIN := 0
-const RARITY_MAX := 8
+const RARITY_MAX := 10
 
 const CLASS_IDS: Array[String] = ["warrior", "trojan", "archer", "taoist", "ninja"]
 const SLOT_IDS: Array[String] = [
@@ -54,7 +56,9 @@ const FALLBACK_RARITIES := {
 	5: {"nivel": 5, "id": "epico", "nome": "Épico", "mult_evo": 1.75, "aliases": ["épico", "epic"]},
 	6: {"nivel": 6, "id": "lendario", "nome": "Lendário", "mult_evo": 2.0, "aliases": ["lendário", "legendary"]},
 	7: {"nivel": 7, "id": "divino", "nome": "Divino", "mult_evo": 2.3, "aliases": ["mitico", "mítico", "mythic"]},
-	8: {"nivel": 8, "id": "transcendente", "nome": "Transcendente", "mult_evo": 2.7, "aliases": ["evoluido", "evoluído"]},
+	8: {"nivel": 8, "id": "celestial", "nome": "Celestial", "mult_evo": 2.7, "aliases": ["evoluido", "evoluído", "transcendente"]},
+	9: {"nivel": 9, "id": "ancestral", "nome": "Ancestral", "mult_evo": 3.15, "aliases": []},
+	10: {"nivel": 10, "id": "primordial", "nome": "Primordial", "mult_evo": 3.65, "aliases": []},
 }
 
 static var _loaded: bool = false
@@ -82,6 +86,7 @@ static func reload() -> void:
 	var items := _read_json(ITEMS_PATH)
 	if items.get("formula", null) is Dictionary:
 		_percent = float(items["formula"].get("percent_por_plus", PERCENT_PER_PLUS))
+		# plus_max do JSON pode subir até 20; o teto do código acompanha o compose.
 	if items.get("raridades", null) is Dictionary:
 		for k in items["raridades"]:
 			var raw: Variant = items["raridades"][k]
@@ -275,9 +280,16 @@ static func mult_evo(item: Dictionary) -> float:
 
 
 static func plus_of(item: Dictionary) -> int:
-	if item.has("forge"):
-		return clampi(int(item.get("forge", 0)), PLUS_MIN, PLUS_MAX)
-	return clampi(int(item.get("plus", 0)), PLUS_MIN, PLUS_MAX)
+	# SaveManager ainda limita forge a 12. plus e compose preservam +13..+20.
+	var forge_v := int(item.get("forge", 0)) if item.has("forge") else 0
+	var plus_v := int(item.get("plus", 0)) if item.has("plus") else 0
+	var compose_v := int(item.get("compose", 0))
+	var raw := maxi(forge_v, plus_v)
+	if compose_v > 0:
+		raw = maxi(raw, REFINE_MAX + compose_v)
+	if not item.has("forge") and not item.has("plus") and compose_v <= 0:
+		raw = 0
+	return clampi(raw, PLUS_MIN, PLUS_MAX)
 
 
 static func percent_per_plus() -> float:
@@ -352,15 +364,19 @@ static func normalize_item(item: Dictionary) -> Dictionary:
 	var plus := plus_of(item)
 	item["forge"] = plus
 	item["plus"] = plus
+	item["compose"] = maxi(0, plus - REFINE_MAX)
 	item["sockets"] = clampi(int(item.get("sockets", 0)), 0, 2)
 	if not (item.get("gems", null) is Array):
 		item["gems"] = []
 	var nivel := rarity_level(item)
 	if bool(item.get("evoluido", false)):
 		nivel = maxi(nivel, 8)
+	# Transcendente legado vira Celestial no mesmo nível, sem mudar mult_evo.
 	item["raridade_nivel"] = nivel
 	item["raridade"] = rarity_id(nivel)
 	item["mult_evo"] = mult_evo_for_level(nivel)
+	if nivel >= 8:
+		item["evoluido"] = true
 	if item.get("stats", null) is Dictionary:
 		item["stats"] = normalize_stats(item["stats"])
 	else:

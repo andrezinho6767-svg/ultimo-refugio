@@ -94,7 +94,9 @@
       "5": {"frag_menor": 1, "frag_medio": 2, "frag_maior": 0},
       "6": {"frag_menor": 0, "frag_medio": 1, "frag_maior": 1},
       "7": {"frag_menor": 0, "frag_medio": 2, "frag_maior": 1},
-      "8": {"frag_menor": 0, "frag_medio": 0, "frag_maior": 2}
+      "8": {"frag_menor": 0, "frag_medio": 0, "frag_maior": 2},
+      "9": {"frag_menor": 0, "frag_medio": 1, "frag_maior": 3},
+      "10": {"frag_menor": 0, "frag_medio": 0, "frag_maior": 4}
     },
     "desmonte_extra_por_grau": {"frag_menor": 1, "frag_medio": 0, "frag_maior": 0}
   },

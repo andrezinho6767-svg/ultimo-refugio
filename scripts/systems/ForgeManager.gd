@@ -1033,3 +1033,32 @@ func evolve_rarity(item_index: int) -> Dictionary:
 	save.store()
 	materials_changed.emit()
 	return {"success": true, "msg": "Evoluiu para %s" % req.nome, "item": item, "evo": evo + 1}
+
+# Compose Espiritual v99 (mapa 3.11) — +13 a +20 com Pontos Espirituais.
+const COMPOSE_PONTOS := [
+	0,0,0,0,0,0,0,0,0,0,0,0, # +0 a +11
+	826686000, 1157360400, 1620304560, 2268426384, 3175796938, 4446115713, 6224561998, 8714386797
+]
+
+func compose_spiritual(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var forge := int(item.get("forge", 0))
+	if forge < 12 or forge >= 20:
+		return _fail("plus", "Compose só de +12 a +19")
+	var pontos_nec := COMPOSE_PONTOS[forge]
+	var pontos := int(save.save_data.get("pontos_espirituais", 0))
+	if pontos < pontos_nec:
+		return _fail("pontos", "Pontos Espirituais insuficientes")
+	save.save_data["pontos_espirituais"] = pontos - pontos_nec
+	item["forge"] = forge + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Compose +%d" % (forge + 1), "item": item}

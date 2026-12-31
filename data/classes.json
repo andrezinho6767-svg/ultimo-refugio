@@ -1,0 +1,62 @@
+{
+  "warrior": {
+    "nome": "Warrior",
+    "arma": "Lança",
+    "tiro": "onda",
+    "dano": 1.125,
+    "vida": 1.35,
+    "vel": 0.8,
+    "crit": 0.0,
+    "alvos": 0,
+    "alcance": 105,
+    "passiva": ["vida", [30, 60, 100]]
+  },
+  "trojan": {
+    "nome": "Trojan",
+    "arma": "Lâminas",
+    "tiro": "corte",
+    "dano": 1.2,
+    "vida": 1.1,
+    "vel": 1.0,
+    "crit": 0.05,
+    "alvos": 1,
+    "alcance": 110,
+    "passiva": ["ataque %", [8, 15, 25]]
+  },
+  "archer": {
+    "nome": "Archer",
+    "arma": "Arco",
+    "tiro": "flecha",
+    "dano": 1.0,
+    "vida": 0.95,
+    "vel": 1.1,
+    "crit": 0.08,
+    "alvos": 2,
+    "alcance": 270,
+    "passiva": ["crítico %", [5, 10, 18]]
+  },
+  "taoist": {
+    "nome": "Taoist",
+    "arma": "Talismã",
+    "tiro": "talisma",
+    "dano": 1.05,
+    "vida": 1.0,
+    "vel": 0.95,
+    "crit": 0.03,
+    "alvos": 1,
+    "alcance": 135,
+    "passiva": ["defesa", [5, 12, 22]]
+  },
+  "ninja": {
+    "nome": "Ninja",
+    "arma": "Katana",
+    "tiro": "shuriken",
+    "dano": 1.15,
+    "vida": 0.9,
+    "vel": 1.25,
+    "crit": 0.1,
+    "alvos": 1,
+    "alcance": 100,
+    "passiva": ["velocidade", [15, 30, 50]]
+  }
+}

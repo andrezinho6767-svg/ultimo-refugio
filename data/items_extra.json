@@ -1,0 +1,9 @@
+[
+  {"nome": "Espada de Ferro", "slot": "arma", "stats": {"atk": 8}, "forge": 0, "raridade": "comum"},
+  {"nome": "Armadura de Couro", "slot": "armadura", "stats": {"def": 5}, "forge": 0, "raridade": "comum"},
+  {"nome": "Anel de Força", "slot": "anel", "stats": {"atk": 3}, "forge": 0, "raridade": "incomum"},
+  {"nome": "Colar de Vida", "slot": "colar", "stats": {"hp": 20}, "forge": 0, "raridade": "incomum"},
+  {"nome": "Botas Ágeis", "slot": "botas", "stats": {"speed": 0.15}, "forge": 0, "raridade": "raro"},
+  {"nome": "Poção de Força", "tipo": "consumivel", "efeito": "atk_buff", "duracao": 10},
+  {"nome": "Poção de Vida", "tipo": "consumivel", "efeito": "heal", "valor": 40}
+]

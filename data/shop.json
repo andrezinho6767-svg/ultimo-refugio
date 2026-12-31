@@ -1,0 +1,40 @@
+{
+  "itens": [
+    {
+      "id": "pedra",
+      "nome": "Pedra +1",
+      "preco": 100,
+      "moeda": "ouro"
+    },
+    {
+      "id": "broca",
+      "nome": "Broca Estelar",
+      "preco": 400,
+      "moeda": "ouro"
+    },
+    {
+      "id": "frag",
+      "nome": "Fragmento Espiritual",
+      "preco": 250,
+      "moeda": "ouro"
+    },
+    {
+      "id": "perola",
+      "nome": "Pérola do Dragão",
+      "preco": 900,
+      "moeda": "ouro"
+    },
+    {
+      "id": "pocao_vida",
+      "nome": "Poção de Vida",
+      "preco": 20,
+      "moeda": "ouro"
+    },
+    {
+      "id": "pocao_mana",
+      "nome": "Poção de Mana",
+      "preco": 15,
+      "moeda": "ouro"
+    }
+  ]
+}

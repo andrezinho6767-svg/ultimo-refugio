@@ -1,0 +1,23 @@
+{
+  "manto_sombrio": {
+    "nome": "Manto Sombrio",
+    "bonus": {
+      "vel": 0.08,
+      "crit": 0.05
+    }
+  },
+  "armadura_dourada": {
+    "nome": "Armadura Dourada",
+    "bonus": {
+      "def": 0.1,
+      "hp": 0.05
+    }
+  },
+  "vestes_magicas": {
+    "nome": "Vestes Mágicas",
+    "bonus": {
+      "atk_mag": 0.1,
+      "mana": 0.05
+    }
+  }
+}

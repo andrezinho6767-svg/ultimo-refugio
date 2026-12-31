@@ -1,0 +1,12 @@
+{
+  "base_chance": 0.1,
+  "chance_por_raridade": {
+    "comum": 0.5,
+    "refinado": 0.25,
+    "unico": 0.15,
+    "elite": 0.07,
+    "super": 0.025,
+    "divino": 0.005
+  },
+  "bonus_chefe": 2.0
+}

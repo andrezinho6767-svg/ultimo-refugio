@@ -1,0 +1,18 @@
+{
+  "dragao_maior": {
+    "nome": "Gema do Dragão Maior",
+    "bonus": 0.12
+  },
+  "fenix_maior": {
+    "nome": "Gema da Fênix Maior",
+    "bonus": 0.15
+  },
+  "tartaruga_maior": {
+    "nome": "Gema da Tartaruga Maior",
+    "bonus": 0.1
+  },
+  "furia_maior": {
+    "nome": "Gema da Fúria Maior",
+    "bonus": 0.08
+  }
+}

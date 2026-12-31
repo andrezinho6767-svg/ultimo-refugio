@@ -1,0 +1,46 @@
+{
+  "floresta": {
+    "nome": "Floresta dos Espíritos",
+    "inimigos": 4,
+    "chefe": false,
+    "xp": 50
+  },
+  "caverna": {
+    "nome": "Caverna Profunda",
+    "inimigos": 6,
+    "chefe": false,
+    "xp": 70
+  },
+  "ruinas": {
+    "nome": "Ruínas Antigas",
+    "inimigos": 5,
+    "chefe": true,
+    "xp": 120
+  },
+  "castelo": {
+    "nome": "Castelo Sombrio",
+    "inimigos": 8,
+    "chefe": true,
+    "xp": 200
+  },
+  "vulcao": {
+    "nome": "Vulcão das Cinzas",
+    "inimigos": 7,
+    "chefe": true,
+    "xp": 250,
+    "tema": "vulcao",
+    "descricao": "Planícies de lava e rochas vulcânicas",
+    "ambiente": {
+      "ceu": "laranja-vermelho",
+      "terreno": "rocha vulcanica",
+      "elementos": [
+        "lava",
+        "fumaca",
+        "rochas",
+        "cinzas"
+      ],
+      "iluminacao": "quente",
+      "particulas": "cinzas e brasas"
+    }
+  }
+}

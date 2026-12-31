@@ -1,0 +1,102 @@
+[
+  {
+    "nome": "Item Variante 1",
+    "raridade": "comum",
+    "slot": "arma"
+  },
+  {
+    "nome": "Item Variante 2",
+    "raridade": "refinado",
+    "slot": "armadura"
+  },
+  {
+    "nome": "Item Variante 3",
+    "raridade": "unico",
+    "slot": "botas"
+  },
+  {
+    "nome": "Item Variante 4",
+    "raridade": "elite",
+    "slot": "anel"
+  },
+  {
+    "nome": "Item Variante 5",
+    "raridade": "comum",
+    "slot": "arma"
+  },
+  {
+    "nome": "Item Variante 6",
+    "raridade": "refinado",
+    "slot": "armadura"
+  },
+  {
+    "nome": "Item Variante 7",
+    "raridade": "unico",
+    "slot": "botas"
+  },
+  {
+    "nome": "Item Variante 8",
+    "raridade": "elite",
+    "slot": "anel"
+  },
+  {
+    "nome": "Item Variante 9",
+    "raridade": "comum",
+    "slot": "arma"
+  },
+  {
+    "nome": "Item Variante 10",
+    "raridade": "refinado",
+    "slot": "armadura"
+  },
+  {
+    "nome": "Item Variante 11",
+    "raridade": "unico",
+    "slot": "botas"
+  },
+  {
+    "nome": "Item Variante 12",
+    "raridade": "elite",
+    "slot": "anel"
+  },
+  {
+    "nome": "Item Variante 13",
+    "raridade": "comum",
+    "slot": "arma"
+  },
+  {
+    "nome": "Item Variante 14",
+    "raridade": "refinado",
+    "slot": "armadura"
+  },
+  {
+    "nome": "Item Variante 15",
+    "raridade": "unico",
+    "slot": "botas"
+  },
+  {
+    "nome": "Item Variante 16",
+    "raridade": "elite",
+    "slot": "anel"
+  },
+  {
+    "nome": "Item Variante 17",
+    "raridade": "comum",
+    "slot": "arma"
+  },
+  {
+    "nome": "Item Variante 18",
+    "raridade": "refinado",
+    "slot": "armadura"
+  },
+  {
+    "nome": "Item Variante 19",
+    "raridade": "unico",
+    "slot": "botas"
+  },
+  {
+    "nome": "Item Variante 20",
+    "raridade": "elite",
+    "slot": "anel"
+  }
+]

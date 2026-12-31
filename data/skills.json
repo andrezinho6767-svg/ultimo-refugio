@@ -1,0 +1,77 @@
+{
+  "warrior": {
+    "passiva": {
+      "nome": "Guardião",
+      "bonus": {
+        "hp": 0.15,
+        "def": 0.1
+      }
+    },
+    "habilidades": [
+      "Investida",
+      "Escudo",
+      "Grito de Guerra",
+      "Fúria"
+    ]
+  },
+  "trojan": {
+    "passiva": {
+      "nome": "Berserker",
+      "bonus": {
+        "atk": 0.12,
+        "crit": 0.05
+      }
+    },
+    "habilidades": [
+      "Corte Duplo",
+      "Redemoinho",
+      "Investida",
+      "Fúria"
+    ]
+  },
+  "archer": {
+    "passiva": {
+      "nome": "Olho de Águia",
+      "bonus": {
+        "alcance": 0.2,
+        "crit": 0.08
+      }
+    },
+    "habilidades": [
+      "Flecha Perfurante",
+      "Chuva de Flechas",
+      "Armadilha",
+      "Fúria"
+    ]
+  },
+  "taoist": {
+    "passiva": {
+      "nome": "Espírito",
+      "bonus": {
+        "atk_mag": 0.15,
+        "mana": 0.1
+      }
+    },
+    "habilidades": [
+      "Talismã",
+      "Escudo Espiritual",
+      "Invocação",
+      "Fúria"
+    ]
+  },
+  "ninja": {
+    "passiva": {
+      "nome": "Sombra",
+      "bonus": {
+        "vel": 0.15,
+        "crit": 0.1
+      }
+    },
+    "habilidades": [
+      "Shuriken",
+      "Teleporte",
+      "Corte Sombrio",
+      "Fúria"
+    ]
+  }
+}

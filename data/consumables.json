@@ -1,0 +1,36 @@
+{
+  "pocao_vida": {
+    "nome": "Poção de Vida",
+    "efeito": "cura",
+    "valor": 50,
+    "preco": 20
+  },
+  "pocao_mana": {
+    "nome": "Poção de Mana",
+    "efeito": "mana",
+    "valor": 30,
+    "preco": 15
+  },
+  "elixir_forca": {
+    "nome": "Elixir de Força",
+    "efeito": "atk_temp",
+    "valor": 0.15,
+    "duracao": 60,
+    "preco": 50
+  },
+  "pedra_plus": {
+    "nome": "Pedra +1",
+    "efeito": "upgrade",
+    "preco": 100
+  },
+  "broca": {
+    "nome": "Broca Estelar",
+    "efeito": "socket",
+    "preco": 400
+  },
+  "fragmento": {
+    "nome": "Fragmento Espiritual",
+    "efeito": "qualidade",
+    "preco": 250
+  }
+}

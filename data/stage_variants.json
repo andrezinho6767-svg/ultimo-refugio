@@ -1,0 +1,20 @@
+{
+  "vulcao_interior": {
+    "nome": "Interior do Vulcão",
+    "inimigos": 10,
+    "chefe": true,
+    "xp": 300
+  },
+  "vulcao_pico": {
+    "nome": "Pico do Vulcão",
+    "inimigos": 12,
+    "chefe": true,
+    "xp": 400
+  },
+  "vulcao_lago": {
+    "nome": "Lago de Lava",
+    "inimigos": 8,
+    "chefe": false,
+    "xp": 200
+  }
+}

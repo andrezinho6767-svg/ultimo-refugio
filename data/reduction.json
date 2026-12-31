@@ -1,0 +1,6 @@
+{
+  "base": 0.0,
+  "por_def": 0.01,
+  "max": 0.75,
+  "formula": "def / (def + 100)"
+}

@@ -1,0 +1,25 @@
+{
+  "tipos": [
+    {
+      "nome": "Botas de Couro",
+      "bonus": {
+        "vel": 0.03,
+        "def": 0.01
+      }
+    },
+    {
+      "nome": "Botas de Ferro",
+      "bonus": {
+        "vel": 0.05,
+        "def": 0.02
+      }
+    },
+    {
+      "nome": "Botas Místicas",
+      "bonus": {
+        "vel": 0.08,
+        "def": 0.03
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "local": "lago",
+  "chance": 0.4,
+  "itens": [
+    "peixe",
+    "tesouro",
+    "botas"
+  ]
+}

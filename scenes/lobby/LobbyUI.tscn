@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/LobbyUI.gd" id="1"]
+
+[node name="LobbyUI" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -180.0
+offset_right = 160.0
+offset_bottom = -15.0
+
+[node name="ClassLabel" type="Label" parent="Panel"]
+offset_left = 40.0
+offset_top = 12.0
+offset_right = 280.0
+offset_bottom = 42.0
+text = "Guerreiro"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="Panel"]
+offset_left = 90.0
+offset_top = 50.0
+offset_right = 230.0
+offset_bottom = 85.0
+alignment = 1
+
+[node name="Prev" type="Button" parent="Panel/HBox"]
+layout_mode = 2
+text = " < "
+
+[node name="Next" type="Button" parent="Panel/HBox"]
+layout_mode = 2
+text = " > "
+
+[node name="StartCombat" type="Button" parent="Panel"]
+offset_left = 70.0
+offset_top = 100.0
+offset_right = 250.0
+offset_bottom = 135.0
+text = "Iniciar Combate"
+
+[node name="Back" type="Button" parent="Panel"]
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 90.0
+offset_bottom = 35.0
+text = "Voltar"

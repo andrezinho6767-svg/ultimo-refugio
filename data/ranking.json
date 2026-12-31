@@ -1,0 +1,10 @@
+{
+  "poder_batalha": {
+    "formula": "atk * 2 + def * 1.5 + hp * 0.1 + crit * 100",
+    "ranking": []
+  },
+  "pontos_batalha": {
+    "ganho_por_vitoria": 10,
+    "uso": "upgrades especiais"
+  }
+}

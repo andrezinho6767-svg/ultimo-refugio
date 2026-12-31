@@ -1,0 +1,15 @@
+{
+  "max_slots": 100,
+  "categorias": [
+    "equipamento",
+    "consumivel",
+    "material",
+    "pet",
+    "traje"
+  ],
+  "filtros": [
+    "raridade",
+    "slot",
+    "nivel"
+  ]
+}

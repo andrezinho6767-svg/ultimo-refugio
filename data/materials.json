@@ -1,0 +1,62 @@
+{
+  "pedra": {
+    "nome": "Pedra +1",
+    "preco": 100,
+    "moeda": "ouro",
+    "uso": "Aprimorar item +1 a +12"
+  },
+  "perola": {
+    "nome": "Pérola do Dragão",
+    "preco": 900,
+    "moeda": "ouro",
+    "uso": "Forja avançada"
+  },
+  "broca": {
+    "nome": "Broca Estelar",
+    "preco": 400,
+    "moeda": "ouro",
+    "uso": "Abrir sockets"
+  },
+  "selo": {
+    "nome": "Selo Sagrado",
+    "preco": 500,
+    "moeda": "ouro",
+    "uso": "Bênçãos e upgrades"
+  },
+  "frag": {
+    "nome": "Fragmento Espiritual",
+    "preco": 250,
+    "moeda": "ouro",
+    "uso": "Forja espiritual"
+  },
+  "essencia": {
+    "nome": "Essência Celestial",
+    "preco": 0,
+    "moeda": "drop",
+    "uso": "Evolução de itens Divinos"
+  },
+  "jade": {
+    "nome": "Jade",
+    "preco": 0,
+    "moeda": "premium",
+    "uso": "Moeda premium"
+  },
+  "cristais": {
+    "nome": "Cristais",
+    "preco": 0,
+    "moeda": "drop",
+    "uso": "Itens raros"
+  },
+  "pontos_espirituais": {
+    "nome": "Pontos Espirituais",
+    "preco": 0,
+    "moeda": "quebra",
+    "uso": "Forja Espiritual +13 a +20"
+  },
+  "pb": {
+    "nome": "Pontos de Batalha",
+    "preco": 0,
+    "moeda": "ranking",
+    "uso": "Upgrades especiais"
+  }
+}

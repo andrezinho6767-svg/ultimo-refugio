@@ -1,0 +1,5 @@
+{
+  "max": 10,
+  "bonus_por_hit": 0.02,
+  "reset_tempo": 3.0
+}

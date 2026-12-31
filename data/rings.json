@@ -1,0 +1,28 @@
+{
+  "tipos": [
+    {
+      "nome": "Anel de Força",
+      "bonus": {
+        "atk": 0.05
+      }
+    },
+    {
+      "nome": "Anel de Proteção",
+      "bonus": {
+        "def": 0.05
+      }
+    },
+    {
+      "nome": "Anel de Velocidade",
+      "bonus": {
+        "vel": 0.05
+      }
+    },
+    {
+      "nome": "Anel de Crítico",
+      "bonus": {
+        "crit": 0.05
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "dragao": {
+    "nome": "Set do Dragão",
+    "pecas": 3,
+    "bonus": {
+      "atk": 0.15,
+      "hp": 100
+    }
+  },
+  "fenix": {
+    "nome": "Set da Fênix",
+    "pecas": 3,
+    "bonus": {
+      "atk_mag": 0.12,
+      "crit": 0.05
+    }
+  },
+  "tartaruga": {
+    "nome": "Set da Tartaruga",
+    "pecas": 3,
+    "bonus": {
+      "def": 0.2,
+      "reducao": 0.08
+    }
+  }
+}

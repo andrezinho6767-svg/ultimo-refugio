@@ -1,0 +1,25 @@
+[
+  {
+    "resultado": "pocao_maior",
+    "materiais": {
+      "erva": 5,
+      "cristal": 1
+    },
+    "ouro": 50
+  },
+  {
+    "resultado": "elixir",
+    "materiais": {
+      "flor": 3,
+      "raiz": 2
+    },
+    "ouro": 100
+  },
+  {
+    "resultado": "pedra_maior",
+    "materiais": {
+      "minerio": 10
+    },
+    "ouro": 200
+  }
+]

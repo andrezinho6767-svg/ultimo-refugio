@@ -1,0 +1,18 @@
+{
+  "veneno": {
+    "duracao": 10,
+    "dano_por_segundo": 5
+  },
+  "lentidao": {
+    "duracao": 5,
+    "reducao_vel": 0.3
+  },
+  "fraqueza": {
+    "duracao": 8,
+    "reducao_atk": 0.2
+  },
+  "atordoamento": {
+    "duracao": 2,
+    "imobiliza": true
+  }
+}

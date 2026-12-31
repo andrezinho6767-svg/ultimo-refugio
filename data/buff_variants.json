@@ -1,0 +1,20 @@
+{
+  "super_forca": {
+    "duracao": 30,
+    "bonus": {
+      "atk": 0.3
+    }
+  },
+  "super_protecao": {
+    "duracao": 30,
+    "bonus": {
+      "def": 0.3
+    }
+  },
+  "super_velocidade": {
+    "duracao": 15,
+    "bonus": {
+      "vel": 0.4
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "base_por_inimigo": 5,
+  "base_por_chefe": 50,
+  "mult_por_nivel": 1.05,
+  "bonus_por_raridade": {
+    "comum": 1.0,
+    "refinado": 1.2,
+    "unico": 1.5,
+    "elite": 2.0,
+    "super": 2.5,
+    "divino": 3.0
+  }
+}

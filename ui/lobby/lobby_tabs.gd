@@ -498,6 +498,9 @@ func _fill_spirit() -> void:
 			b.pressed.connect(func() -> void: _do_spirit(0, attr))
 	var forge_btn := _action_btn("Abrir Ferreiro")
 	forge_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_FORGE, "Ferreiro"))
+	var adv_btn := _action_btn("Sistemas Avançados")
+	adv_btn.name = "AdvancedItemsBtn"
+	adv_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_ADVANCED, "Sistemas Avançados"))
 
 
 func _fill_cronicas() -> void:

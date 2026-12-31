@@ -29,6 +29,7 @@ const CLASS_PT := {
 
 const SCENE_BAG := "res://scenes/ui/Bag.tscn"
 const SCENE_FORGE := "res://scenes/forge/Forge.tscn"
+const SCENE_ADVANCED := "res://scenes/ui/AdvancedItems.tscn"
 const SCENE_SHOP := "res://scenes/ui/Shop.tscn"
 const SCENE_TALENTS := "res://scenes/ui/Talents.tscn"
 const SCENE_EQUIP := "res://scenes/ui/Equipment.tscn"

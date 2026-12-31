@@ -1,0 +1,7 @@
+{
+  "consumiveis": {
+    "pocao_vida": {"nome": "Poção de Vida", "efeito": "cura", "valor": 50},
+    "pocao_mana": {"nome": "Poção de Mana", "efeito": "mana", "valor": 30},
+    "pocao_forca": {"nome": "Poção de Força", "efeito": "atk", "valor": 0.10, "duracao": 30}
+  }
+}

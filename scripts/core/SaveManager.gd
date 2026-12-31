@@ -25,8 +25,14 @@ const DEFAULTS := {
 	"eq": {},
 	"inv": [],
 	"up": {},
-	"mat": {"pedra": 3, "perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0},
-	"gem": {},
+	"mat": {
+		"pedra": 3, "pedra_1": 3, "pedra_2": 0, "pedra_3": 0, "pedra_4": 0,
+		"pedra_5": 0, "pedra_6": 0, "pedra_7": 0, "pedra_8": 0, "pedra_9": 0,
+		"pedra_10": 0, "pedra_11": 0, "pedra_12": 0,
+		"perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0,
+		"jade": 0, "cristais": 0, "pb": 0,
+	},
+	"gem": {"dragao": 1, "fenix": 1, "tartaruga": 1, "furia": 1},
 	"torre": 0,
 	"fase": 1,
 	"pb": 0,
@@ -196,7 +202,7 @@ func _sanitize() -> void:
 	var clean_eq: Dictionary = {}
 	for slot in save_data["eq"]:
 		if save_data["eq"][slot] is Dictionary:
-			clean_eq[str(slot)] = save_data["eq"][slot]
+			clean_eq[str(slot)] = _sanitize_item(save_data["eq"][slot])
 	save_data["eq"] = clean_eq
 	for dkey in ["talentos", "up"]:
 		var clean_d: Dictionary = {}
@@ -208,13 +214,10 @@ func _sanitize() -> void:
 	var inv: Array = []
 	for it in save_data["inv"]:
 		if it is Dictionary:
-			inv.append(it)
+			inv.append(_sanitize_item(it))
 	save_data["inv"] = inv
-	for k in DEFAULTS["mat"]:
-		if not save_data["mat"].has(k):
-			save_data["mat"][k] = DEFAULTS["mat"][k]
-		else:
-			save_data["mat"][k] = maxi(0, int(save_data["mat"][k]))
+	_sanitize_materials()
+	_sanitize_gems()
 	var unlocked: Array = []
 	for st in save_data["fases_desbloqueadas"]:
 		var n := int(st)
@@ -251,6 +254,68 @@ func _sanitize() -> void:
 		if r is Dictionary:
 			clean_rank.append(r)
 	save_data["endless_ranking"] = clean_rank
+
+
+func _sanitize_materials() -> void:
+	if not (save_data.get("mat", null) is Dictionary):
+		save_data["mat"] = DEFAULTS["mat"].duplicate(true)
+	var mats: Dictionary = save_data["mat"]
+	# Saves antigos só tinham "pedra" (Pedra +1). Espelha em pedra_1.
+	if mats.has("pedra"):
+		mats["pedra"] = maxi(0, int(mats["pedra"]))
+		mats["pedra_1"] = int(mats["pedra"])
+	elif mats.has("pedra_1"):
+		mats["pedra_1"] = maxi(0, int(mats["pedra_1"]))
+		mats["pedra"] = int(mats["pedra_1"])
+	for k in DEFAULTS["mat"]:
+		if not mats.has(k):
+			mats[k] = DEFAULTS["mat"][k]
+		else:
+			mats[k] = maxi(0, int(mats[k]))
+	# Qualquer chave extra numérica (drops futuros) permanece, só normaliza o tipo.
+	for k in mats.keys():
+		var v: Variant = mats[k]
+		if v is int or v is float:
+			mats[k] = maxi(0, int(v))
+	mats["pedra_1"] = int(mats.get("pedra", 0))
+	# Jade/cristais/PB: o topo do save é a fonte da verdade; mat só espelha.
+	for cur in ["jade", "cristais", "pb"]:
+		if not save_data.has(cur):
+			save_data[cur] = maxi(0, int(mats.get(cur, DEFAULTS.get(cur, 0))))
+		save_data[cur] = maxi(0, int(save_data[cur]))
+		mats[cur] = int(save_data[cur])
+
+
+func _sanitize_gems() -> void:
+	if not (save_data.get("gem", null) is Dictionary):
+		save_data["gem"] = DEFAULTS["gem"].duplicate(true)
+	var gems: Dictionary = save_data["gem"]
+	for gid in DEFAULTS["gem"]:
+		if not gems.has(gid):
+			gems[gid] = 0
+		else:
+			gems[gid] = maxi(0, int(gems[gid]))
+	for gid in gems.keys():
+		gems[str(gid)] = maxi(0, int(gems[gid]))
+
+
+func _sanitize_item(item: Dictionary) -> Dictionary:
+	if str(item.get("slot", "")).strip_edges() == "":
+		return item
+	item["forge"] = clampi(int(item.get("forge", 0)), 0, 12)
+	item["sockets"] = clampi(int(item.get("sockets", 0)), 0, 2)
+	var gems: Array = []
+	if item.get("gems", null) is Array:
+		for g in item["gems"]:
+			var gid := str(g)
+			if gid != "":
+				gems.append(gid)
+	while gems.size() > int(item["sockets"]):
+		gems.pop_back()
+	item["gems"] = gems
+	if not (item.get("stats", null) is Dictionary):
+		item["stats"] = {}
+	return item
 
 
 func _dup(v: Variant) -> Variant:

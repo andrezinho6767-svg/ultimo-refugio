@@ -1,0 +1,5 @@
+{
+  "andares_por_dificuldade": 10,
+  "recompensa_base": {"ouro": 50, "xp": 25},
+  "multiplicador_por_andar": 1.1
+}

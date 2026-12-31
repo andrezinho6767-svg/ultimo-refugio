@@ -26,7 +26,8 @@ const STONE_KEY_PLUS_1 := "pedra"
 const STONE_ALIAS_PLUS_1 := "pedra_1"
 const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
 const QUALITY_MAX := 5
-const QUALITY_FRAG_COST := 2
+const QUALITY_MAX := 5
+const QUALIDADE_BONUS := 0.05
 const REFINE_BONUS := 0.12
 const SPIRIT_MAX := 10
 
@@ -608,17 +609,20 @@ func upgrade_quality(item_index: int) -> Dictionary:
 	var qual := quality_level(item)
 	if qual >= QUALITY_MAX:
 		return _fail("max_qualidade", "Qualidade máxima")
-	if not _can_pay(0, {"frag": QUALITY_FRAG_COST}):
-		return _fail("recursos", "Material insuficiente: Fragmentos")
-	if not _pay(0, {"frag": QUALITY_FRAG_COST}, "forja_qualidade"):
-		return _fail("recursos", "Material insuficiente: Fragmentos")
-	item["qualidade"] = qual + 1
-	item["qualidade_nivel"] = qual + 1
+	var prox := qual + 1
+	var jade := 5 * prox
+	var frag := 20 * prox
+	if not _can_pay(0, {"jade": jade, "frag": frag}):
+		return _fail("recursos", "Material insuficiente: Jade ou Fragmentos")
+	if not _pay(0, {"jade": jade, "frag": frag}, "forja_qualidade"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["qualidade"] = prox
+	item["qualidade_nivel"] = prox
 	save.save_data["inv"][item_index] = item
 	save.store()
-	quality_upgraded.emit(item, qual + 1)
+	quality_upgraded.emit(item, prox)
 	materials_changed.emit()
-	return {"success": true, "msg": "Qualidade aumentada!", "item": item, "qualidade": qual + 1}
+	return {"success": true, "msg": "Qualidade %d (+5%%)" % prox, "item": item, "qualidade": prox}
 
 
 func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
@@ -631,15 +635,14 @@ func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
 		return _fail("item", "Item inválido")
 	var key := "esp_" + attribute
 	var current := int(item.get(key, 0))
-	if current >= SPIRIT_MAX:
-		return _fail("max_espiritual", "Máximo atingido")
-	var cost := 50 + current * 30
-	if not _can_pay(0, {"essencia": 1}):
-		return _fail("recursos", "Material insuficiente: Essência")
-	if _gold_balance() < cost:
-		return _fail("recursos", "Ouro insuficiente")
-	if not _pay(cost, {"essencia": 1}, "forja_espiritual"):
-		return _fail("recursos", "Não foi possível debitar ouro e essência")
+	if current >= 20:
+		return _fail("max_espiritual", "Máximo 20")
+	var frag := 1 + current // 4
+	var ouro := 100 * (current + 1)
+	if not _can_pay(ouro, {"frag": frag}):
+		return _fail("recursos", "Material insuficiente")
+	if not _pay(ouro, {"frag": frag}, "forja_espiritual"):
+		return _fail("recursos", "Não foi possível debitar")
 	item[key] = current + 1
 	save.save_data["inv"][item_index] = item
 	save.store()
@@ -959,3 +962,155 @@ func _add_mat(sd: Dictionary, mat_id: String, delta: int) -> void:
 func _fail(reason: String, msg: String) -> Dictionary:
 	forge_failed.emit(reason, msg)
 	return {"success": false, "msg": msg, "reason": reason}
+
+# Bênção v99 (mapa seção 3.6) — redução de dano 1/3/5/7%, custos exatos.
+const BENCAO_REDUCAO := [0, 1, 3, 5, 7]
+const BENCAO_SELOS := [0, 1, 2, 3, 4]
+const BENCAO_OURO := [0, 200, 400, 600, 800]
+
+func bless_item(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var nivel := int(item.get("bencao", 0))
+	if nivel >= 4:
+		return _fail("max_bencao", "Bênção máxima (4)")
+	var prox := nivel + 1
+	var selos := BENCAO_SELOS[prox]
+	var ouro := BENCAO_OURO[prox]
+	if not _can_pay(ouro, {"selo": selos}):
+		return _fail("recursos", "Material insuficiente: Selo Sagrado ou ouro")
+	if not _pay(ouro, {"selo": selos}, "forja_bencao"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["bencao"] = prox
+	item["bencao_reducao"] = BENCAO_REDUCAO[prox]
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Bênção +%d (%d%% redução)" % [prox, BENCAO_REDUCAO[prox]], "item": item, "bencao": prox}
+
+# Evolução de Raridade v99 (mapa 3.10) — só Divino r=5.
+const EVO_REQUISITOS := [
+	{}, # 0
+	{"plus": 9, "xp": 1000, "ess": 3, "mult": 1.35, "nome": "Celestial"},
+	{"plus": 11, "xp": 4000, "ess": 8, "mult": 1.8, "nome": "Ancestral"},
+	{"plus": 12, "xp": 12000, "ess": 20, "mult": 2.5, "nome": "Primordial"}
+]
+
+func evolve_rarity(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var rar := str(item.get("raridade", "comum")).to_lower()
+	if rar != "divino" and not item.has("evo"):
+		return _fail("raridade", "Só itens Divinos podem evoluir")
+	var evo := int(item.get("evo", 0))
+	if evo >= 3:
+		return _fail("max_evo", "Evolução máxima")
+	var req: Dictionary = EVO_REQUISITOS[evo + 1]
+	if int(item.get("forge", 0)) < int(req.plus):
+		return _fail("plus", "Precisa de +%d" % int(req.plus))
+	if int(item.get("xp", 0)) < int(req.xp):
+		return _fail("xp", "XP insuficiente")
+	if not _can_pay(0, {"essencia": int(req.ess)}):
+		return _fail("recursos", "Essência insuficiente")
+	if not _pay(0, {"essencia": int(req.ess)}, "forja_evo"):
+		return _fail("recursos", "Não foi possível debitar")
+	item["evo"] = evo + 1
+	item["raridade"] = str(req.nome).to_lower()
+	item["evo_mult"] = float(req.mult)
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Evoluiu para %s" % req.nome, "item": item, "evo": evo + 1}
+
+# Compose Espiritual v99 (mapa 3.11) — +13 a +20 com Pontos Espirituais.
+const COMPOSE_PONTOS := [
+	0,0,0,0,0,0,0,0,0,0,0,0, # +0 a +11
+	826686000, 1157360400, 1620304560, 2268426384, 3175796938, 4446115713, 6224561998, 8714386797
+]
+
+func compose_spiritual(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var forge := int(item.get("forge", 0))
+	if forge < 12 or forge >= 20:
+		return _fail("plus", "Compose só de +12 a +19")
+	var pontos_nec := COMPOSE_PONTOS[forge]
+	var pontos := int(save.save_data.get("pontos_espirituais", 0))
+	if pontos < pontos_nec:
+		return _fail("pontos", "Pontos Espirituais insuficientes")
+	save.save_data["pontos_espirituais"] = pontos - pontos_nec
+	item["forge"] = forge + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Compose +%d" % (forge + 1), "item": item}
+
+# Pedra Encaixada v99 (mapa 3.2) — pd 0-5.
+const PD_BONUS := [0.0, 0.05, 0.10, 0.18, 0.28, 0.40]
+const PD_CHANCE := [0.9, 0.7, 0.5, 0.3, 0.15]
+
+func polish_pd(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var pd := int(item.get("pd", 0))
+	if pd >= 5:
+		return _fail("max_pd", "Pedra máxima")
+	var pedra_nivel := pd + 1
+	if get_stone_count(pedra_nivel) < 1:
+		return _fail("recursos", "Pedra +%d insuficiente" % pedra_nivel)
+	# gasta a pedra sempre
+	add_stones(pedra_nivel, -1)
+	var chance := PD_CHANCE[pd]
+	if randf() > chance:
+		save.store()
+		return _fail("falha", "Falhou (pedra perdida)")
+	item["pd"] = pd + 1
+	item["pd_bonus"] = PD_BONUS[pd + 1]
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Pedra encaixada +%d" % (pd + 1), "item": item}
+
+# Fusão de Gemas v99 (mapa 3.3) — 3 iguais → 1 do grau seguinte.
+func fuse_gems(gem_id: String, grau: int, quantity: int = 1) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	if not GEM_IDS.has(gem_id) or grau < 0 or grau >= 2:
+		return _fail("gema", "Gema inválida")
+	var chave := "%s_%d" % [gem_id, grau]
+	var tem := int(save.save_data.get("gem", {}).get(chave, 0))
+	var precisa := 3 * quantity
+	if tem < precisa:
+		return _fail("recursos", "Gemas insuficientes")
+	save.save_data["gem"][chave] = tem - precisa
+	var nova := "%s_%d" % [gem_id, grau + 1]
+	save.save_data["gem"][nova] = int(save.save_data["gem"].get(nova, 0)) + quantity
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Fundiu %d → %s" % [quantity, nova], "nova": nova}

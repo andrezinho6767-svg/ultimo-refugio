@@ -22,13 +22,19 @@ var _mat_header: Label
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		_go_back()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_I:
 		var flow := get_node_or_null("/root/GameFlow")
 		if flow != null and flow.has_method("go_to_scene"):
 			flow.go_to_scene("res://scenes/ui/Bag.tscn", false)
 		else:
 			get_tree().change_scene_to_file("res://scenes/ui/Bag.tscn")
-		get_viewport().set_input_as_handled()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:

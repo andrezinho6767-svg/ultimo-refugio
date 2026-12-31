@@ -32,9 +32,15 @@ var _filter_buttons: Dictionary = {}
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		_go_back()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
 		_change_scene("res://scenes/forge/Forge.tscn")
-		get_viewport().set_input_as_handled()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:

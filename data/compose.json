@@ -1,0 +1,16 @@
+{
+  "min_nivel": 13,
+  "max_nivel": 20,
+  "custos_por_nivel": {
+    "13": {"pontos_espirituais": 100, "essencia": 1, "jade": 1},
+    "14": {"pontos_espirituais": 150, "essencia": 1, "jade": 1},
+    "15": {"pontos_espirituais": 200, "essencia": 2, "jade": 1},
+    "16": {"pontos_espirituais": 300, "essencia": 2, "jade": 2},
+    "17": {"pontos_espirituais": 400, "essencia": 3, "jade": 2},
+    "18": {"pontos_espirituais": 500, "essencia": 3, "jade": 3},
+    "19": {"pontos_espirituais": 700, "essencia": 4, "jade": 3},
+    "20": {"pontos_espirituais": 1000, "essencia": 5, "jade": 5}
+  },
+  "chance_base": 0.70,
+  "reducao_por_nivel": 0.05
+}

@@ -1062,3 +1062,35 @@ func compose_spiritual(item_index: int) -> Dictionary:
 	save.store()
 	materials_changed.emit()
 	return {"success": true, "msg": "Compose +%d" % (forge + 1), "item": item}
+
+# Pedra Encaixada v99 (mapa 3.2) — pd 0-5.
+const PD_BONUS := [0.0, 0.05, 0.10, 0.18, 0.28, 0.40]
+const PD_CHANCE := [0.9, 0.7, 0.5, 0.3, 0.15]
+
+func polish_pd(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var pd := int(item.get("pd", 0))
+	if pd >= 5:
+		return _fail("max_pd", "Pedra máxima")
+	var pedra_nivel := pd + 1
+	if get_stone_count(pedra_nivel) < 1:
+		return _fail("recursos", "Pedra +%d insuficiente" % pedra_nivel)
+	# gasta a pedra sempre
+	add_stones(pedra_nivel, -1)
+	var chance := PD_CHANCE[pd]
+	if randf() > chance:
+		save.store()
+		return _fail("falha", "Falhou (pedra perdida)")
+	item["pd"] = pd + 1
+	item["pd_bonus"] = PD_BONUS[pd + 1]
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Pedra encaixada +%d" % (pd + 1), "item": item}

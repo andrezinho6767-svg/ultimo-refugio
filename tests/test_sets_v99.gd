@@ -85,7 +85,73 @@ func _run() -> void:
 	save.load_save()
 	check(int(save.save_data.inv[0].get("evo", -1)) == 1, "Roundtrip preserva evo")
 	check(mgr.eff_r(save.save_data.inv[0]) == 6, "Após load effR continua 6")
+
+	_testar_bonus_v99(mgr, oito, dois, tres)
 	_finish()
+
+
+func _testar_bonus_v99(mgr, oito: Dictionary, dois: Dictionary, tres: Dictionary) -> void:
+	var catalogo: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/sets.json"))
+	check(catalogo is Dictionary, "sets.json continua objeto")
+	if catalogo is Dictionary:
+		var chaves: Array = (catalogo as Dictionary).keys()
+		check(chaves.has("dragao") and chaves.has("fenix") and chaves.has("tartaruga"), "Catálogo antigo do lobby permanece")
+		check(chaves.size() == 3, "Sem chave nova no topo de sets.json")
+		var dragao: Dictionary = catalogo["dragao"]
+		check(str(dragao.get("nome", "")) == "Set do Dragão", "Lobby ainda lê nome do Dragão")
+		check(dragao.get("bonus", {}) is Dictionary, "Lobby ainda lê bonus do Dragão")
+		var bloco: Dictionary = dragao.get("bonus_v99", {})
+		check(str(bloco.get("origem", "")).contains("escolhido"), "Bônus de atributo marcado escolhido/sem seção")
+		check((bloco.get("limiares", {}) as Dictionary).has("3"), "Tabela escolhida tem limiar 3")
+		check((bloco.get("limiares", {}) as Dictionary).has("5"), "Tabela escolhida tem limiar 5")
+		check((bloco.get("limiares", {}) as Dictionary).has("8"), "Tabela escolhida tem limiar 8")
+
+	var bonus_mgr = load("res://scripts/systems/SetBonusManager.gd").new()
+	root.add_child(bonus_mgr)
+	bonus_mgr.load_data()
+	check(bonus_mgr.sets() != null, "SetBonusManager reutiliza SetManager")
+	check(bonus_mgr.eff_r({"slot": "arma", "raridade": "divino", "r": 5, "evo": 0}) == 5, "effR herdado do SetManager")
+
+	var visto := {"n": 0, "tier": -1}
+	bonus_mgr.set_mudou.connect(func(res: Dictionary) -> void:
+		visto["n"] = int(visto["n"]) + 1
+		visto["tier"] = int(res.get("tier", -1))
+	)
+
+	var c_dois: Dictionary = bonus_mgr.calcular(dois)
+	check(int(c_dois.get("tier", -1)) == 0, "2 itens: tier 0")
+	check(int(c_dois.get("qtd", -1)) == 2, "2 itens: qtd 2")
+	check((c_dois.get("bonus", {}) as Dictionary).is_empty(), "2 itens: sem bônus")
+
+	var c_tres: Dictionary = bonus_mgr.calcular(tres)
+	var combo_tres: Dictionary = mgr.melhor_combinacao(tres)
+	check(int(c_tres.get("tier", 0)) == int(combo_tres.get("quantidade", -1)), "calcular.tier reusa a quantidade do SetManager")
+	check(int(c_tres.get("r", -1)) == int(combo_tres.get("raridade", -2)), "calcular.r reusa a raridade do SetManager")
+	check(int(c_tres.get("tier", 0)) == 3 and int(c_tres.get("r", 0)) == 5, "3 Divinos: tier 3 r 5")
+	check(int(c_tres.get("qtd", 0)) == 3, "3 Divinos: qtd 3")
+	var b3: Dictionary = c_tres.get("bonus", {})
+	check(is_equal_approx(float(b3.get("atk_pct", 0.0)), 0.05 * 1.5), "Limiar 3 r=5: atk_pct 0.075")
+	check(is_equal_approx(float(b3.get("vida", 0.0)), 60.0), "Limiar 3 r=5: vida 60")
+	check(str(c_tres.get("origem_bonus", "")).contains("escolhido"), "calcular informa origem escolhida")
+
+	var c_oito: Dictionary = bonus_mgr.calcular(oito)
+	check(int(c_oito.get("tier", 0)) == 8 and int(c_oito.get("r", 0)) == 5, "8 Divinos: tier 8 r 5")
+	check(int(visto.get("n", 0)) >= 1, "sinal set_mudou dispara quando o set muda")
+	check(int(visto.get("tier", -1)) == 8, "set_mudou traz tier 8")
+	var stats := {"atk": 100, "def": 50, "vida": 400, "vel": 20, "crit": 0.05, "hp": 400}
+	var aplicado: Dictionary = bonus_mgr.aplicar_em_stats(stats, oito)
+	check(int(aplicado.get("atk", 0)) == 127, "8 Divinos: atk 100 → 127")
+	check(int(aplicado.get("def", 0)) == 59, "8 Divinos: def 50 → 59")
+	check(int(aplicado.get("vida", 0)) == 625, "8 Divinos: vida 400 → 625")
+	check(int(aplicado.get("vel", 0)) == 32, "8 Divinos: vel 20 → 32")
+	check(is_equal_approx(float(aplicado.get("crit", 0.0)), 0.14), "8 Divinos: crit 0.05 → 0.14")
+	check(int(stats.get("atk", 0)) == 100, "aplicar_em_stats não altera o dicionário original")
+
+	var stats_dois: Dictionary = bonus_mgr.aplicar_em_stats(stats, dois)
+	check(int(stats_dois.get("atk", 0)) == 100 and int(stats_dois.get("vida", 0)) == 400, "Sem limiar, stats ficam iguais")
+
+	var obtido = load("res://scripts/systems/SetBonusManager.gd").obter()
+	check(obtido != null, "obter() funciona sem autoload")
 
 
 func _eq(n: int, raridade: String, r: int, evo: int) -> Dictionary:

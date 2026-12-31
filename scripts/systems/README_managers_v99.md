@@ -21,3 +21,17 @@ Raridades Comum…Primordial e fórmula com flat, PD_BONUS, REFINOS e star. Estr
 
 ## 2.4 Sets
 `effR = raridade + evo`. Limiares 3/5/8. Vence o maior produto quantidade × raridade. O mapa não define o bônus de atributo dessa combinação.
+
+`SetBonusManager` estende `SetManager` e reutiliza a contagem. Sem autoload: `SetBonusManager.obter()`.
+
+API Visual:
+- `calcular(equipados) -> {tier, r, qtd, bonus}`
+- `aplicar_em_stats(stats, equipados) -> stats`
+- sinal `set_mudou`
+
+Bônus por limiar (escolhido/sem seção), depois `valor * (1 + 0.10 * r)`:
+- 3: atk +5%, def +5%, vida +40
+- 5: atk +10%, def +8%, vida +80, crit +3%
+- 8: atk +18%, def +12%, vida +150, crit +6%, vel +8
+
+Tabela em `data/sets.json` → `dragao.bonus_v99` (aninhada para o lobby continuar lendo o catálogo antigo).

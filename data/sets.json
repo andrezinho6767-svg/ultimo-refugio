@@ -23,7 +23,32 @@
       "8": {"atk": 0.40, "hp": 300, "def": 0.15, "crit": 0.05}
     },
     "regra_v99": "seção 2.4: conta itens com effR >= r (effR = raridade + evo); limiares 3/5/8; escolhe a combinação quantidade × raridade de maior produto. O mapa não traz tabela de bônus de atributo.",
-    "origem": "Catálogo nome/pecas/bonus preservado para o lobby. A regra de ativação é a seção 2.4 do mapa v99."
+    "origem": "Catálogo nome/pecas/bonus preservado para o lobby. A regra de ativação é a seção 2.4 do mapa v99.",
+    "bonus_v99": {
+      "origem": "escolhido/sem seção",
+      "nota": "A seção 2.4 do mapa v99 define effR, limiares 3/5/8 e o maior produto quantidade × raridade. Não há tabela de bônus de atributo. Valores abaixo foram escolhidos para o SetBonusManager. O bloco fica aninhado neste set para o lobby continuar lendo só dragao/fenix/tartaruga.",
+      "escala": "linear_r",
+      "passo_r": 0.10,
+      "formula_escala": "valor * (1 + 0.10 * r)",
+      "aplica": {
+        "atk_pct": "multiplica atk, dano e atk_mag",
+        "def_pct": "multiplica def",
+        "vida": "soma em vida e hp",
+        "crit": "soma em crit",
+        "vel": "soma em vel"
+      },
+      "limiares": {
+        "3": {"atk_pct": 0.05, "def_pct": 0.05, "vida": 40},
+        "5": {"atk_pct": 0.10, "def_pct": 0.08, "vida": 80, "crit": 0.03},
+        "8": {"atk_pct": 0.18, "def_pct": 0.12, "vida": 150, "crit": 0.06, "vel": 8}
+      },
+      "origem_valores": {
+        "limiares_3_5_8": "escolhido/sem seção",
+        "escala_por_r": "escolhido/sem seção",
+        "regra_contagem": "v99 seção 2.4",
+        "raridades": "v99 seção 2.2 (Comum 0 … Divino 5, Celestial 6, Ancestral 7, Primordial 8)"
+      }
+    }
   },
   "fenix": {
     "nome": "Set da Fênix",

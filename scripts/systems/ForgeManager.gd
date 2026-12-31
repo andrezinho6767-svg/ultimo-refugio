@@ -1094,3 +1094,23 @@ func polish_pd(item_index: int) -> Dictionary:
 	save.store()
 	materials_changed.emit()
 	return {"success": true, "msg": "Pedra encaixada +%d" % (pd + 1), "item": item}
+
+# Fusão de Gemas v99 (mapa 3.3) — 3 iguais → 1 do grau seguinte.
+func fuse_gems(gem_id: String, grau: int, quantity: int = 1) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	if not GEM_IDS.has(gem_id) or grau < 0 or grau >= 2:
+		return _fail("gema", "Gema inválida")
+	var chave := "%s_%d" % [gem_id, grau]
+	var tem := int(save.save_data.get("gem", {}).get(chave, 0))
+	var precisa := 3 * quantity
+	if tem < precisa:
+		return _fail("recursos", "Gemas insuficientes")
+	save.save_data["gem"][chave] = tem - precisa
+	var nova := "%s_%d" % [gem_id, grau + 1]
+	save.save_data["gem"][nova] = int(save.save_data["gem"].get(nova, 0)) + quantity
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "Fundiu %d → %s" % [quantity, nova], "nova": nova}

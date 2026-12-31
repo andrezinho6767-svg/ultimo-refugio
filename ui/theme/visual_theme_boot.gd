@@ -9,6 +9,7 @@ const TINT_SCRIPT := preload("res://ui/visual/hero_tint_boot.gd")
 const TRANSMOG_SCRIPT := preload("res://ui/transmog/transmog_bridge.gd")
 const COMBAT_SCRIPT := preload("res://ui/hud/combat_polish_boot.gd")
 const TELAS_SCRIPT := preload("res://ui/telas/telas_boot.gd")
+const VFX_SCRIPT := preload("res://ui/vfx/vfx_boot.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
@@ -71,6 +72,10 @@ func _ensure_binder() -> void:
 		var telas: Node = TELAS_SCRIPT.new()
 		telas.name = "TelasBoot"
 		add_child(telas)
+	if get_node_or_null("VfxBoot") == null:
+		var vfx: Node = VFX_SCRIPT.new()
+		vfx.name = "VfxBoot"
+		add_child(vfx)
 	_restore_transmog()
 
 

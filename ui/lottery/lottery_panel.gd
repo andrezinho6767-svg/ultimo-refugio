@@ -556,6 +556,9 @@ func _play_box_open() -> void:
 	tw.tween_property(card, "scale", Vector2.ONE, 0.12)
 	tw.parallel().tween_property(card, "modulate", Color.WHITE, 0.18)
 	await tw.finished
+	var Vfx := load("res://ui/vfx/vfx_efeitos.gd")
+	if Vfx != null:
+		Vfx.abrir_caixa(self)
 
 
 func _set_manager_state(kind: String) -> void:
@@ -583,6 +586,9 @@ func _play_jackpot_flash() -> void:
 	_flash.color = Color(1.0, 0.86, 0.32, 0.38)
 	var tw := create_tween()
 	tw.tween_property(_flash, "color:a", 0.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var Vfx := load("res://ui/vfx/vfx_efeitos.gd")
+	if Vfx != null:
+		Vfx.jackpot(self)
 
 
 func _show_prize(prize: Dictionary) -> void:

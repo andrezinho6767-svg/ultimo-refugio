@@ -9,6 +9,7 @@ const Scale := preload("res://ui/theme/ui_scale.gd")
 const Catalog := preload("res://ui/oficina/oficina_catalog.gd")
 const Icons := preload("res://ui/forja/altar_catalog.gd")
 const Motion := preload("res://ui/theme/panel_motion.gd")
+const Vfx := preload("res://ui/vfx/vfx_efeitos.gd")
 
 var _overlay_host: Node = null
 var _acao: String = "aprimorar"
@@ -215,6 +216,7 @@ func _executar() -> void:
 	if forge == null or api == "" or not forge.has_method(api):
 		_status.text = "Sem API. Save intacto."
 		Motion.flash_label(_status, false)
+		Vfx.clarao(self, false)
 		return
 	var result: Variant = null
 	match _acao:
@@ -246,6 +248,7 @@ func _executar() -> void:
 	_status.text = msg
 	Motion.pulse(_action, ok)
 	Motion.flash_label(_status, ok)
+	Vfx.clarao(self, ok)
 	refresh()
 
 

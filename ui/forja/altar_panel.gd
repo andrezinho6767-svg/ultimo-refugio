@@ -11,6 +11,7 @@ const Catalog := preload("res://ui/forja/altar_catalog.gd")
 const Icons := preload("res://ui/icons/IconCatalog.gd")
 const HoldAction := preload("res://ui/quantity/hold_action.gd")
 const Motion := preload("res://ui/theme/panel_motion.gd")
+const Vfx := preload("res://ui/vfx/vfx_efeitos.gd")
 
 var _overlay_host: Node = null
 var _standalone: bool = true
@@ -80,11 +81,13 @@ func try_forge() -> Dictionary:
 			_status.text = str(payload.get("msg", "Forja concluída."))
 			Motion.pulse(_forge_btn, ok)
 			Motion.flash_label(_status, ok)
+			Vfx.clarao(self, ok)
 			refresh()
 			return payload
 	_status.text = "Preview: ForjaSys indisponível nesta base. Pedras e materiais só leitura. Save intacto."
 	Motion.pulse(_forge_btn, false)
 	Motion.flash_label(_status, false)
+	Vfx.clarao(self, false)
 	return {"ok": false, "preview": true, "msg": _status.text}
 
 

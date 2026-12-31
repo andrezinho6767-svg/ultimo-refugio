@@ -66,6 +66,10 @@ func refresh() -> void:
 	_fill_pb(sd)
 	_fill_rank(sd)
 	_fill_tiers(torre)
+	var Vfx := load("res://ui/vfx/vfx_efeitos.gd")
+	if Vfx != null and is_inside_tree() and not has_meta("vfx_ranking"):
+		set_meta("vfx_ranking", true)
+		Vfx.subir_ranking(self)
 	if _claim_btn != null:
 		_claim_btn.text = "Resgatar Recompensa"
 		_claim_btn.disabled = true

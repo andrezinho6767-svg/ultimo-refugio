@@ -1,0 +1,97 @@
+{
+  "fonte": "Mapa Ultimo-Refugio_Mapa-Completo-Sistemas.md nao encontrado. Valores copiados de data/*.json das branches v99 e dos requisitos do dono. Corrija aqui quando o mapa original estiver disponivel.",
+  "mapa_encontrado": false,
+  "bencao": {
+    "campo": "bencao",
+    "min": 0,
+    "max": 4,
+    "material": "selo",
+    "bonus_def_vida_por_nivel": 0.02,
+    "niveis": {
+      "1": {"de": 0, "para": 1, "selo": 1, "ouro": 200},
+      "2": {"de": 1, "para": 2, "selo": 1, "ouro": 400},
+      "3": {"de": 2, "para": 3, "selo": 2, "ouro": 600},
+      "4": {"de": 3, "para": 4, "selo": 2, "ouro": 800}
+    },
+    "divergencias": [
+      "data/blessing.json na branch do PR #13 ainda diz max_nivel 10; o dono e data/blessing.json das branches de sistemas v99 pedem 0-4.",
+      "data/blessing.json da branch do PR #13 tem custo fixo 1 selo + 200 ouro; data/itens_avancados.json das branches v99 escala selo e ouro por nivel."
+    ]
+  },
+  "qualidade": {
+    "campo": "qualidade",
+    "min": 0,
+    "max": 5,
+    "nomes": ["Bronze", "—", "—", "—", "—", "Supremo"],
+    "nomes_fonte": "Requisito do dono: Bronze no nivel 0 e Supremo no maximo. Nomes intermediarios nao aparecem em nenhuma fonte encontrada.",
+    "bonus_por_nivel": 0.03,
+    "bonus_stats_reference": 0.05,
+    "niveis": {
+      "1": {"de": 0, "para": 1, "frag": 2, "jade": 5, "ouro": 50},
+      "2": {"de": 1, "para": 2, "frag": 4, "jade": 8, "ouro": 100},
+      "3": {"de": 2, "para": 3, "frag": 6, "jade": 12, "ouro": 150},
+      "4": {"de": 3, "para": 4, "frag": 8, "jade": 16, "ouro": 200},
+      "5": {"de": 4, "para": 5, "frag": 10, "jade": 20, "ouro": 250}
+    },
+    "api_custo_frag_fixo": 2,
+    "divergencias": [
+      "ForgeSys.upgrade_quality neste branch cobra sempre 2 Fragmentos e nao cobra jade nem ouro.",
+      "data/stats_reference.json marca qualidade_bonus 0.05; data/itens_avancados.json das branches v99 marca bonus_por_nivel 0.03 no polimento."
+    ]
+  },
+  "espiritual": {
+    "campo": "espiritual",
+    "max": 20,
+    "max_api_neste_branch": 10,
+    "atributos": ["atk", "def", "vida", "vel"],
+    "aliases": {"hp": "vida", "health": "vida", "speed": "vel", "spd": "vel", "attack": "atk", "defense": "def"},
+    "flat_por_nivel": 1,
+    "custo_essencia": 1,
+    "ouro_base": 50,
+    "ouro_por_nivel": 30,
+    "divergencias": [
+      "ForgeSys.forge_spiritual neste branch limita cada atributo a 10 e grava esp_<atributo>; data/itens_avancados.json das branches v99 pede max 20 e o dicionario espiritual."
+    ]
+  },
+  "evolucao": {
+    "cadeia_compose": ["divino", "celestial", "ancestral", "primordial"],
+    "cadeia_api_neste_branch": ["divino", "transcendente"],
+    "raridades": {
+      "comum": {"nivel": 0, "nome": "Comum", "mult_evo": 1.0},
+      "incomum": {"nivel": 1, "nome": "Incomum", "mult_evo": 1.12},
+      "raro": {"nivel": 2, "nome": "Raro", "mult_evo": 1.25},
+      "elite": {"nivel": 3, "nome": "Elite", "mult_evo": 1.4},
+      "super": {"nivel": 4, "nome": "Super", "mult_evo": 1.55},
+      "epico": {"nivel": 5, "nome": "Épico", "mult_evo": 1.75},
+      "lendario": {"nivel": 6, "nome": "Lendário", "mult_evo": 2.0},
+      "divino": {"nivel": 7, "nome": "Divino", "mult_evo": 2.3},
+      "transcendente": {"nivel": 8, "nome": "Transcendente", "mult_evo": 2.7},
+      "celestial": {"nivel": 8, "nome": "Celestial", "mult_evo": 2.7},
+      "ancestral": {"nivel": 9, "nome": "Ancestral", "mult_evo": 3.15},
+      "primordial": {"nivel": 10, "nome": "Primordial", "mult_evo": 3.65}
+    },
+    "passos_compose": {
+      "8": {"de": 7, "para": 8, "id": "celestial", "plus_min": 12, "essencia": 1, "frag_maior": 0, "perola": 0, "ouro": 0},
+      "9": {"de": 8, "para": 9, "id": "ancestral", "plus_min": 12, "essencia": 2, "frag_maior": 2, "perola": 1, "ouro": 1500},
+      "10": {"de": 9, "para": 10, "id": "primordial", "plus_min": 15, "essencia": 3, "frag_maior": 4, "perola": 3, "ouro": 3000}
+    },
+    "passo_api_neste_branch": {
+      "de": "divino",
+      "para": "transcendente",
+      "plus_min": 12,
+      "essencia": 1
+    },
+    "divergencias": [
+      "EvolutionSystem.evolve_item neste branch so evolui Divino +12 para Transcendente com 1 Essencia.",
+      "data/compose_evolucao.json da branch cursor/compose-evolucao-v99-1e7c pede Divino → Celestial → Ancestral → Primordial.",
+      "data/items.json da branch cursor/itens-avancados-v99-3a89 ainda termina em Transcendente no nivel 8."
+    ]
+  },
+  "sets": {
+    "bonus_por_pecas_2_4_6": "—",
+    "fonte": "data/sets.json da branch do PR #13",
+    "divergencias": [
+      "O dono pediu bonus por 2/4/6 pecas. data/sets.json so define pecas: 3 e um unico bloco de bonus por set."
+    ]
+  }
+}

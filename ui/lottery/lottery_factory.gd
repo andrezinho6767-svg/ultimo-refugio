@@ -1,8 +1,6 @@
 extends RefCounted
-## Factory para abrir o painel AR de Loteria sem alterar o Lobby.
-## Integração futura (NÃO aplicada neste PR):
-##   const LotteryFactory := preload("res://ui/lottery/lottery_factory.gd")
-##   LotteryFactory.open_overlay(self)
+## Factory para abrir o painel AR de Loteria.
+## O Lobby já chama open_overlay pela aba Loteria (ui/lobby/lobby_tabs.gd).
 
 const SCENE_PATH := "res://scenes/ui/Lottery.tscn"
 const PANEL_NAME := "LotteryPanel"

@@ -53,8 +53,9 @@ func _run() -> void:
 
 	tabs.call("open_tab", "mochila")
 	await _wait(16)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Bag.tscn"), "Lobby abre a Mochila")
-	var grid := current_scene.find_child("GridContainer", true, false) if current_scene != null else null
+	var bag_overlay := current_scene.find_child("BagOverlay", true, false) if current_scene != null else null
+	check(bag_overlay != null, "Lobby abre a Mochila")
+	var grid := bag_overlay.find_child("GridContainer", true, false) if bag_overlay != null else null
 	var bag_slots := 0
 	if grid != null:
 		for child in grid.get_children():
@@ -69,13 +70,11 @@ func _run() -> void:
 	if tabs != null:
 		tabs.call("open_tab", "ferreiro")
 		await _wait(16)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Forge.tscn"), "Lobby abre a Forja")
-	var strip := current_scene.find_child("ItemStrip", true, false) if current_scene != null else null
+	var altar := current_scene.find_child("ForgeAltarPanel", true, false) if current_scene != null else null
+	check(altar != null, "Lobby abre a Forja")
 	var forge_slots := 0
-	if strip != null:
-		for child in strip.get_children():
-			if child.has_method("setup_item"):
-				forge_slots += 1
+	if altar != null and altar.find_child("StoneGrid", true, false) != null:
+		forge_slots = altar.find_child("StoneGrid", true, false).get_child_count()
 	check(forge_slots >= 1, "Forja criou slots de equipamento (%d)" % forge_slots)
 	_finish()
 

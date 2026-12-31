@@ -12,11 +12,20 @@ const LOTTERY_FACTORY_PATH := "res://ui/lottery/lottery_factory.gd"
 const RANKING_FACTORY_PATH := "res://ui/ranking/ranking_factory.gd"
 const SKILLS_FACTORY_PATH := "res://ui/skills/skills_factory.gd"
 const MISSIONS_FACTORY_PATH := "res://ui/missions/missions_factory.gd"
+const LINHAGEM_FACTORY_PATH := "res://ui/linhagem/linhagem_factory.gd"
+const TRAJES_FACTORY_PATH := "res://ui/trajes/trajes_factory.gd"
+const FORGE_FACTORY_PATH := "res://ui/forja/altar_factory.gd"
+const BAG_FACTORY_PATH := "res://ui/bag/bag_overlay_factory.gd"
+const TRANSMOG_FACTORY_PATH := "res://ui/transmog/transmog_factory.gd"
 const ROUTED_OVERLAYS := {
 	"loteria": LOTTERY_FACTORY_PATH,
 	"ranking": RANKING_FACTORY_PATH,
 	"habilidades": SKILLS_FACTORY_PATH,
 	"missoes": MISSIONS_FACTORY_PATH,
+	"set": LINHAGEM_FACTORY_PATH,
+	"trajes": TRAJES_FACTORY_PATH,
+	"ferreiro": FORGE_FACTORY_PATH,
+	"mochila": BAG_FACTORY_PATH,
 }
 
 var _root: Control
@@ -64,12 +73,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open_tab(tab_id: String) -> void:
-	if tab_id == "mochila":
-		_open_scene(Catalog.SCENE_BAG, "Mochila")
-		return
-	if tab_id == "ferreiro":
-		_open_scene(Catalog.SCENE_FORGE, "Ferreiro")
-		return
 	if _active_id == tab_id:
 		close_tab()
 		return
@@ -225,7 +228,8 @@ func _build_shell() -> void:
 	_body.scroll_active = true
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.custom_minimum_size = Vector2(0, 220)
-	_body.add_theme_font_size_override("normal_font_size", 14)
+	_body.add_theme_font_size_override("normal_font_size", 17)
+	_body.add_theme_font_size_override("bold_font_size", 18)
 	_body.add_theme_color_override("default_color", Color(0.92, 0.95, 1.0))
 	vbox.add_child(_body)
 
@@ -237,7 +241,7 @@ func _build_shell() -> void:
 	_status = Label.new()
 	_status.name = "TabStatus"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 13)
+	_status.add_theme_font_size_override("font_size", 16)
 	_status.add_theme_color_override("font_color", Color(0.70, 0.96, 0.86))
 	vbox.add_child(_status)
 
@@ -255,6 +259,9 @@ func _show_panel(tab_id: String) -> void:
 	_panel_host.visible = true
 	_panel.visible = true
 	_layout_panel()
+	_panel.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_panel, "modulate:a", 1.0, 0.16)
 	match tab_id:
 		"jogar":
 			_fill_jogar()
@@ -371,14 +378,19 @@ func _fill_loja() -> void:
 	_body.text = "\n".join(lines)
 	_status.text = _shop_msg
 	var shop := get_node_or_null("/root/Shop")
-	if shop != null and shop.get("stock") is Array:
+	if shop == null:
+		_status.text = "Loja indisponível: o autoload Shop não está nesta cena."
+	elif shop.get("stock") is Array:
 		var stock: Array = shop.get("stock")
+		if stock.is_empty():
+			_status.text = "Estoque vazio no momento."
 		for i in stock.size():
 			var it: Dictionary = stock[i]
 			var row := HBoxContainer.new()
 			var lbl := Label.new()
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			lbl.text = "%s  —  %s ouro" % [str(it.get("nome", "?")), str(it.get("preco", 0))]
+			lbl.add_theme_font_size_override("font_size", 17)
 			lbl.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
 			row.add_child(lbl)
 			var buy := Button.new()
@@ -398,12 +410,14 @@ func _fill_loja() -> void:
 	if catalog is Dictionary:
 		var cap := Label.new()
 		cap.text = "Catálogo base (shop.json)"
+		cap.add_theme_font_size_override("font_size", 17)
 		cap.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
 		_extra.add_child(cap)
 		for it in catalog.get("itens", []):
 			if it is Dictionary:
 				var l := Label.new()
 				l.text = "• %s — %s %s" % [str(it.get("nome", "?")), str(it.get("preco", 0)), str(it.get("moeda", "ouro"))]
+				l.add_theme_font_size_override("font_size", 16)
 				l.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
 				_extra.add_child(l)
 	var full := _action_btn("Abrir Loja completa")
@@ -573,7 +587,7 @@ func _fill_spirit() -> void:
 			var b := _action_btn("Infundir %s no 1º item" % attr.to_upper())
 			b.pressed.connect(func() -> void: _do_spirit(0, attr))
 	var forge_btn := _action_btn("Abrir Ferreiro")
-	forge_btn.pressed.connect(func() -> void: _open_scene(Catalog.SCENE_FORGE, "Ferreiro"))
+	forge_btn.pressed.connect(func() -> void: open_tab("ferreiro"))
 
 
 func _fill_cronicas() -> void:
@@ -834,22 +848,22 @@ func _layout_icons() -> void:
 	var left_ids := ["jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades"]
 	var right_ids := ["trajes", "ferreiro", "forja_espiritual", "cronicas", "missoes", "ranking", "contas"]
 	_place_column(left_ids, 8.0, vp)
-	_place_column(right_ids, vp.x - 94.0, vp)
+	_place_column(right_ids, vp.x - 120.0, vp)
 
 
 func _place_column(ids: Array, x: float, vp: Vector2) -> void:
-	var top := 64.0
-	var bottom := vp.y - 168.0
+	var top := 52.0
+	var bottom := vp.y - 78.0
 	var n := ids.size()
-	var step := 58.0
+	var step := 72.0
 	if n > 1:
-		step = minf(62.0, (bottom - top) / float(n - 1))
+		step = (bottom - top - 70.0) / float(n - 1)
 	for i in n:
 		var icon: Control = _icons.get(ids[i]) as Control
 		if icon == null:
 			continue
 		icon.position = Vector2(x, top + step * float(i))
-		icon.size = Vector2(86, 74)
+		icon.size = Vector2(112, 70)
 
 
 func _layout_panel() -> void:
@@ -888,29 +902,10 @@ func _action_btn(text: String) -> Button:
 
 
 func _style_panel(panel: PanelContainer) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.08, 0.16, 0.88)
-	sb.border_color = Color(0.46, 0.92, 0.98, 0.90)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.shadow_color = Color(0.20, 0.70, 0.90, 0.28)
-	sb.shadow_size = 10
-	panel.add_theme_stylebox_override("panel", sb)
+	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
+	ThemeKit.apply_lobby_chrome(panel)
 
 
 func _style_button(btn: Button) -> void:
-	var n := StyleBoxFlat.new()
-	n.bg_color = Color(0.08, 0.16, 0.26, 0.72)
-	n.border_color = Color(0.46, 0.90, 0.98, 0.82)
-	n.set_border_width_all(1)
-	n.set_corner_radius_all(8)
-	n.content_margin_left = 10
-	n.content_margin_right = 10
-	var h := n.duplicate() as StyleBoxFlat
-	h.bg_color = Color(0.16, 0.28, 0.40, 0.88)
-	h.border_color = Color(1.0, 0.88, 0.46, 0.96)
-	btn.add_theme_stylebox_override("normal", n)
-	btn.add_theme_stylebox_override("hover", h)
-	btn.add_theme_stylebox_override("pressed", h)
-	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	btn.add_theme_font_size_override("font_size", 13)
+	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
+	ThemeKit.style_button(btn, false)

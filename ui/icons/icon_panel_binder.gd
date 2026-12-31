@@ -411,12 +411,16 @@ func _placeholder_tex() -> Texture2D:
 	if _placeholder != null:
 		return _placeholder
 	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.16, 0.14, 0.20, 0.95))
+	img.fill(Color(0.10, 0.11, 0.16, 0.92))
 	for x in 64:
-		img.set_pixel(x, 0, Color(0.95, 0.82, 0.42, 1))
-		img.set_pixel(x, 63, Color(0.95, 0.82, 0.42, 1))
-		img.set_pixel(0, x, Color(0.95, 0.82, 0.42, 1))
-		img.set_pixel(63, x, Color(0.95, 0.82, 0.42, 1))
+		for t in 3:
+			img.set_pixel(x, t, Color(0.86, 0.72, 0.36, 1))
+			img.set_pixel(x, 63 - t, Color(0.86, 0.72, 0.36, 1))
+			img.set_pixel(t, x, Color(0.86, 0.72, 0.36, 1))
+			img.set_pixel(63 - t, x, Color(0.86, 0.72, 0.36, 1))
+	for i in 18:
+		img.set_pixel(23 + i, 32, Color(0.96, 0.90, 0.70, 0.85))
+		img.set_pixel(32, 23 + i, Color(0.96, 0.90, 0.70, 0.85))
 	_placeholder = ImageTexture.create_from_image(img)
 	return _placeholder
 

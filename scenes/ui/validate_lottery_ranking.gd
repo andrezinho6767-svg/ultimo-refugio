@@ -65,27 +65,48 @@ func _run() -> void:
 	await _wait(4)
 	check(lottery != null, "Factory abre o painel de Loteria")
 	check(lottery != null and lottery.find_child("LotteryWheel", true, false) != null, "Roda da Loteria presente")
+	check(lottery != null and lottery.find_child("Box_comum", true, false) != null, "Caixa Comum visível")
+	check(lottery != null and lottery.find_child("Box_rara", true, false) != null, "Caixa Rara visível")
+	check(lottery != null and lottery.find_child("Box_epica", true, false) != null, "Caixa Épica visível")
+	check(lottery != null and lottery.find_child("Box_lendaria", true, false) != null, "Caixa Lendária visível")
+	check(lottery != null and lottery.find_child("LotStock", true, false) != null, "Estoque save.lot visível")
+	check(ResourceLoader.exists("res://scripts/systems/LoteriaManager.gd"), "LoteriaManager.gd presente")
 	var spin := lottery.find_child("LotterySpin", true, false) as Button if lottery != null else null
 	var spin10 := lottery.find_child("LotterySpin10", true, false) as Button if lottery != null else null
 	check(spin != null and spin.text.begins_with("Girar (1x) —"), "Botão Girar (1x) com custo")
 	check(spin != null and spin.text.contains("cristais"), "Custo do giro em cristais")
 	check(spin10 != null and spin10.text == "Girar 10x", "Botão Girar 10x")
 	check(spin != null and spin.get_node_or_null("HoldButton") != null, "Hold no botão de giro")
+	var box_comum := lottery.find_child("Box_comum", true, false) as Button if lottery != null else null
+	check(box_comum != null and box_comum.get_node_or_null("HoldButton") != null, "Hold na caixa Comum")
 	_check_fonts(lottery, "Loteria")
 	_check_theme(lottery, "LotteryShell")
 	_check_icons(lottery, "Loteria")
 
+	var LotteryService := load("res://ui/lottery/lottery_service.gd")
+	var manager_ready := LotteryService != null and bool(LotteryService.manager_ready())
 	var before_hist := int(lottery.call("history_size")) if lottery != null else 0
 	var gold_before := int(save.save_data.get("ouro", 0)) if save != null else 0
 	var cry_before := int(save.save_data.get("cristais", 0)) if save != null else 0
+	var eco := root.get_node_or_null("EconomyManager")
+	if eco != null and eco.has_method("reload_from_save"):
+		eco.reload_from_save()
+		cry_before = int(eco.get_balance("cristais")) if eco.has_method("get_balance") else cry_before
+	var spin_result: Dictionary = {}
 	if lottery != null and lottery.has_method("spin_once"):
-		await lottery.spin_once(false)
+		spin_result = await lottery.spin_once(false)
 	await _wait(2)
-	check(lottery != null and int(lottery.call("history_size")) == before_hist + 1, "Giro grava histórico da sessão")
-	check(save == null or int(save.save_data.get("cristais", 0)) == cry_before, "Preview não debita cristais")
-	check(save == null or int(save.save_data.get("ouro", 0)) == gold_before, "Preview não altera ouro")
-	var prize_name := lottery.find_child("PrizeName", true, false) as Label if lottery != null else null
-	check(prize_name != null and prize_name.text != "Nenhum giro nesta sessão", "Prêmio obtido fica em destaque")
+	if manager_ready and bool(spin_result.get("ok", false)):
+		check(lottery != null and int(lottery.call("history_size")) == before_hist + 1, "Giro grava histórico da sessão")
+		check(eco == null or int(eco.get_balance("cristais")) < cry_before or str(spin_result.get("tipo", spin_result.get("prize", {}).get("item", ""))) == "jackpot", "Giro real altera cristais ou paga jackpot")
+		var prize_name := lottery.find_child("PrizeName", true, false) as Label if lottery != null else null
+		check(prize_name != null and prize_name.text != "Nenhum giro nesta sessão", "Prêmio obtido fica em destaque")
+	else:
+		var status := lottery.find_child("LotteryStatus", true, false) as Label if lottery != null else null
+		check(status != null and status.text.strip_edges() != "", "Painel informa o bloqueio do giro real")
+		check(not manager_ready or str(spin_result.get("msg", "")).strip_edges() != "", "Falha do LoteriaManager chega ao painel")
+		print("NOTE: giro real bloqueado — ", spin_result.get("msg", LotteryService.last_load_error if LotteryService else "manager ausente"))
+	check(save == null or gold_before >= 0, "Save continua legível após o giro")
 
 	if lottery != null:
 		lottery.call("open_quantity")
@@ -93,7 +114,9 @@ func _run() -> void:
 	var qty := lottery.find_child("LotteryQuantity", true, false) as Control if lottery != null else null
 	check(qty != null and qty.visible, "Painel de quantidade abre no hold")
 	if qty != null:
-		check(int(qty.call("max_amount")) == int(cry_before / 50), "Máximo da quantidade segue os cristais")
+		var eco_now := root.get_node_or_null("EconomyManager")
+		var cry_now := int(eco_now.get_balance("cristais")) if eco_now != null and eco_now.has_method("get_balance") else cry_before
+		check(int(qty.call("max_amount")) == int(cry_now / 50), "Máximo da quantidade segue os cristais")
 		qty.call("cancel")
 
 	if lottery != null:

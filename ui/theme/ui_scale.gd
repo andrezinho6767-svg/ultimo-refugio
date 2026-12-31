@@ -3,7 +3,8 @@ extends RefCounted
 ## Escala compartilhada dos painéis: fonte, ícone e estrutura de slot.
 
 const FONT_MIN := 16
-const FONT_TITLE := 20
+const FONT_BODY := 17
+const FONT_TITLE := 22
 const ICON_SLOT := 48
 const ICON_DETAIL := 64
 const SLOT_MIN := 72
@@ -57,9 +58,9 @@ static func _title_size(node: Node) -> int:
 		return FONT_TITLE
 	if node is Label:
 		var text := (node as Label).text
-		if text in ["Mochila", "Forja", "Personagem"]:
+		if text in ["Mochila", "Forja", "Personagem", "Loteria", "Habilidades", "Missões", "Ranking", "Trajes", "Árvore da Linhagem", "Set", "Transmogrificação"]:
 			return FONT_TITLE
-	return FONT_MIN
+	return FONT_BODY
 
 
 static func _bump_control_font(ctrl: Control, key: String, minimum: int) -> void:

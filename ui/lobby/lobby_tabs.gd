@@ -4,6 +4,7 @@ extends CanvasLayer
 ## para não duplicar entradas. Mochila e Ferreiro abrem as telas do PR #1.
 
 const Catalog := preload("res://ui/lobby/lobby_tab_catalog.gd")
+const Motion := preload("res://ui/theme/panel_motion.gd")
 const IconScript := preload("res://ui/lobby/ar_tab_icon.gd")
 const HERO_SCENE := preload("res://scenes/ui/CharacterEquipment.tscn")
 const HOLO_SHADER := "res://shaders/ar_holo_panel.gdshader"
@@ -17,6 +18,7 @@ const TRAJES_FACTORY_PATH := "res://ui/trajes/trajes_factory.gd"
 const FORGE_FACTORY_PATH := "res://ui/forja/altar_factory.gd"
 const BAG_FACTORY_PATH := "res://ui/bag/bag_overlay_factory.gd"
 const TRANSMOG_FACTORY_PATH := "res://ui/transmog/transmog_factory.gd"
+const TransmogFactory := preload("res://ui/transmog/transmog_factory.gd")
 const ROUTED_OVERLAYS := {
 	"loteria": LOTTERY_FACTORY_PATH,
 	"ranking": RANKING_FACTORY_PATH,
@@ -124,6 +126,8 @@ func _try_open_routed_overlay(tab_id: String) -> bool:
 		var cb := Callable(self, "close_tab")
 		if not (overlay as Object).is_connected("closed", cb):
 			(overlay as Object).connect("closed", cb)
+	if overlay is CanvasItem:
+		Motion.fade_in(overlay as CanvasItem)
 	return true
 
 
@@ -135,6 +139,7 @@ func _close_routed_overlays() -> void:
 		var factory: Variant = load(path)
 		if factory != null and factory.has_method("close_overlay"):
 			factory.close_overlay(self)
+	TransmogFactory.close_overlay(self)
 
 
 func _show_hero_panel() -> void:
@@ -145,6 +150,7 @@ func _show_hero_panel() -> void:
 	_root.add_child(_hero_panel)
 	if _hero_panel.has_method("setup_as_overlay"):
 		_hero_panel.call("setup_as_overlay", self)
+	Motion.fade_in(_hero_panel)
 
 
 func _hide_hero_panel() -> void:

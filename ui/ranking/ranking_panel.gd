@@ -84,7 +84,7 @@ func _build() -> void:
 	shell.name = "RankingShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 36
-	shell.offset_top = 24
+	shell.offset_top = 64
 	shell.offset_right = -36
 	shell.offset_bottom = -24
 	ThemeKit.style_panel(shell)

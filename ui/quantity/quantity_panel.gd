@@ -49,6 +49,9 @@ func open_for(title: String, max_cb: Callable, cost_cb: Callable = Callable(), u
 	_set_amount(1 if _max_value >= 1 else 0)
 	visible = true
 	move_to_front()
+	modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 1.0, 0.14)
 	_spin.get_line_edit().grab_focus()
 
 
@@ -137,9 +140,9 @@ func _build() -> void:
 	_max_btn_row.size = Vector2(488, 40)
 	_max_btn_row.add_theme_constant_override("separation", 8)
 	panel.add_child(_max_btn_row)
-	_add_shortcut("1", "1")
-	_add_shortcut("10", "10")
-	_add_shortcut("50", "50")
+	_add_shortcut("+1", "1")
+	_add_shortcut("+10", "10")
+	_add_shortcut("+50", "50")
 	_add_shortcut("Metade", "half")
 	_add_shortcut("Máximo", "max")
 

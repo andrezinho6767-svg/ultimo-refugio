@@ -86,7 +86,7 @@ func _build() -> void:
 	shell.name = "Shell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 18
-	shell.offset_top = 12
+	shell.offset_top = 64
 	shell.offset_right = -18
 	shell.offset_bottom = -12
 	ThemeKit.style_panel(shell)

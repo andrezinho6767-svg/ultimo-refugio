@@ -65,6 +65,7 @@ func bind_now() -> void:
 	if tree == null:
 		return
 	_bind_tree(tree.root)
+	_polish_lobby_chrome(tree.root)
 	Scale.apply_fonts(tree.root)
 
 
@@ -226,6 +227,67 @@ func _bind_shop(shop: Node) -> void:
 	_style_buttons(shop, {"Buy": "Comprar Item", "Back": "Voltar ao Lobby", "RotateBtn": "Novas ofertas"})
 	var title := shop.get_node_or_null("Panel/Title") as Label
 	ThemeKit.style_label(title, true)
+
+
+func _polish_lobby_chrome(root: Node) -> void:
+	if root == null:
+		return
+	_fill_currency_icons(root.find_child("TopARBar", true, false))
+	_ensure_button_states(root)
+	_soften_combat_panels(root)
+
+
+func _fill_currency_icons(bar: Node) -> void:
+	if bar == null:
+		return
+	var keys: PackedStringArray = ["ouro", "cristais", "jade"]
+	var rects: Array[TextureRect] = []
+	_collect_texture_rects(bar, rects)
+	for i in mini(rects.size(), keys.size()):
+		var rect := rects[i]
+		if rect.texture != null:
+			continue
+		var tex: Texture2D = Catalog.texture_for_material(keys[i])
+		if tex != null:
+			rect.texture = tex
+			rect.custom_minimum_size = Vector2(maxf(rect.custom_minimum_size.x, 24.0), maxf(rect.custom_minimum_size.y, 24.0))
+
+
+func _collect_texture_rects(node: Node, out: Array[TextureRect]) -> void:
+	if node is TextureRect:
+		out.append(node as TextureRect)
+	for child in node.get_children():
+		_collect_texture_rects(child, out)
+
+
+func _ensure_button_states(node: Node) -> void:
+	if node is Button:
+		var btn := node as Button
+		if not btn.has_theme_stylebox_override("disabled"):
+			btn.add_theme_stylebox_override("disabled", ThemeKit.button_box("disabled"))
+		if not btn.has_theme_stylebox_override("hover"):
+			btn.add_theme_stylebox_override("hover", ThemeKit.button_box("hover"))
+		if not btn.has_theme_stylebox_override("pressed"):
+			btn.add_theme_stylebox_override("pressed", ThemeKit.button_box("pressed"))
+		if not btn.has_theme_color_override("font_disabled_color"):
+			btn.add_theme_color_override("font_disabled_color", Color(0.78, 0.74, 0.66, 0.72))
+	for child in node.get_children():
+		_ensure_button_states(child)
+
+
+func _soften_combat_panels(root: Node) -> void:
+	var daily := root.find_child("DailyMissionsPanel", true, false)
+	if daily != null:
+		var panel := daily.find_child("Panel", true, false) as Panel
+		if panel != null:
+			var sb := panel.get_theme_stylebox("panel")
+			if sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color.a > 0.35:
+				var soft := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+				soft.bg_color.a = 0.30
+				panel.add_theme_stylebox_override("panel", soft)
+	var card := root.find_child("VisualHUDCardBackdrop", true, false) as ColorRect
+	if card != null and card.color.a > 0.35:
+		card.color.a = 0.30
 
 
 func _style_inner_panels(node: Node) -> void:

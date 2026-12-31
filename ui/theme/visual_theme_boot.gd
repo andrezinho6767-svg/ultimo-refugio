@@ -16,6 +16,8 @@ func _ready() -> void:
 
 
 func _promote() -> void:
+	if not is_inside_tree():
+		return
 	var tree := get_tree()
 	if tree == null:
 		return

@@ -47,6 +47,12 @@ static func _prepare(bag: Control, host: Node) -> void:
 	var panel := bag.get_node_or_null("Panel") as Panel
 	if panel != null:
 		ThemeKit.style_panel(panel)
+		panel.offset_top = maxf(panel.offset_top, 64.0)
+		panel.offset_bottom = minf(panel.offset_bottom, -78.0)
+	var actions := bag.get_node_or_null("ActionBar") as Control
+	if actions != null:
+		actions.offset_top = -118.0
+		actions.offset_bottom = -74.0
 	var back := bag.get_node_or_null("Panel/Back") as Button
 	if back != null:
 		_rewire(back, func() -> void:

@@ -9,6 +9,7 @@ const SlotScript := preload("res://ui/character/equip_slot_view.gd")
 const TIP_SCENE := preload("res://scenes/ui/ItemTooltip.tscn")
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
 const SlotFactory := preload("res://ui/item_slot_factory.gd")
+const Motion := preload("res://ui/theme/panel_motion.gd")
 
 const LEFT_SLOTS := ["capacete", "armadura", "cinto", "luvas", "botas"]
 const RIGHT_SLOTS := ["arma", "secundaria", "colar", "anel", "pulseira"]
@@ -144,7 +145,7 @@ func _build() -> void:
 	shell.name = "Shell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 18
-	shell.offset_top = 12
+	shell.offset_top = 64
 	shell.offset_right = -18
 	shell.offset_bottom = -12
 	shell.add_theme_stylebox_override("panel", Style.panel_box(0.82))
@@ -770,6 +771,8 @@ func _do_equip() -> bool:
 		return false
 	if not Data.can_equip_api(self):
 		_status.text = "TODO: sem ItemEquip.equip_from_inventory — preview apenas, save intacto."
+		Motion.pulse(_equip_btn, false)
+		Motion.flash_label(_status, false)
 		return false
 	var slot := _selected_item.slot if _selected_item.slot != "" else _selected_slot
 	if not Data.slots_match(slot, _selected_slot) and _selected_item.slot != "":
@@ -777,6 +780,11 @@ func _do_equip() -> bool:
 		return false
 	var ok := bool(get_node("/root/ItemEquip").call("equip_from_inventory", _selected_inv, slot))
 	_status.text = "Item equipado." if ok else "Não foi possível equipar."
+	Motion.pulse(_equip_btn, ok)
+	Motion.flash_label(_status, ok)
+	var slot_view := _slot_views.get(_selected_slot) as Control
+	if slot_view != null:
+		Motion.pulse(slot_view, ok)
 	_selected_inv = -1
 	_selected_item = null
 	_refresh()

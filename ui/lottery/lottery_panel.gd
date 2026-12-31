@@ -177,7 +177,7 @@ func _build() -> void:
 	shell.name = "LotteryShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 20
-	shell.offset_top = 12
+	shell.offset_top = 64
 	shell.offset_right = -20
 	shell.offset_bottom = -12
 	ThemeKit.style_panel(shell)
@@ -519,8 +519,8 @@ func _run_spins(amount: int, animate: bool) -> Dictionary:
 		if session_history.size() > 16:
 			session_history.resize(16)
 		_show_prize(last_prize())
+		_play_jackpot_flash()
 		if str(last_prize().get("item", "")) == "jackpot":
-			_play_jackpot_flash()
 			if _banner != null:
 				_banner.text = "JACKPOT! %s" % str(last_prize().get("resumo", ""))
 				_banner.add_theme_color_override("font_color", ThemeKit.GOLD_BRIGHT)

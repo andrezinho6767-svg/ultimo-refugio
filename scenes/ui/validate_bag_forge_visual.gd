@@ -63,8 +63,9 @@ func _run() -> void:
 	await _wait(18)
 	ThemeBoot.ensure(self)
 	await _wait(4)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Bag.tscn"), "Lobby abre a Mochila")
-	_check_bag(current_scene)
+	var bag_overlay := current_scene.find_child("BagOverlay", true, false) if current_scene != null else null
+	check(bag_overlay != null, "Lobby abre a Mochila")
+	_check_bag(bag_overlay)
 
 	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
 	await _wait(12)

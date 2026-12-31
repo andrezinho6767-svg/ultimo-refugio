@@ -1,0 +1,8 @@
+{
+  "asas": {
+    "basicas": {"nome": "Asas Básicas", "bonus": {"vel": 0.05, "atk": 0.02}},
+    "fogo": {"nome": "Asas de Fogo", "bonus": {"atk": 0.08}},
+    "gelo": {"nome": "Asas de Gelo", "bonus": {"def": 0.06}},
+    "sagradas": {"nome": "Asas Sagradas", "bonus": {"hp": 0.10}}
+  }
+}

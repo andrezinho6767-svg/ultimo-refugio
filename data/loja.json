@@ -1,0 +1,8 @@
+{
+  "itens": {
+    "pedra_1": {"nome": "Pedra +1", "preco": {"ouro": 100}, "quantidade": 1},
+    "frag": {"nome": "Fragmento", "preco": {"cristais": 5}, "quantidade": 1},
+    "broca": {"nome": "Broca Estelar", "preco": {"jade": 10}, "quantidade": 1},
+    "essencia": {"nome": "Essência", "preco": {"jade": 20}, "quantidade": 1}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "arquivos": [
+    "materials.json",
+    "itens_avancados.json",
+    "raridades.json",
+    "gemas.json",
+    "lobby_abas.json",
+    "compose.json",
+    "evolucao.json",
+    "quebra.json",
+    "trajes.json",
+    "habilidades.json",
+    "loteria.json",
+    "passe_batalha.json",
+    "conquistas.json",
+    "login_diario.json",
+    "loja.json",
+    "energia.json",
+    "modos.json",
+    "fragmentos.json",
+    "estrelas.json",
+    "cronicas.json"
+  ]
+}

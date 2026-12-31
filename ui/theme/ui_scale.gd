@@ -37,7 +37,7 @@ static func apply_fonts(node: Node) -> void:
 
 static func slot_style(border: Color, selected: bool = false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.09, 0.13, 0.72)
+	sb.bg_color = Color(0.08, 0.09, 0.13, 0.30)
 	sb.border_color = Color(1.0, 0.90, 0.55, 0.95) if selected else border
 	sb.set_border_width_all(3 if selected else 2)
 	sb.set_corner_radius_all(8)

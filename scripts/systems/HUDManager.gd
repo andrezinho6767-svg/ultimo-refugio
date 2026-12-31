@@ -9,6 +9,42 @@ func _ready() -> void:
 	for n in LEGACY_NODES:
 		if has_node(n):
 			get_node(n).visible = false
+	_add_inventory_buttons()
+
+
+func _add_inventory_buttons() -> void:
+	if has_node("MochilaBtn"):
+		return
+	var bag := Button.new()
+	bag.name = "MochilaBtn"
+	bag.text = "Mochila"
+	bag.position = Vector2(1080, 16)
+	bag.custom_minimum_size = Vector2(88, 32)
+	bag.pressed.connect(_open_bag)
+	add_child(bag)
+	var forge := Button.new()
+	forge.name = "ForjaBtn"
+	forge.text = "Forja"
+	forge.position = Vector2(1176, 16)
+	forge.custom_minimum_size = Vector2(80, 32)
+	forge.pressed.connect(_open_forge)
+	add_child(forge)
+
+
+func _open_bag() -> void:
+	var flow := get_node_or_null("/root/GameFlow")
+	if flow != null and flow.has_method("open_daily_from"):
+		flow.open_daily_from("res://scenes/lobby/Lobby.tscn")
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/ui/Bag.tscn")
+
+
+func _open_forge() -> void:
+	var flow := get_node_or_null("/root/GameFlow")
+	if flow != null and flow.has_method("open_daily_from"):
+		flow.open_daily_from("res://scenes/lobby/Lobby.tscn")
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/forge/Forge.tscn")
 
 
 func _process(_delta: float) -> void:

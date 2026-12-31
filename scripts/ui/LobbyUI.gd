@@ -30,7 +30,7 @@ func _setup_fonts() -> void:
 
 func _setup_floating_icons() -> void:
 	var icon_data = [
-		{"nome": "Bolsa", "cena": "res://scenes/ui/Bag.tscn", "pos": Vector2(-180, -60)},
+		{"nome": "Mochila", "cena": "res://scenes/ui/Bag.tscn", "pos": Vector2(-180, -60)},
 		{"nome": "Forja", "cena": "res://scenes/forge/Forge.tscn", "pos": Vector2(180, -60)},
 		{"nome": "Equipar", "cena": "res://scenes/ui/Equipment.tscn", "pos": Vector2(-140, 80)},
 		{"nome": "Loja", "cena": "res://scenes/ui/Shop.tscn", "pos": Vector2(140, 80)},

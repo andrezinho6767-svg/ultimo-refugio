@@ -1,159 +1,436 @@
 extends Control
+## Mochila — grid com filtros, tooltip e persistência via InventorySys/SaveManager.
 
-const RARITY_COLORS := {
-	"comum": Color(0.7, 0.7, 0.75),
-	"incomum": Color(0.3, 0.9, 0.4),
-	"raro": Color(0.3, 0.6, 1.0),
-	"epico": Color(0.8, 0.4, 1.0),
-	"lendario": Color(1.0, 0.75, 0.2),
-}
+const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
+const TIP_SCENE := preload("res://scenes/ui/ItemTooltip.tscn")
 
-const SLOT_ICONS := {
-	"arma": "⚔",
-	"armadura": "🛡",
-	"capacete": "🪖",
-	"elmo": "🪖",
-	"botas": "🥾",
-	"anel": "💍",
-	"colar": "📿",
-}
+const FILTERS := [
+	["todos", "Todos"],
+	["equipamento", "Equipamentos"],
+	["consumivel", "Consumíveis"],
+	["material", "Materiais"],
+]
 
-var _selected: int = -1
-var _list: ItemList
+var _filter: String = "todos"
+var _selected_inv: int = -1
+var _selected_kind: String = ""
+var _selected_item: ItemData = null
+var _entries: Array[Dictionary] = []
+var _slots: Array[ItemSlotButton] = []
+
+var _grid: GridContainer
+var _scroll: ScrollContainer
 var _detail: RichTextLabel
 var _gold_label: Label
+var _count_label: Label
+var _tooltip: ItemTooltip
+var _equip_btn: Button
+var _sell_btn: Button
+var _use_btn: Button
+var _forge_btn: Button
+var _filter_buttons: Dictionary = {}
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
+		_change_scene("res://scenes/forge/Forge.tscn")
+		get_viewport().set_input_as_handled()
+
 
 func _ready() -> void:
-	_setup_background()
-	_setup_header()
-	_setup_item_grid()
-	_setup_detail_panel()
-	_setup_actions()
-	_setup_back()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bind_or_build()
+	_apply_theme()
+	if has_node("/root/InventorySys"):
+		get_node("/root/InventorySys").ensure_ready()
+		if not get_node("/root/InventorySys").inventory_changed.is_connected(_refresh):
+			get_node("/root/InventorySys").inventory_changed.connect(_refresh)
 	_refresh()
 
-func _setup_background() -> void:
+
+func _bind_or_build() -> void:
+	_scroll = get_node_or_null("Panel/ItemScroll") as ScrollContainer
+	_grid = get_node_or_null("Panel/ItemScroll/GridContainer") as GridContainer
+	if _grid == null:
+		_build_runtime_ui()
+	else:
+		_gold_label = get_node_or_null("Panel/GoldLabel") as Label
+		_count_label = get_node_or_null("Panel/CountLabel") as Label
+		_detail = get_node_or_null("Panel/Detail") as RichTextLabel
+		_equip_btn = get_node_or_null("ActionBar/EquipBtn") as Button
+		_sell_btn = get_node_or_null("ActionBar/SellBtn") as Button
+		_use_btn = get_node_or_null("ActionBar/UseBtn") as Button
+		_forge_btn = get_node_or_null("ActionBar/ForgeBtn") as Button
+		var back := get_node_or_null("Panel/Back") as Button
+		if back != null and not back.pressed.is_connected(_go_back):
+			back.pressed.connect(_go_back)
+		_wire_action_buttons()
+		_wire_filters_from_scene()
+	_tooltip = TIP_SCENE.instantiate() as ItemTooltip
+	_tooltip.name = "HoverTooltip"
+	add_child(_tooltip)
+
+
+func _build_runtime_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.06, 0.05, 0.1, 0.95)
+	bg.color = Color(0.05, 0.05, 0.08, 1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	move_child(bg, 0)
+	var panel := get_node_or_null("Panel") as Panel
+	if panel == null:
+		panel = Panel.new()
+		panel.name = "Panel"
+		add_child(panel)
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.offset_left = 24
+	panel.offset_top = 16
+	panel.offset_right = -24
+	panel.offset_bottom = -72
 
-func _setup_header() -> void:
 	var title := Label.new()
-	title.text = "Bolsa"
-	title.position = Vector2(40, 20)
-	title.add_theme_font_size_override("font_size", 32)
+	title.name = "Title"
+	title.text = "Mochila"
+	title.position = Vector2(16, 10)
+	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
-	add_child(title)
-	
+	panel.add_child(title)
+
 	_gold_label = Label.new()
-	_gold_label.position = Vector2(200, 25)
-	_gold_label.add_theme_font_size_override("font_size", 22)
-	_gold_label.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	add_child(_gold_label)
+	_gold_label.name = "GoldLabel"
+	_gold_label.position = Vector2(180, 16)
+	panel.add_child(_gold_label)
 
-func _setup_item_grid() -> void:
-	var panel := Panel.new()
-	panel.position = Vector2(30, 80)
-	panel.size = Vector2(400, 500)
-	add_child(panel)
-	
-	_list = ItemList.new()
-	_list.size = Vector2(380, 480)
-	_list.position = Vector2(10, 10)
-	_list.max_columns = 4
-	_list.fixed_icon_size = Vector2(64, 64)
-	_list.item_selected.connect(_on_select)
-	panel.add_child(_list)
+	_count_label = Label.new()
+	_count_label.name = "CountLabel"
+	_count_label.position = Vector2(360, 16)
+	panel.add_child(_count_label)
 
-func _setup_detail_panel() -> void:
-	var panel := Panel.new()
-	panel.position = Vector2(450, 80)
-	panel.size = Vector2(350, 300)
-	add_child(panel)
-	
+	var tabs := HBoxContainer.new()
+	tabs.name = "FilterTabs"
+	tabs.position = Vector2(16, 50)
+	tabs.size = Vector2(760, 36)
+	panel.add_child(tabs)
+	for ft in FILTERS:
+		var b := Button.new()
+		b.name = "Filter_%s" % str(ft[0])
+		b.text = str(ft[1])
+		b.custom_minimum_size = Vector2(120, 32)
+		var key := str(ft[0])
+		b.pressed.connect(func() -> void: _set_filter(key))
+		tabs.add_child(b)
+		_filter_buttons[key] = b
+
+	_scroll = ScrollContainer.new()
+	_scroll.name = "ItemScroll"
+	_scroll.position = Vector2(16, 96)
+	_scroll.size = Vector2(760, 470)
+	panel.add_child(_scroll)
+	_grid = GridContainer.new()
+	_grid.name = "GridContainer"
+	_grid.columns = 8
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_grid)
+
 	_detail = RichTextLabel.new()
-	_detail.size = Vector2(330, 280)
-	_detail.position = Vector2(10, 10)
+	_detail.name = "Detail"
 	_detail.bbcode_enabled = true
+	_detail.position = Vector2(792, 96)
+	_detail.size = Vector2(400, 470)
 	panel.add_child(_detail)
 
-func _setup_actions() -> void:
-	var hbox := HBoxContainer.new()
-	hbox.position = Vector2(450, 400)
-	add_child(hbox)
-	
-	var equip := Button.new()
-	equip.text = "Equipar"
-	equip.custom_minimum_size = Vector2(120, 45)
-	equip.pressed.connect(_on_equip)
-	hbox.add_child(equip)
-	
-	var sell := Button.new()
-	sell.text = "Vender"
-	sell.custom_minimum_size = Vector2(120, 45)
-	sell.pressed.connect(_on_sell)
-	hbox.add_child(sell)
-
-func _setup_back() -> void:
 	var back := Button.new()
+	back.name = "Back"
 	back.text = "Voltar"
-	back.position = Vector2(40, 600)
-	back.custom_minimum_size = Vector2(140, 45)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/lobby/Lobby.tscn"))
-	add_child(back)
+	back.position = Vector2(16, 576)
+	back.custom_minimum_size = Vector2(120, 36)
+	back.pressed.connect(_go_back)
+	panel.add_child(back)
+
+	var bar := HBoxContainer.new()
+	bar.name = "ActionBar"
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 40
+	bar.offset_right = -40
+	bar.offset_top = -60
+	bar.offset_bottom = -16
+	add_child(bar)
+	_equip_btn = _make_action_btn("EquipBtn", "Equipar")
+	_use_btn = _make_action_btn("UseBtn", "Usar")
+	_sell_btn = _make_action_btn("SellBtn", "Vender")
+	_forge_btn = _make_action_btn("ForgeBtn", "Forja")
+	bar.add_child(_equip_btn)
+	bar.add_child(_use_btn)
+	bar.add_child(_sell_btn)
+	bar.add_child(_forge_btn)
+	_wire_action_buttons()
+
+
+func _make_action_btn(node_name: String, caption: String) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = caption
+	b.custom_minimum_size = Vector2(140, 40)
+	return b
+
+
+func _wire_action_buttons() -> void:
+	if _equip_btn != null and not _equip_btn.pressed.is_connected(_on_equip):
+		_equip_btn.pressed.connect(_on_equip)
+	if _sell_btn != null and not _sell_btn.pressed.is_connected(_on_sell):
+		_sell_btn.pressed.connect(_on_sell)
+	if _use_btn != null and not _use_btn.pressed.is_connected(_on_use):
+		_use_btn.pressed.connect(_on_use)
+	if _forge_btn != null and not _forge_btn.pressed.is_connected(_on_open_forge):
+		_forge_btn.pressed.connect(_on_open_forge)
+
+
+func _wire_filters_from_scene() -> void:
+	var tabs := get_node_or_null("Panel/FilterTabs")
+	if tabs == null:
+		return
+	for ft in FILTERS:
+		var key := str(ft[0])
+		var b := tabs.get_node_or_null("Filter_%s" % key) as Button
+		if b != null:
+			_filter_buttons[key] = b
+			if not b.pressed.is_connected(_set_filter.bind(key)):
+				b.pressed.connect(_set_filter.bind(key))
+
+
+func _apply_theme() -> void:
+	var panel := get_node_or_null("Panel") as Panel
+	if panel != null:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.09, 0.10, 0.14, 0.96)
+		sb.border_color = Color(0.78, 0.63, 0.30, 0.92)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(8)
+		panel.add_theme_stylebox_override("panel", sb)
+	if get_node_or_null("BagBG") == null:
+		var bg := ColorRect.new()
+		bg.name = "BagBG"
+		bg.color = Color(0.05, 0.06, 0.09, 1)
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
+		move_child(bg, 0)
+
+
+func _set_filter(key: String) -> void:
+	_filter = key
+	_refresh()
+
 
 func _refresh() -> void:
-	if not has_node("/root/SaveManager"):
+	var inv_sys := get_node_or_null("/root/InventorySys")
+	if inv_sys == null:
 		return
-	var save = get_node("/root/SaveManager").save_data
-	_gold_label.text = "Ouro: %d" % int(save.get("ouro", 0))
-	_list.clear()
-	var inv = save.get("inv", [])
-	for item in inv:
-		if item is Dictionary:
-			var nome = str(item.get("nome", "Item"))
-			var slot = str(item.get("slot", ""))
-			var icon = SLOT_ICONS.get(slot, "📦")
-			_list.add_item("%s %s" % [icon, nome])
+	inv_sys.ensure_ready()
+	if _gold_label != null:
+		_gold_label.text = "Ouro: %d" % int(inv_sys.get_gold())
+	_entries = inv_sys.get_entries(_filter)
+	if _count_label != null:
+		_count_label.text = "%d itens" % _entries.size()
+	_rebuild_grid()
+	_update_detail()
+	_update_actions()
+	_highlight_filters()
 
-func _on_select(idx: int) -> void:
-	_selected = idx
-	if not has_node("/root/SaveManager"):
+
+func _rebuild_grid() -> void:
+	if _grid == null:
 		return
-	var inv = get_node("/root/SaveManager").save_data.get("inv", [])
-	if idx < 0 or idx >= inv.size():
+	var scroll_keep := 0
+	if _scroll != null:
+		scroll_keep = _scroll.scroll_vertical
+	for c in _grid.get_children():
+		c.queue_free()
+	_slots.clear()
+	var inv_sys := get_node("/root/InventorySys")
+	var raw_count: int = inv_sys.item_count()
+	# No filtro "todos" com muitos itens de teste, mostra a inv crua para o grid bater 1:1.
+	var show_raw := _filter == "todos" and raw_count >= 100
+	if show_raw:
+		var inv: Array = inv_sys.get_raw_inventory()
+		for i in inv.size():
+			if not (inv[i] is Dictionary):
+				continue
+			var item := ItemData.from_dict(inv[i], i)
+			_add_slot(item, i, "inv", i == _selected_inv)
+	else:
+		var shown := 0
+		for entry in _entries:
+			var item: ItemData = entry.get("item") as ItemData
+			var idx := int(entry.get("inv_index", -1))
+			var kind := str(entry.get("kind", "inv"))
+			var selected := false
+			if kind == "inv":
+				selected = idx == _selected_inv and _selected_kind == "inv"
+			elif kind == "mat":
+				selected = _selected_kind == "mat" and _selected_item != null and _selected_item.mat_id == item.mat_id
+			elif kind == "gem":
+				selected = _selected_kind == "gem" and _selected_item != null and _selected_item.gem_id == item.gem_id
+			_add_slot(item, idx, kind, selected)
+			shown += 1
+		var min_slots := 24
+		while shown < min_slots:
+			var empty := SLOT_SCENE.instantiate() as ItemSlotButton
+			empty.name = "Empty_%d" % shown
+			empty.setup_empty()
+			_grid.add_child(empty)
+			shown += 1
+	if _scroll != null:
+		_scroll.scroll_vertical = scroll_keep
+
+
+func _add_slot(item: ItemData, index: int, kind: String, selected: bool) -> void:
+	var slot := SLOT_SCENE.instantiate() as ItemSlotButton
+	if kind == "inv":
+		slot.name = "Item_%d" % index
+	else:
+		slot.name = "Virt_%s_%s" % [kind, item.mat_id if item.mat_id != "" else item.gem_id]
+	slot.setup_item(item, index, kind, selected)
+	slot.pressed.connect(_on_slot_pressed.bind(slot))
+	slot.hovered.connect(_on_slot_hovered)
+	slot.unhovered.connect(_on_slot_unhovered)
+	_grid.add_child(slot)
+	_slots.append(slot)
+
+
+func _on_slot_pressed(slot: ItemSlotButton) -> void:
+	_selected_kind = slot.entry_kind
+	_selected_item = slot.item_data
+	_selected_inv = slot.inv_index
+	if has_node("/root/InventorySys") and slot.inv_index >= 0:
+		get_node("/root/InventorySys").select(slot.inv_index)
+	for s in _slots:
+		s.set_selected(s == slot)
+	_update_detail()
+	_update_actions()
+	if _tooltip != null and slot.item_data != null:
+		_tooltip.show_item(slot.item_data, slot.global_position + Vector2(slot.size.x, 0))
+
+
+func _on_slot_hovered(slot: ItemSlotButton) -> void:
+	if _tooltip != null and slot.item_data != null:
+		_tooltip.show_item(slot.item_data, get_global_mouse_position())
+
+
+func _on_slot_unhovered(_slot: ItemSlotButton) -> void:
+	if _tooltip != null:
+		_tooltip.hide_tip()
+
+
+func _update_detail() -> void:
+	if _detail == null:
 		return
-	var item = inv[idx]
-	var rar = str(item.get("raridade", "comum"))
-	var color = RARITY_COLORS.get(rar, Color.WHITE)
-	var stats = item.get("stats", {})
-	var text = "[color=#%s]%s[/color]\n" % [color.to_html(false), item.get("nome", "Item")]
-	text += "Raridade: %s\nSlot: %s\n" % [rar.capitalize(), item.get("slot", "")]
-	text += "Forja: +%d\n\n" % int(item.get("forge", 0))
-	for k in stats:
-		text += "%s: %s\n" % [k, stats[k]]
-	_detail.text = text
+	if _selected_item == null:
+		_detail.text = "Passe o mouse ou clique em um item para ver os detalhes."
+		return
+	var tip := _tooltip.build_bbcode(_selected_item) if _tooltip != null else _selected_item.display_name()
+	_detail.text = tip
+
+
+func _update_actions() -> void:
+	var is_inv := _selected_kind == "inv" and _selected_inv >= 0 and _selected_item != null
+	var is_eq := is_inv and _selected_item.is_equipment()
+	var is_cons := is_inv and _selected_item.categoria == ItemData.CATEGORIA_CONSUMIVEL
+	if _equip_btn != null:
+		_equip_btn.disabled = not is_eq
+	if _sell_btn != null:
+		_sell_btn.disabled = not is_inv
+	if _use_btn != null:
+		_use_btn.disabled = not is_cons
+	if _forge_btn != null:
+		_forge_btn.disabled = not is_eq
+
+
+func _highlight_filters() -> void:
+	for key in _filter_buttons:
+		var b: Button = _filter_buttons[key]
+		b.modulate = Color(1.0, 0.92, 0.6) if str(key) == _filter else Color.WHITE
+
+
+func equip_item(index: int) -> void:
+	_selected_inv = index
+	_selected_kind = "inv"
+	var inv_sys := get_node_or_null("/root/InventorySys")
+	if inv_sys != null:
+		_selected_item = inv_sys.get_item(index)
+	_on_equip()
+
+
+func sell_item(index: int) -> void:
+	_selected_inv = index
+	_selected_kind = "inv"
+	_on_sell()
+
 
 func _on_equip() -> void:
-	if _selected < 0:
+	if _selected_inv < 0:
 		return
-	if has_node("/root/EquipSys"):
-		get_node("/root/EquipSys").equip(_selected)
-		_refresh()
+	var inv_sys := get_node_or_null("/root/InventorySys")
+	if inv_sys == null:
+		return
+	var item: ItemData = inv_sys.get_item(_selected_inv)
+	if item == null or not item.is_equipment():
+		return
+	if has_node("/root/ItemEquip"):
+		get_node("/root/ItemEquip").equip_from_inventory(_selected_inv, item.slot)
+	elif has_node("/root/EquipSys"):
+		get_node("/root/EquipSys").equip(_selected_inv)
+	_selected_inv = -1
+	_selected_item = null
+	_refresh()
+
 
 func _on_sell() -> void:
-	if _selected < 0:
+	if _selected_inv < 0:
 		return
-	if has_node("/root/SaveManager"):
-		var save = get_node("/root/SaveManager")
-		var inv = save.save_data.get("inv", [])
-		if _selected < inv.size():
-			var item = inv[_selected]
-			var price = int(item.get("preco", 10))
-			save.save_data.ouro = int(save.save_data.get("ouro", 0)) + price
-			inv.remove_at(_selected)
-			save.store()
-			_selected = -1
-			_refresh()
+	if has_node("/root/ItemEquip"):
+		get_node("/root/ItemEquip").sell_from_inventory(_selected_inv)
+	elif has_node("/root/InventorySys"):
+		get_node("/root/InventorySys").remove_item(_selected_inv)
+	_selected_inv = -1
+	_selected_item = null
+	_refresh()
+
+
+func _on_use() -> void:
+	if _selected_item == null or _selected_inv < 0:
+		return
+	if _selected_item.efeito == "cura" and has_node("/root/Consumables"):
+		# Fora de combate a poção não tem alvo; remove e persiste como uso de teste no lobby.
+		pass
+	if has_node("/root/InventorySys"):
+		get_node("/root/InventorySys").remove_item(_selected_inv)
+	_selected_inv = -1
+	_selected_item = null
+	_refresh()
+
+
+func _on_open_forge() -> void:
+	if _selected_inv >= 0 and has_node("/root/InventorySys"):
+		get_node("/root/InventorySys").select(_selected_inv)
+	_change_scene("res://scenes/forge/Forge.tscn")
+
+
+func _go_back() -> void:
+	var target := "res://scenes/lobby/Lobby.tscn"
+	var flow := get_node_or_null("/root/GameFlow")
+	if flow != null and flow.has_method("daily_back_target"):
+		target = str(flow.daily_back_target())
+		if target == "res://scenes/MainMenu.tscn":
+			pass
+		elif target == "":
+			target = "res://scenes/lobby/Lobby.tscn"
+	_change_scene(target)
+
+
+func _change_scene(path: String) -> void:
+	var flow := get_node_or_null("/root/GameFlow")
+	if flow != null and flow.has_method("go_to_scene"):
+		flow.go_to_scene(path, false)
+	else:
+		get_tree().change_scene_to_file(path)

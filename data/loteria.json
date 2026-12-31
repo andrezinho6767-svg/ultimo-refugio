@@ -1,0 +1,10 @@
+{
+  "custo_por_sorteio": {"cristais": 10},
+  "premios": [
+    {"peso": 40, "tipo": "ouro", "qtd": 50},
+    {"peso": 25, "tipo": "frag", "qtd": 1},
+    {"peso": 15, "tipo": "pedra", "qtd": 1},
+    {"peso": 10, "tipo": "jade", "qtd": 1},
+    {"peso": 10, "tipo": "nada", "qtd": 0}
+  ]
+}

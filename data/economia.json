@@ -1,0 +1,347 @@
+{
+  "versao": "v99",
+  "descricao": "Economia e moedas do mapa v99. Valores sem tabela original no repositório estão marcados como escolhidos para o dono validar.",
+  "historico_max": 100,
+  "aliases": {
+    "gold": "ouro",
+    "Ouro": "ouro",
+    "cristal": "cristais",
+    "Cristais": "cristais",
+    "Jade": "jade",
+    "esp": "pontos_espirituais",
+    "espirituais": "pontos_espirituais",
+    "pontos espirituais": "pontos_espirituais",
+    "fragmento": "frag",
+    "fragmento_espiritual": "frag",
+    "essencia_celestial": "essencia",
+    "Essência Celestial": "essencia",
+    "pontos_batalha": "pb",
+    "Pontos de Batalha": "pb",
+    "fragmento_menor": "frag_menor",
+    "fragmento_medio": "frag_medio",
+    "fragmento_maior": "frag_maior"
+  },
+  "moedas": {
+    "ouro": {
+      "id": "ouro",
+      "nome": "Ouro",
+      "premium": false,
+      "inicial": 300,
+      "min": 0,
+      "max": 999999999,
+      "persistencia": {"tipo": "topo", "chave": "ouro"},
+      "descricao": "Moeda comum de combate, missões e loja. Espelhada em save.ouro."
+    },
+    "cristais": {
+      "id": "cristais",
+      "nome": "Cristais",
+      "premium": false,
+      "inicial": 20,
+      "min": 0,
+      "max": 9999999,
+      "persistencia": {"tipo": "topo", "chave": "cristais", "espelho_mat": true},
+      "descricao": "Moeda de drop e recompensa diária/semanal. Espelhada em save.cristais."
+    },
+    "jade": {
+      "id": "jade",
+      "nome": "Jade",
+      "premium": true,
+      "inicial": 50,
+      "min": 0,
+      "max": 999999,
+      "persistencia": {"tipo": "topo", "chave": "jade", "espelho_mat": true},
+      "descricao": "Moeda premium. Usada no polimento v99. Espelhada em save.jade."
+    },
+    "pontos_espirituais": {
+      "id": "pontos_espirituais",
+      "nome": "Pontos Espirituais",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 9999999,
+      "persistencia": {"tipo": "topo", "chave": "esp"},
+      "descricao": "Moeda espiritual. Persistida no campo legado save.esp."
+    },
+    "frag": {
+      "id": "frag",
+      "nome": "Fragmento Espiritual",
+      "premium": false,
+      "inicial": 10,
+      "min": 0,
+      "max": 999999,
+      "persistencia": {"tipo": "mat", "chave": "frag"},
+      "descricao": "Material/moeda de qualidade e forja espiritual. Mesmo id do save.mat.frag."
+    },
+    "frag_menor": {
+      "id": "frag_menor",
+      "nome": "Fragmento de Item Menor",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 999999,
+      "persistencia": {"tipo": "mat", "chave": "frag_menor"},
+      "descricao": "Fragmento de item v99 (PR #4). Conversão 3→1 para médio."
+    },
+    "frag_medio": {
+      "id": "frag_medio",
+      "nome": "Fragmento de Item Médio",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 999999,
+      "persistencia": {"tipo": "mat", "chave": "frag_medio"},
+      "descricao": "Fragmento de item v99 (PR #4). Conversão 3→1 para maior."
+    },
+    "frag_maior": {
+      "id": "frag_maior",
+      "nome": "Fragmento de Item Maior",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 999999,
+      "persistencia": {"tipo": "mat", "chave": "frag_maior"},
+      "descricao": "Fragmento de item v99 usado em grau, compose e evolução."
+    },
+    "essencia": {
+      "id": "essencia",
+      "nome": "Essência Celestial",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 99999,
+      "persistencia": {"tipo": "mat", "chave": "essencia"},
+      "descricao": "Material raro de evolução divina/espiritual. Mesmo id do save.mat.essencia."
+    },
+    "pb": {
+      "id": "pb",
+      "nome": "Pontos de Batalha",
+      "premium": false,
+      "inicial": 0,
+      "min": 0,
+      "max": 9999999,
+      "persistencia": {"tipo": "topo", "chave": "pb", "espelho_mat": true},
+      "descricao": "Moeda de ranking. Espelhada em save.pb."
+    }
+  },
+  "conversoes": [
+    {
+      "id": "jade_para_ouro",
+      "de": "jade",
+      "para": "ouro",
+      "precisa": 1,
+      "produz": 100,
+      "limite_diario": 20,
+      "nota": "escolhido — Jade premium não volta a partir de Ouro"
+    },
+    {
+      "id": "jade_para_cristais",
+      "de": "jade",
+      "para": "cristais",
+      "precisa": 1,
+      "produz": 5,
+      "limite_diario": 20,
+      "nota": "escolhido"
+    },
+    {
+      "id": "cristais_para_ouro",
+      "de": "cristais",
+      "para": "ouro",
+      "precisa": 1,
+      "produz": 10,
+      "limite_diario": 50,
+      "nota": "escolhido"
+    },
+    {
+      "id": "pontos_espirituais_para_ouro",
+      "de": "pontos_espirituais",
+      "para": "ouro",
+      "precisa": 10,
+      "produz": 25,
+      "limite_diario": 200,
+      "nota": "escolhido"
+    },
+    {
+      "id": "frag_menor_para_medio",
+      "de": "frag_menor",
+      "para": "frag_medio",
+      "precisa": 3,
+      "produz": 1,
+      "limite_diario": 0,
+      "nota": "taxa do PR #4 (itens_avancados.json)"
+    },
+    {
+      "id": "frag_medio_para_maior",
+      "de": "frag_medio",
+      "para": "frag_maior",
+      "precisa": 3,
+      "produz": 1,
+      "limite_diario": 0,
+      "nota": "taxa do PR #4 (itens_avancados.json)"
+    },
+    {
+      "id": "frag_para_menor",
+      "de": "frag",
+      "para": "frag_menor",
+      "precisa": 5,
+      "produz": 1,
+      "limite_diario": 10,
+      "nota": "escolhido — ponte entre Fragmento Espiritual legado e fragmentos de item"
+    },
+    {
+      "id": "pb_para_ouro",
+      "de": "pb",
+      "para": "ouro",
+      "precisa": 10,
+      "produz": 50,
+      "limite_diario": 100,
+      "nota": "escolhido"
+    }
+  ],
+  "loja": {
+    "reset_diario": "00:00 horário local",
+    "reset_semanal": "segunda-feira 00:00 horário local",
+    "itens": [
+      {
+        "id": "pocao_vida",
+        "nome": "Poção de Vida",
+        "precos": {"ouro": 35},
+        "limite": {"periodo": "dia", "qtd": 20},
+        "entrega": {"tipo": "consumivel", "efeito": "cura", "valor": 60, "nome": "Poção de Vida"}
+      },
+      {
+        "id": "pocao_mana",
+        "nome": "Poção de Mana",
+        "precos": {"ouro": 30},
+        "limite": {"periodo": "dia", "qtd": 20},
+        "entrega": {"tipo": "consumivel", "efeito": "energia", "valor": 35, "nome": "Poção de Mana"}
+      },
+      {
+        "id": "pedra",
+        "nome": "Pedra +1",
+        "precos": {"ouro": 80},
+        "limite": {"periodo": "dia", "qtd": 30},
+        "entrega": {"tipo": "material", "id": "pedra", "qtd": 1}
+      },
+      {
+        "id": "frag",
+        "nome": "Fragmento Espiritual",
+        "precos": {"ouro": 180},
+        "limite": {"periodo": "dia", "qtd": 10},
+        "entrega": {"tipo": "moeda", "id": "frag", "qtd": 1}
+      },
+      {
+        "id": "broca",
+        "nome": "Broca Estelar",
+        "precos": {"ouro": 400},
+        "limite": {"periodo": "dia", "qtd": 3},
+        "entrega": {"tipo": "material", "id": "broca", "qtd": 1}
+      },
+      {
+        "id": "perola",
+        "nome": "Pérola do Dragão",
+        "precos": {"ouro": 420},
+        "limite": {"periodo": "dia", "qtd": 2},
+        "entrega": {"tipo": "material", "id": "perola", "qtd": 1}
+      },
+      {
+        "id": "selo",
+        "nome": "Selo Sagrado",
+        "precos": {"jade": 15},
+        "limite": {"periodo": "dia", "qtd": 2},
+        "entrega": {"tipo": "material", "id": "selo", "qtd": 1}
+      },
+      {
+        "id": "essencia",
+        "nome": "Essência Celestial",
+        "precos": {"jade": 40},
+        "limite": {"periodo": "dia", "qtd": 1},
+        "entrega": {"tipo": "moeda", "id": "essencia", "qtd": 1}
+      },
+      {
+        "id": "frag_menor",
+        "nome": "Fragmento de Item Menor",
+        "precos": {"ouro": 50},
+        "limite": {"periodo": "dia", "qtd": 20},
+        "entrega": {"tipo": "moeda", "id": "frag_menor", "qtd": 1}
+      },
+      {
+        "id": "frag_medio",
+        "nome": "Fragmento de Item Médio",
+        "precos": {"cristais": 25},
+        "limite": {"periodo": "dia", "qtd": 8},
+        "entrega": {"tipo": "moeda", "id": "frag_medio", "qtd": 1}
+      },
+      {
+        "id": "frag_maior",
+        "nome": "Fragmento de Item Maior",
+        "precos": {"jade": 80},
+        "limite": {"periodo": "semana", "qtd": 2},
+        "entrega": {"tipo": "moeda", "id": "frag_maior", "qtd": 1}
+      },
+      {
+        "id": "pedra_encaixada",
+        "nome": "Pedra Encaixada",
+        "precos": {"jade": 25},
+        "limite": {"periodo": "semana", "qtd": 5},
+        "entrega": {"tipo": "material", "id": "pedra_encaixada", "qtd": 1}
+      },
+      {
+        "id": "pacote_cristais",
+        "nome": "Pacote de 50 Cristais",
+        "precos": {"jade": 10},
+        "limite": {"periodo": "dia", "qtd": 1},
+        "entrega": {"tipo": "moeda", "id": "cristais", "qtd": 50}
+      },
+      {
+        "id": "anel_ferro",
+        "nome": "Anel de Ferro",
+        "precos": {"ouro": 160},
+        "limite": {"periodo": "nenhum", "qtd": 0},
+        "entrega": {
+          "tipo": "equipamento",
+          "item": {"nome": "Anel de Ferro", "slot": "anel", "stats": {"atk": 8, "crit": 3}, "forge": 0, "raridade": "comum"}
+        }
+      },
+      {
+        "id": "colar_prata",
+        "nome": "Colar de Prata",
+        "precos": {"ouro": 200},
+        "limite": {"periodo": "nenhum", "qtd": 0},
+        "entrega": {
+          "tipo": "equipamento",
+          "item": {"nome": "Colar de Prata", "slot": "colar", "stats": {"vida": 35, "atk": 4}, "forge": 0, "raridade": "incomum"}
+        }
+      },
+      {
+        "id": "botas_couro",
+        "nome": "Botas de Couro",
+        "precos": {"ouro": 150},
+        "limite": {"periodo": "nenhum", "qtd": 0},
+        "entrega": {
+          "tipo": "equipamento",
+          "item": {"nome": "Botas de Couro", "slot": "botas", "stats": {"vel": 8, "def": 4}, "forge": 0, "raridade": "comum"}
+        }
+      },
+      {
+        "id": "lamina_crepusculo",
+        "nome": "Lâmina do Crepúsculo",
+        "precos": {"ouro": 280, "cristais": 5},
+        "limite": {"periodo": "semana", "qtd": 1},
+        "entrega": {
+          "tipo": "equipamento",
+          "item": {"nome": "Lâmina do Crepúsculo", "slot": "arma", "stats": {"atk": 16, "crit": 6}, "forge": 0, "raridade": "raro"}
+        }
+      },
+      {
+        "id": "couraca_aco",
+        "nome": "Couraça de Aço",
+        "precos": {"ouro": 260},
+        "limite": {"periodo": "semana", "qtd": 1},
+        "entrega": {
+          "tipo": "equipamento",
+          "item": {"nome": "Couraça de Aço", "slot": "armadura", "stats": {"def": 12, "vida": 55}, "forge": 0, "raridade": "raro"}
+        }
+      }
+    ]
+  }
+}

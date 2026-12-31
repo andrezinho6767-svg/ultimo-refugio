@@ -25,12 +25,17 @@ const DEFAULTS := {
 	"eq": {},
 	"inv": [],
 	"up": {},
-	"mat": {"pedra": 3, "perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0},
+	"mat": {
+		"pedra": 3, "perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0,
+		"frag_menor": 0, "frag_medio": 0, "frag_maior": 0, "pedra_encaixada": 0,
+		"jade": 50, "cristais": 20, "pb": 0,
+	},
 	"gem": {},
 	"torre": 0,
 	"fase": 1,
 	"pb": 0,
 	"esp": 0,
+	"economia": {},
 	"melhor_onda": 0,
 	"skills_desbloqueadas": {},
 	"fases_desbloqueadas": [1],
@@ -109,6 +114,7 @@ func load_save() -> void:
 	corrupt_detected = false
 	var data: Variant = _read_json(SAVE_PATH)
 	if data == null:
+		_sync_economy_after_load()
 		return
 	if data is Dictionary and data.has("__invalid__"):
 		corrupt_detected = true
@@ -126,6 +132,7 @@ func load_save() -> void:
 	loaded_from_disk = true
 	_migrate(orig_ver)
 	_sanitize()
+	_sync_economy_after_load()
 
 
 func _migrate(v: int) -> void:
@@ -177,13 +184,19 @@ func _sanitize() -> void:
 			save_data[key] = _dup(DEFAULTS[key])
 		elif typeof(DEFAULTS[key]) in [TYPE_DICTIONARY, TYPE_ARRAY] and typeof(save_data[key]) != typeof(DEFAULTS[key]):
 			save_data[key] = _dup(DEFAULTS[key])
-	for key in ["nivel", "level", "xp", "xp_prog", "ouro", "cristais", "jade", "energia", "melhor_onda", "fase"]:
-		if not (save_data[key] is float or save_data[key] is int):
-			save_data[key] = DEFAULTS[key]
+	for key in ["nivel", "level", "xp", "xp_prog", "ouro", "cristais", "jade", "energia", "melhor_onda", "fase", "pb", "esp"]:
+		if not save_data.has(key) or not (save_data[key] is float or save_data[key] is int):
+			save_data[key] = DEFAULTS.get(key, 0)
 		save_data[key] = int(save_data[key])
 	save_data["nivel"] = clampi(int(save_data["nivel"]), 1, 99)
 	save_data["level"] = save_data["nivel"]
 	save_data["ouro"] = maxi(0, int(save_data["ouro"]))
+	save_data["cristais"] = maxi(0, int(save_data["cristais"]))
+	save_data["jade"] = maxi(0, int(save_data["jade"]))
+	save_data["pb"] = maxi(0, int(save_data.get("pb", 0)))
+	save_data["esp"] = maxi(0, int(save_data.get("esp", 0)))
+	if not (save_data.get("economia", null) is Dictionary):
+		save_data["economia"] = {}
 	if int(save_data["fase"]) < 1 or int(save_data["fase"]) > 4:
 		save_data["fase"] = 1
 	var cls_raw := str(save_data.get("classe", "warrior")).strip_edges().to_lower()
@@ -215,6 +228,12 @@ func _sanitize() -> void:
 			save_data["mat"][k] = DEFAULTS["mat"][k]
 		else:
 			save_data["mat"][k] = maxi(0, int(save_data["mat"][k]))
+	# Jade/cristais/PB: o topo do save continua visível para a UI legada; mat só espelha.
+	for cur in ["jade", "cristais", "pb"]:
+		if not save_data.has(cur):
+			save_data[cur] = maxi(0, int(save_data["mat"].get(cur, DEFAULTS.get(cur, 0))))
+		save_data[cur] = maxi(0, int(save_data[cur]))
+		save_data["mat"][cur] = int(save_data[cur])
 	var unlocked: Array = []
 	for st in save_data["fases_desbloqueadas"]:
 		var n := int(st)
@@ -275,7 +294,59 @@ func set_max_stat(key: String, value: int) -> int:
 	return cur
 
 
+func _economy() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/EconomyManager")
+
+
+func _sync_economy_after_load() -> void:
+	var eco := _economy()
+	if eco != null and eco.has_method("reload_from_save"):
+		eco.reload_from_save()
+
+
+func _flush_economy_before_store() -> void:
+	var eco := _economy()
+	if eco != null and eco.has_method("persist_to_save"):
+		eco.persist_to_save(false)
+
+
+func get_ouro() -> int:
+	var eco := _economy()
+	if eco != null and eco.has_method("get_ouro"):
+		return int(eco.get_ouro())
+	return maxi(0, int(save_data.get("ouro", 0)))
+
+
+func add_ouro(amount: int) -> bool:
+	var eco := _economy()
+	if eco != null and eco.has_method("add_ouro"):
+		var res: Dictionary = eco.add_ouro(amount)
+		return bool(res.get("ok", false))
+	if amount < 0:
+		return false
+	save_data["ouro"] = maxi(0, int(save_data.get("ouro", 0)) + amount)
+	store()
+	return true
+
+
+func spend_ouro(amount: int) -> bool:
+	var eco := _economy()
+	if eco != null and eco.has_method("spend_ouro"):
+		var res: Dictionary = eco.spend_ouro(amount)
+		return bool(res.get("ok", false))
+	if amount < 0:
+		return false
+	if int(save_data.get("ouro", 0)) < amount:
+		return false
+	save_data["ouro"] = int(save_data.get("ouro", 0)) - amount
+	store()
+	return true
+
+
 func store() -> void:
+	_flush_economy_before_store()
 	save_data["versao"] = SAVE_VERSION
 	if FileAccess.file_exists(SAVE_PATH):
 		var prev: Variant = _read_json(SAVE_PATH)
@@ -329,7 +400,11 @@ func reset_progress() -> void:
 		{"nome": "Poção de Mana", "tipo": "consumivel", "efeito": "energia", "valor": 30, "forge": 0},
 	]
 	_sanitize()
-	store()
+	var eco := _economy()
+	if eco != null and eco.has_method("reset_economy"):
+		eco.reset_economy()
+	else:
+		store()
 	var prog := get_node_or_null("/root/Progression")
 	if prog != null and "level" in prog:
 		prog.level = 1

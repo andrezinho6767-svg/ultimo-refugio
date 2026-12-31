@@ -7,7 +7,7 @@ const _Skins := preload("res://scripts/visual/VisualCharacterSkins.gd")
 const DIAG_PATH := "user://diagnostico.txt"
 
 const EXPECTED_AUTOLOADS := [
-	"FeedbackService", "VisualAutoBoot", "GameData", "SaveManager", "GameFlow",
+	"FeedbackService", "VisualAutoBoot", "GameData", "SaveManager", "EconomyManager", "GameFlow",
 	"ForgeSys", "EquipSys", "ItemEquip", "Rewards", "Starters", "Shop",
 	"Consumables", "Daily", "Audio", "Settings", "Talents", "Achievements",
 	"Quests", "BossSpawner", "Difficulty", "Loot", "Combo", "Buffs",
@@ -37,6 +37,7 @@ const CRITICAL_DATA := [
 	"res://data/bosses.json",
 	"res://data/items.json",
 	"res://data/stages.json",
+	"res://data/economia.json",
 ]
 
 const OPTIONAL_MODELS := [

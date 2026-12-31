@@ -91,6 +91,9 @@ static func frame_of(class_id: String) -> Color:
 
 
 static func icon_of(class_id: String) -> Texture2D:
+	var portrait := portrait_of(class_id)
+	if portrait != null:
+		return portrait
 	var tex := Icons.texture_for_class(class_id)
 	if tex != null:
 		return tex
@@ -98,6 +101,12 @@ static func icon_of(class_id: String) -> Texture2D:
 
 
 static func portrait_of(class_id: String) -> Texture2D:
+	var key := class_id.to_lower()
+	for root in ["res://ui/icons/classes", "res://assets/icons/classes"]:
+		for ext in [".png", ".webp"]:
+			var path := "%s/retrato-%s%s" % [root, key, ext]
+			if ResourceLoader.exists(path):
+				return load(path) as Texture2D
 	return Glyphs.body_portrait(class_id)
 
 

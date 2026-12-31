@@ -20,6 +20,9 @@ func _process(_delta: float) -> void:
 	if hero == null:
 		return
 	var class_id := Palette.current_class(self)
+	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	if bridge != null and str(bridge.get("classe")) != "":
+		class_id = str(bridge.get("classe"))
 	var key := "%s:%s" % [str(hero.get_instance_id()), class_id]
 	if key == _last_key and hero.has_meta("class_tint_applied"):
 		return

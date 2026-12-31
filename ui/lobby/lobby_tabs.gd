@@ -15,6 +15,7 @@ const MISSIONS_FACTORY_PATH := "res://ui/missions/missions_factory.gd"
 const LINHAGEM_FACTORY_PATH := "res://ui/linhagem/linhagem_factory.gd"
 const TRAJES_FACTORY_PATH := "res://ui/trajes/trajes_factory.gd"
 const FORGE_FACTORY_PATH := "res://ui/forja/altar_factory.gd"
+const BAG_FACTORY_PATH := "res://ui/bag/bag_overlay_factory.gd"
 const TRANSMOG_FACTORY_PATH := "res://ui/transmog/transmog_factory.gd"
 const ROUTED_OVERLAYS := {
 	"loteria": LOTTERY_FACTORY_PATH,
@@ -24,6 +25,7 @@ const ROUTED_OVERLAYS := {
 	"set": LINHAGEM_FACTORY_PATH,
 	"trajes": TRAJES_FACTORY_PATH,
 	"ferreiro": FORGE_FACTORY_PATH,
+	"mochila": BAG_FACTORY_PATH,
 }
 
 var _root: Control
@@ -71,9 +73,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open_tab(tab_id: String) -> void:
-	if tab_id == "mochila":
-		_open_scene(Catalog.SCENE_BAG, "Mochila")
-		return
 	if _active_id == tab_id:
 		close_tab()
 		return

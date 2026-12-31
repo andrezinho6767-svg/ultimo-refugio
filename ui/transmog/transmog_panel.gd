@@ -27,7 +27,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = ThemeKit.shared_theme()
 	ThemeBoot.ensure(get_tree())
-	_selected = Palette.current_class(self)
+	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	if bridge != null and str(bridge.get("classe")) != "":
+		_selected = str(bridge.get("classe"))
+	else:
+		_selected = Palette.current_class(self)
 	_build()
 	refresh()
 
@@ -50,11 +54,12 @@ func select_class(class_id: String) -> void:
 
 
 func apply_selected() -> void:
-	Palette.preview_class = _selected
-	var boot := get_node_or_null("/root/VisualThemeBoot/HeroTintBoot")
-	if boot != null and boot.has_method("apply_now"):
-		boot.call("apply_now", _selected)
-	_status.text = "Estilo %s aplicado no herói. Save intacto: transmog visual desta sessão." % str(Palette.style_of(_selected).get("nome", _selected))
+	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	if bridge != null and bridge.has_method("aplicar"):
+		bridge.call("aplicar", _selected)
+	else:
+		Palette.preview_class = _selected
+	_status.text = "Estilo %s aplicado e mantido nesta sessão." % str(Palette.style_of(_selected).get("nome", _selected))
 	refresh()
 
 

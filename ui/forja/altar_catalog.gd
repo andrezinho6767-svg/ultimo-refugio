@@ -56,6 +56,8 @@ static func qty(host: Node, id: String) -> int:
 
 static func icon_for(icon_id: String) -> Texture2D:
 	if icon_id == "pedra_encaixada":
+		if ResourceLoader.exists("res://ui/icons/r/pedra-encaixada.png"):
+			return load("res://ui/icons/r/pedra-encaixada.png") as Texture2D
 		return Glyphs.socket_stone_icon()
 	var tex := Icons.texture_for_material(icon_id)
 	if tex != null:

@@ -242,8 +242,41 @@ func rarity_name(rid: String) -> String:
 func rarity_mult(rid: String) -> String:
 	var rar: Dictionary = evolution_table().get("raridades", {})
 	if rar.has(rid):
-		return str((rar[rid] as Dictionary).get("mult_evo", "—"))
+		var row: Dictionary = rar[rid]
+		if row.has("mult_evo"):
+			return str(row.get("mult_evo"))
+		if row.has("mult"):
+			return str(row.get("mult"))
 	return "—"
+
+
+func rarity_index(rid: String) -> int:
+	var rar: Dictionary = evolution_table().get("raridades", {})
+	if rar.has(rid):
+		return int((rar[rid] as Dictionary).get("nivel", -1))
+	return -1
+
+
+func item_evo(item: Dictionary) -> int:
+	if item.has("evo"):
+		return maxi(0, int(item.get("evo", 0)))
+	var rid := rarity_id(item)
+	match rid:
+		"celestial":
+			return 1
+		"ancestral":
+			return 2
+		"primordial":
+			return 3
+		_:
+			return 0
+
+
+func effective_rarity(item: Dictionary) -> int:
+	var idx := rarity_index(rarity_id(item))
+	if idx < 0:
+		return -1
+	return idx + item_evo(item)
 
 
 func preview_bless(item: Dictionary) -> Dictionary:
@@ -255,16 +288,17 @@ func preview_bless(item: Dictionary) -> Dictionary:
 	var niveis: Dictionary = table.get("niveis", {})
 	if niveis.has(str(nxt)):
 		row = niveis[str(nxt)]
-	var per := float(table.get("bonus_def_vida_por_nivel", 0.02))
+	var reducoes: Array = table.get("reducao_por_nivel", [0, 1, 3, 5, 7])
+	var atual_red := int(reducoes[current]) if current >= 0 and current < reducoes.size() else 0
+	var prox_red := int(row.get("reducao", 0))
 	var live := forge() != null and (forge().has_method("bless_item") or forge().has_method("bless"))
 	var at_max := current >= bmax
 	return {
 		"atual": current,
 		"proximo": mini(nxt, bmax),
 		"max": bmax,
-		"efeito_atual": "+%.0f%% DEF e Vida" % (current * per * 100.0),
-		"efeito_proximo": "—" if at_max else "+%.0f%% DEF e Vida" % (nxt * per * 100.0),
-		"bonus_por_nivel": per,
+		"efeito_atual": "−%d%% dano recebido" % atual_red,
+		"efeito_proximo": "—" if at_max else "−%d%% dano recebido" % prox_red,
 		"selo": int(row.get("selo", 0)),
 		"ouro": int(row.get("ouro", 0)),
 		"at_max": at_max,
@@ -272,21 +306,21 @@ func preview_bless(item: Dictionary) -> Dictionary:
 		"todo": "" if live else "TODO: implementar ForgeSys.bless_item(item_index).",
 		"botao": "Bênção máxima" if at_max else "Abençoar +1",
 		"niveis_lista": _bless_level_lines(table),
+		"teto": float(table.get("teto_reducao_com_tartaruga", 0.60)),
 	}
 
 
 func _bless_level_lines(table: Dictionary) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var niveis: Dictionary = table.get("niveis", {})
-	var per := float(table.get("bonus_def_vida_por_nivel", 0.02))
-	lines.append("Nível 0: sem bênção")
+	lines.append("Nível 0: −0% dano recebido")
 	for i in range(1, int(table.get("max", 4)) + 1):
 		var row: Dictionary = niveis.get(str(i), {})
-		lines.append("Nível %d: %s selo · %s ouro · +%.0f%% DEF/Vida" % [
+		lines.append("Nível %d: %s selo · %s ouro · −%s%% dano recebido" % [
 			i,
 			dash(row.get("selo", "—")),
 			dash(row.get("ouro", "—")),
-			i * per * 100.0,
+			dash(row.get("reducao", "—")),
 		])
 	return lines
 
@@ -311,8 +345,8 @@ func preview_quality(item: Dictionary) -> Dictionary:
 		"max": qmax,
 		"nome_atual": nome_atual,
 		"nome_proximo": nome_prox,
-		"bonus_atual": current * float(table.get("bonus_por_nivel", 0.03)),
-		"bonus_proximo": 0.0 if at_max else nxt * float(table.get("bonus_por_nivel", 0.03)),
+		"bonus_atual": current * float(table.get("bonus_por_nivel", 0.05)),
+		"bonus_proximo": 0.0 if at_max else nxt * float(table.get("bonus_por_nivel", 0.05)),
 		"frag": int(row.get("frag", 0)),
 		"jade": int(row.get("jade", 0)),
 		"ouro": int(row.get("ouro", 0)),
@@ -332,22 +366,28 @@ func preview_spirit(item: Dictionary, attr: String) -> Dictionary:
 	var live := forge() != null and forge().has_method("forge_spiritual")
 	var cap := smax_api if live else smax_table
 	var at_max := current >= cap
-	var ouro := int(table.get("ouro_base", 50)) + current * int(table.get("ouro_por_nivel", 30))
+	var flats: Dictionary = table.get("flat_por_atributo", {})
+	var nomes: Dictionary = table.get("nomes", {})
+	var key := _spirit_key(attr)
+	var flat := int(flats.get(key, 0))
+	var frag := 1 + int(floor(float(current) / 4.0))
+	var ouro := 100 * (current + 1)
 	return {
-		"attr": attr,
+		"attr": key,
+		"nome": str(nomes.get(key, key)),
 		"atual": current,
 		"proximo": current if at_max else current + 1,
 		"max_tabela": smax_table,
 		"max_api": smax_api,
-		"flat": int(table.get("flat_por_nivel", 1)),
-		"essencia": int(table.get("custo_essencia", 1)),
+		"flat": flat,
+		"frag": frag,
 		"ouro": ouro,
 		"at_max": at_max,
 		"live": live,
 		"todo": "" if live else "TODO: implementar ForgeSys.forge_spiritual(item_index, attribute).",
 		"botao": "Refino máximo" if at_max else "Refinar +1",
-		"efeito_atual": "+%d %s" % [current * int(table.get("flat_por_nivel", 1)), attr],
-		"efeito_proximo": "—" if at_max else "+%d %s" % [(current + 1) * int(table.get("flat_por_nivel", 1)), attr],
+		"efeito_atual": "+%d %s" % [current * flat, key],
+		"efeito_proximo": "—" if at_max else "+%d %s" % [(current + 1) * flat, key],
 	}
 
 
@@ -358,51 +398,51 @@ func preview_evolve(item: Dictionary) -> Dictionary:
 	var live_node := _evolution_node()
 	var live := live_node != null and live_node.has_method("evolve_item")
 	var passo_api: Dictionary = table.get("passo_api_neste_branch", {})
+	var cadeia: Array = table.get("cadeia", [])
+	var xp := int(item.get("xp", item.get("item_xp", 0)))
 	var next_id := "—"
-	var custos := {"essencia": 0, "frag_maior": 0, "perola": 0, "ouro": 0, "plus_min": 0}
-	var cadeia: Array = table.get("cadeia_compose", [])
+	var custos := {"essencia": 0, "plus_min": 0, "xp": 0, "mult": 0.0}
 	var idx := cadeia.find(rid)
 	if idx >= 0 and idx < cadeia.size() - 1:
 		next_id = str(cadeia[idx + 1])
-		var rar: Dictionary = table.get("raridades", {})
-		var next_lv := int((rar.get(next_id, {}) as Dictionary).get("nivel", 0))
-		var passos: Dictionary = table.get("passos_compose", {})
-		if passos.has(str(next_lv)):
-			var row: Dictionary = passos[str(next_lv)]
+		var passos: Dictionary = table.get("passos", {})
+		if passos.has(next_id):
+			var row: Dictionary = passos[next_id]
 			custos = {
 				"essencia": int(row.get("essencia", 0)),
-				"frag_maior": int(row.get("frag_maior", 0)),
-				"perola": int(row.get("perola", 0)),
-				"ouro": int(row.get("ouro", 0)),
 				"plus_min": int(row.get("plus_min", 0)),
+				"xp": int(row.get("xp", 0)),
+				"mult": float(row.get("mult", 0.0)),
 			}
-	elif rid == str(passo_api.get("de", "divino")):
-		next_id = str(passo_api.get("para", "transcendente"))
-		custos["essencia"] = int(passo_api.get("essencia", 1))
-		custos["plus_min"] = int(passo_api.get("plus_min", 12))
-	var at_max := next_id == "—"
-	var can_api := live and rid == "divino" and plus >= 12
-	var plus_min := int(custos.get("plus_min", 0))
+	var at_max := next_id == "—" and idx == cadeia.size() - 1
 	var bloqueio := ""
-	if rid != "divino" and cadeia.find(rid) < 0:
-		bloqueio = "A evolução da tabela começa em Divino +12."
-		next_id = "celestial" if (table.get("cadeia_compose", []) as Array).has("celestial") else str(passo_api.get("para", "transcendente"))
+	if idx < 0:
+		bloqueio = "A evolução do mapa só vale para itens Divinos (r=5)."
+		next_id = "celestial"
+		var first: Dictionary = (table.get("passos", {}) as Dictionary).get("celestial", {})
+		custos = {
+			"essencia": int(first.get("essencia", 3)),
+			"plus_min": int(first.get("plus_min", 9)),
+			"xp": int(first.get("xp", 1000)),
+			"mult": float(first.get("mult", 1.35)),
+		}
 		at_max = false
-		custos["plus_min"] = 12
-		custos["essencia"] = 1
-		plus_min = 12
 	elif at_max:
 		bloqueio = "Raridade máxima"
-	elif plus < plus_min:
-		bloqueio = "Precisa de +%d." % plus_min
+	elif plus < int(custos.get("plus_min", 0)):
+		bloqueio = "Precisa de +%d." % int(custos.get("plus_min", 0))
+	elif xp < int(custos.get("xp", 0)):
+		bloqueio = "Precisa de %d XP do item (atual %d)." % [int(custos.get("xp", 0)), xp]
+	var can_api := live and rid == "divino" and plus >= int(passo_api.get("plus_min", 12))
 	return {
 		"atual_id": rid,
 		"atual_nome": rarity_name(rid),
 		"atual_mult": rarity_mult(rid),
 		"proximo_id": next_id,
-		"proximo_nome": "—" if next_id == "—" else rarity_name(next_id),
-		"proximo_mult": "—" if next_id == "—" else rarity_mult(next_id),
+		"proximo_nome": "—" if at_max else rarity_name(next_id),
+		"proximo_mult": "—" if at_max else str(custos.get("mult", rarity_mult(next_id))),
 		"plus": plus,
+		"xp": xp,
 		"custos": custos,
 		"at_max": at_max,
 		"bloqueio": bloqueio,
@@ -525,35 +565,63 @@ func item_set_id(item: Dictionary) -> String:
 
 
 func sets_status() -> Array[Dictionary]:
-	var sets := sets_table()
+	var table: Dictionary = tables().get("sets", {})
+	var limiares: Array = table.get("limiares", [3, 5, 8])
 	var equipped := equipped_items()
-	var owned := owned_items()
 	var out: Array[Dictionary] = []
-	for sid in sets:
-		var info: Dictionary = sets[sid] if sets[sid] is Dictionary else {}
-		var need := int(info.get("pecas", 0))
-		var eq_n := 0
-		var own_n := 0
-		for it in equipped:
-			if item_set_id(it) == str(sid):
-				eq_n += 1
-		for it in owned:
-			if item_set_id(it) == str(sid):
-				own_n += 1
-		var bonus: Dictionary = info.get("bonus", {}) if info.get("bonus", {}) is Dictionary else {}
-		out.append({
-			"id": str(sid),
-			"nome": str(info.get("nome", sid)),
-			"pecas": need,
-			"equipadas": eq_n,
-			"possuidas": own_n,
-			"bonus": bonus,
-			"ativo": eq_n >= need and need > 0,
-			"bonus_2": "—",
-			"bonus_4": "—",
-			"bonus_6": "—",
-		})
+	var melhor_produto := -1
+	var melhor := {}
+	for limiar_v in limiares:
+		var limiar := int(limiar_v)
+		for r in range(0, 9):
+			var q := 0
+			for it in equipped:
+				var eff := effective_rarity(it)
+				if eff >= r:
+					q += 1
+			var produto := q * r
+			var ativo := q >= limiar
+			if ativo and produto > melhor_produto:
+				melhor_produto = produto
+				melhor = {"limiar": limiar, "raridade": r, "quantidade": q, "produto": produto}
+			out.append({
+				"limiar": limiar,
+				"raridade": r,
+				"raridade_nome": rarity_name_by_index(r),
+				"quantidade": q,
+				"produto": produto,
+				"ativo": ativo,
+				"bonus": "—",
+			})
+	if not melhor.is_empty():
+		for row in out:
+			row["escolhido"] = int(row.get("limiar", -1)) == int(melhor.get("limiar", -2)) and int(row.get("raridade", -1)) == int(melhor.get("raridade", -2))
 	return out
+
+
+func rarity_name_by_index(idx: int) -> String:
+	var rar: Dictionary = evolution_table().get("raridades", {})
+	for rid in rar:
+		var row: Dictionary = rar[rid]
+		if int(row.get("nivel", -1)) == idx and not row.has("alias_de"):
+			return str(row.get("nome", rid))
+	return "—"
+
+
+func equipped_eff_lines() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for it in equipped_items():
+		var rid := rarity_id(it)
+		var idx := rarity_index(rid)
+		var evo := item_evo(it)
+		var eff := effective_rarity(it)
+		lines.append("%s · %s · evo %d · effR %s" % [
+			str(it.get("nome", "Item")),
+			rarity_name(rid) if idx >= 0 else rid,
+			evo,
+			"—" if eff < 0 else str(eff),
+		])
+	return lines
 
 
 func format_bonus(bonus: Dictionary) -> String:

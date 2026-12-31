@@ -38,8 +38,8 @@ func _run() -> void:
 		save.save_data["jade"] = 40
 		var mat: Dictionary = save.save_data.get("mat", {})
 		mat["selo"] = 6
-		mat["frag"] = 16
-		mat["essencia"] = 5
+		mat["frag"] = 40
+		mat["essencia"] = 20
 		mat["perola"] = 3
 		save.save_data["mat"] = mat
 	if inv != null:
@@ -52,6 +52,7 @@ func _run() -> void:
 				item["bencao"] = 1
 				item["qualidade"] = 0
 				item["forge"] = 12
+				item["xp"] = 1000
 				item["raridade"] = "divino"
 				item["set"] = "dragao"
 				inv_list[0] = item
@@ -84,6 +85,7 @@ func _run() -> void:
 		if inv_after.size() > 0 and inv_after[0] is Dictionary:
 			(inv_after[0] as Dictionary)["raridade"] = "divino"
 			(inv_after[0] as Dictionary)["forge"] = 12
+			(inv_after[0] as Dictionary)["xp"] = 1000
 			(inv_after[0] as Dictionary)["bencao"] = 1
 			save.save_data["inv"] = inv_after
 		hub.call("refresh")

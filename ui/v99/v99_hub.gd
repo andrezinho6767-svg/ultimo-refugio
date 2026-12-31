@@ -403,7 +403,8 @@ func _rebuild_attr_row() -> void:
 	for attr in attrs:
 		var btn := Button.new()
 		btn.name = "Attr_" + str(attr)
-		btn.text = str(attr).to_upper()
+		var nomes: Dictionary = service.spirit_table().get("nomes", {})
+		btn.text = str(nomes.get(str(attr), str(attr))).to_upper()
 		Style.apply_button(btn, str(attr) == spirit_attr)
 		btn.pressed.connect(_on_attr.bind(str(attr)))
 		_attr_row.add_child(btn)
@@ -454,11 +455,11 @@ func _fill_bless() -> void:
 	else:
 		_add_cost_row("selo", int(prev.get("selo", 0)), service.mat_count("selo"))
 		_add_cost_row("ouro", int(prev.get("ouro", 0)), service.gold())
-	_effect.text = "Cada nível: +%.0f%% em DEF e Vida.\n%s" % [
-		float(prev.get("bonus_por_nivel", 0.02)) * 100.0,
+	_effect.text = "Mapa 3.6: redução de dano recebido.\n%s\nTeto com tartaruga: %.0f%%." % [
 		"\n".join(prev.get("niveis_lista", PackedStringArray())),
+		float(prev.get("teto", 0.60)) * 100.0,
 	]
-	_extra.text = "Chance: — (a tabela de bênção não informa chance).\nAPI: %s" % (
+	_extra.text = "Chance: o mapa 3.6 não informa falha.\nAPI: %s" % (
 		"ForgeSys.bless_item" if prev.get("live", false) else str(prev.get("todo", "preview"))
 	)
 	_action.text = str(prev.get("botao", "Abençoar +1"))
@@ -469,10 +470,10 @@ func _fill_bless() -> void:
 func _fill_quality() -> void:
 	var item := service.item_dict(item_index)
 	var prev: Dictionary = service.preview_quality(item)
-	_current.text = "Qualidade %s (nível %d / %d)\nBônus da tabela: +%.0f%%" % [
+	_current.text = "Qualidade %s (nível %d / %d)\nBônus: +%.0f%% vida e dano" % [
 		str(prev["nome_atual"]), int(prev["atual"]), int(prev["max"]), float(prev["bonus_atual"]) * 100.0
 	]
-	_predicted.text = "—" if prev.get("at_max", false) else "Qualidade %s (nível %d)\nBônus da tabela: +%.0f%%" % [
+	_predicted.text = "—" if prev.get("at_max", false) else "Qualidade %s (nível %d)\nBônus: +%.0f%% vida e dano" % [
 		str(prev["nome_proximo"]), int(prev["proximo"]), float(prev["bonus_proximo"]) * 100.0
 	]
 	_clear_costs()
@@ -481,17 +482,12 @@ func _fill_quality() -> void:
 	else:
 		_add_cost_row("frag", int(prev.get("frag", 0)), service.mat_count("frag"))
 		_add_cost_row("jade", int(prev.get("jade", 0)), service.jade())
-		_add_cost_row("ouro", int(prev.get("ouro", 0)), service.gold())
 	var nomes: Array = service.quality_table().get("nomes", [])
 	var ladder: PackedStringArray = []
 	for i in nomes.size():
 		ladder.append("%d %s" % [i, str(nomes[i])])
-	_effect.text = "Escada: %s\nBônus polimento (itens_avancados): +%.0f%% por nível.\nqualidade_bonus (stats_reference): +%.0f%%." % [
-		" → ".join(ladder),
-		float(service.quality_table().get("bonus_por_nivel", 0.03)) * 100.0,
-		float(service.quality_table().get("bonus_stats_reference", 0.05)) * 100.0,
-	]
-	_extra.text = "Chance: —.\nA API deste branch cobra %d Fragmento(s) fixos por upgrade." % int(prev.get("api_frag", 2))
+	_effect.text = "Mapa 3.7: QUALIDADE_BONUS = 0.05 (+5%% vida e dano por nível).\nQUALIDADE_MAX = 5 (configurável até 99).\nCusto do nível N+1: Jade = 5×(N+1), Fragmentos = 20×(N+1).\nEscada: %s" % " → ".join(ladder)
+	_extra.text = "Nomes intermediários: — (o mapa não os nomeia).\nChance: o mapa 3.7 não informa falha.\nA API deste branch cobra %d Fragmento(s) fixos e não cobra Jade." % int(prev.get("api_frag", 2))
 	_action.text = str(prev.get("botao", "Melhorar Qualidade"))
 	_action.disabled = item.is_empty() or bool(prev.get("at_max", false))
 	Style.apply_button(_action, true)
@@ -500,20 +496,20 @@ func _fill_quality() -> void:
 func _fill_spirit() -> void:
 	var item := service.item_dict(item_index)
 	var prev: Dictionary = service.preview_spirit(item, spirit_attr)
-	_current.text = "Refino %s %d\n%s\nTeto da tabela: %d · teto da API neste branch: %d" % [
-		spirit_attr, int(prev["atual"]), str(prev["efeito_atual"]), int(prev["max_tabela"]), int(prev["max_api"])
+	_current.text = "%s · %s %d\n%s\nTeto do mapa: %d · teto da API neste branch: %d" % [
+		str(prev.get("nome", spirit_attr)), spirit_attr, int(prev["atual"]), str(prev["efeito_atual"]), int(prev["max_tabela"]), int(prev["max_api"])
 	]
-	_predicted.text = "—" if prev.get("at_max", false) else "Refino %s %d\n%s" % [
-		spirit_attr, int(prev["proximo"]), str(prev["efeito_proximo"])
+	_predicted.text = "—" if prev.get("at_max", false) else "%s %d\n%s" % [
+		str(prev.get("nome", spirit_attr)), int(prev["proximo"]), str(prev["efeito_proximo"])
 	]
 	_clear_costs()
 	if prev.get("at_max", false):
-		_add_cost_row("essencia", -1, service.mat_count("essencia"))
+		_add_cost_row("frag", -1, service.mat_count("frag"))
 	else:
-		_add_cost_row("essencia", int(prev.get("essencia", 1)), service.mat_count("essencia"))
+		_add_cost_row("frag", int(prev.get("frag", 1)), service.mat_count("frag"))
 		_add_cost_row("ouro", int(prev.get("ouro", 0)), service.gold())
-	_effect.text = "Cada nível soma +%d no atributo escolhido (atk, def, vida, vel)." % int(prev.get("flat", 1))
-	_extra.text = "Chance: —.\nAPI: %s" % ("ForgeSys.forge_spiritual" if prev.get("live", false) else str(prev.get("todo", "")))
+	_effect.text = "Mapa 3.8: Lâmina Afiada +3 atk · Couraça +3 def · Vitalidade +15 vida · Leveza +2 vel.\nCusto do nível q+1: fragmentos = 1+floor(q/4) · ouro = 100×(q+1)."
+	_extra.text = "Chance: o mapa 3.8 não informa falha.\nAPI: %s" % ("ForgeSys.forge_spiritual" if prev.get("live", false) else str(prev.get("todo", "")))
 	_action.text = str(prev.get("botao", "Refinar +1"))
 	_action.disabled = item.is_empty() or bool(prev.get("at_max", false))
 	Style.apply_button(_action, true)
@@ -522,23 +518,20 @@ func _fill_spirit() -> void:
 func _fill_evolve() -> void:
 	var item := service.item_dict(item_index)
 	var prev: Dictionary = service.preview_evolve(item)
-	_current.text = "%s  ·  +%d\nMultiplicador: %s" % [str(prev["atual_nome"]), int(prev["plus"]), str(prev["atual_mult"])]
-	_predicted.text = "—" if prev.get("at_max", false) else "%s\nMultiplicador: %s" % [str(prev["proximo_nome"]), str(prev["proximo_mult"])]
+	_current.text = "%s  ·  +%d  ·  XP %d\nMultiplicador: %s" % [str(prev["atual_nome"]), int(prev["plus"]), int(prev.get("xp", 0)), str(prev["atual_mult"])]
+	_predicted.text = "—" if prev.get("at_max", false) else "%s\nMultiplicador de evolução: ×%s" % [str(prev["proximo_nome"]), str(prev["proximo_mult"])]
 	_clear_costs()
 	var custos: Dictionary = prev.get("custos", {})
 	if prev.get("at_max", false):
 		_add_cost_row("essencia", -1, service.mat_count("essencia"))
 	else:
 		_add_cost_row("essencia", int(custos.get("essencia", 0)), service.mat_count("essencia"))
-		if int(custos.get("frag_maior", 0)) > 0:
-			_add_cost_row("frag_maior", int(custos.get("frag_maior", 0)), service.mat_count("frag_maior"))
-		if int(custos.get("perola", 0)) > 0:
-			_add_cost_row("perola", int(custos.get("perola", 0)), service.mat_count("perola"))
-		if int(custos.get("ouro", 0)) > 0:
-			_add_cost_row("ouro", int(custos.get("ouro", 0)), service.gold())
-	_effect.text = "Cadeia da tabela compose: Divino → Celestial → Ancestral → Primordial.\nAPI deste branch: Divino +12 → %s." % str(prev.get("api_destino", "transcendente"))
-	_extra.text = "Plus mínimo da tabela: %s\nChance: —.\n%s\nAPI: %s" % [
+	_effect.text = "Mapa 3.10: Divino → Celestial → Ancestral → Primordial.\nAPI deste branch: Divino +12 → %s." % str(prev.get("api_destino", "transcendente"))
+	_extra.text = "Exige +%s · XP %s · Essência %s\nXP atual do item: %d\nChance: o mapa 3.10 não informa falha.\n%s\nAPI: %s" % [
 		str(custos.get("plus_min", "—")),
+		str(custos.get("xp", "—")),
+		str(custos.get("essencia", "—")),
+		int(prev.get("xp", 0)),
 		str(prev.get("bloqueio", "")),
 		"EvolutionSystem.evolve_item" if prev.get("live", false) else str(prev.get("todo", "")),
 	]
@@ -548,37 +541,42 @@ func _fill_evolve() -> void:
 
 
 func _fill_sets() -> void:
-	_detail_name.text = "Conjuntos"
+	_detail_name.text = "Set Bonus"
 	_detail_icon.visible = false
 	_detail_placeholder.visible = true
-	var lines_atual: PackedStringArray = []
-	var lines_bonus: PackedStringArray = []
-	var statuses: Array[Dictionary] = service.sets_status()
-	for st in statuses:
-		var marca := "ATIVO" if bool(st.get("ativo", false)) else "inativo"
-		lines_atual.append("%s — equipadas %d / possuídas %d / peças %s  [%s]" % [
-			str(st.get("nome", "")),
-			int(st.get("equipadas", 0)),
-			int(st.get("possuidas", 0)),
-			str(st.get("pecas", "—")),
+	var equipped_lines := service.equipped_eff_lines()
+	_current.text = "Itens equipados:\n%s" % ("\n".join(equipped_lines) if not equipped_lines.is_empty() else "Nenhum item equipado.")
+	var chosen := "Nenhuma combinação atinge 3, 5 ou 8 itens."
+	var lines: PackedStringArray = []
+	for st in service.sets_status():
+		if not bool(st.get("ativo", false)):
+			continue
+		var marca := "ESCOLHIDO" if bool(st.get("escolhido", false)) else "ATIVO"
+		if bool(st.get("escolhido", false)):
+			chosen = "%d itens com effR ≥ %s (%s) · produto %d" % [
+				int(st.get("quantidade", 0)),
+				str(st.get("raridade", "—")),
+				str(st.get("raridade_nome", "—")),
+				int(st.get("produto", 0)),
+			]
+		lines.append("%s · limiar %d · r≥%d %s · q=%d · produto %d · bônus —" % [
 			marca,
+			int(st.get("limiar", 0)),
+			int(st.get("raridade", 0)),
+			str(st.get("raridade_nome", "—")),
+			int(st.get("quantidade", 0)),
+			int(st.get("produto", 0)),
 		])
-		lines_bonus.append("%s\n  2 peças: %s\n  3 peças: %s\n  4 peças: %s\n  6 peças: %s" % [
-			str(st.get("nome", "")),
-			str(st.get("bonus_2", "—")),
-			service.format_bonus(st.get("bonus", {})),
-			str(st.get("bonus_4", "—")),
-			str(st.get("bonus_6", "—")),
-		])
-	_current.text = "\n".join(lines_atual) if not lines_atual.is_empty() else "—"
-	_predicted.text = "Bônus ativos ficam destacados quando as peças equipadas atingem o número do set."
+	_predicted.text = chosen
 	_clear_costs()
 	var note := Label.new()
-	note.text = "Sets não consomem materiais."
+	note.text = "Set não consome materiais."
 	Style.apply_label(note, Style.FONT_MIN, Style.MUTED)
 	_costs.add_child(note)
-	_effect.text = "\n\n".join(lines_bonus) if not lines_bonus.is_empty() else "—"
-	_extra.text = "Fonte: data/sets.json. Bônus 2/4/6: — (ausente na fonte)."
+	_effect.text = "Mapa 2.4: conta itens equipados com effR ≥ r (effR = raridade + evo).\nLimiares: 3, 5 ou 8. Escolhe o maior produto quantidade × raridade.\n%s" % (
+		"\n".join(lines) if not lines.is_empty() else "Nenhum limiar ativo."
+	)
+	_extra.text = "Valores de bônus: — (a seção 2.4 não lista os números).\ndata/sets.json deste branch ainda descreve sets nomeados de 3 peças; o painel segue o mapa."
 	_action.text = "Sets são passivos"
 	_action.disabled = true
 	Style.apply_button(_action, false)
@@ -588,7 +586,7 @@ func _fill_sets() -> void:
 func _highlight_active_sets() -> void:
 	var any_active := false
 	for st in service.sets_status():
-		if bool(st.get("ativo", false)):
+		if bool(st.get("escolhido", false)):
 			any_active = true
 			break
 	_current.add_theme_color_override("default_color", Style.ACTIVE if any_active else Style.TEXT)

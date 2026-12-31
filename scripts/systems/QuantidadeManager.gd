@@ -934,8 +934,10 @@ func _quantidade_atalho(atalho: Variant, maximo: int) -> int:
 			bruto = int(_atalhos_cfg().get("um", 1))
 		"dez":
 			bruto = int(_atalhos_cfg().get("dez", 10))
-		"cinquenta":
-			bruto = int(_atalhos_cfg().get("cinquenta", 50))
+		"cem":
+			bruto = int(_atalhos_cfg().get("cem", 100))
+		"mil":
+			bruto = int(_atalhos_cfg().get("mil", 1000))
 		"metade":
 			bruto = int(maximo / 2)
 		"maximo":
@@ -955,14 +957,16 @@ func _nome_atalho(atalho: Variant) -> String:
 			return "um"
 		if n == 10:
 			return "dez"
-		if n == 50:
-			return "cinquenta"
+		if n == 100:
+			return "cem"
+		if n == 1000:
+			return "mil"
 		return str(n)
 	var raw := str(atalho).strip_edges().to_lower()
 	var aliases: Dictionary = _atalhos_cfg().get("aliases", {}) if _atalhos_cfg().get("aliases", {}) is Dictionary else {}
 	if aliases.has(raw):
 		return str(aliases[raw])
-	if raw in ["um", "dez", "cinquenta", "metade", "maximo"]:
+	if raw in ["um", "dez", "cem", "mil", "metade", "maximo"]:
 		return raw
 	return raw
 
@@ -1049,7 +1053,7 @@ func _read_json(path: String) -> Dictionary:
 
 func _fallback_config() -> Dictionary:
 	return {
-		"atalhos": {"um": 1, "dez": 10, "cinquenta": 50, "aliases": {"1": "um", "10": "dez", "50": "cinquenta", "max": "maximo"}},
+		"atalhos": {"um": 1, "dez": 10, "cem": 100, "mil": 1000, "aliases": {"1": "um", "10": "dez", "100": "cem", "1000": "mil", "max": "maximo"}},
 		"limites": {"minimo_quando_possivel": 1, "minimo_quando_impossivel": 0, "teto_absoluto": TETO_FALLBACK},
 		"hold": {
 			"quantidade_inicial": 1,

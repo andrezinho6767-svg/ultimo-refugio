@@ -4,18 +4,20 @@
   "atalhos": {
     "um": 1,
     "dez": 10,
-    "cinquenta": 50,
+    "cem": 100,
+    "mil": 1000,
     "aliases": {
       "1": "um",
       "10": "dez",
-      "50": "cinquenta",
+      "100": "cem",
+      "1000": "mil",
       "half": "metade",
       "max": "maximo",
       "máximo": "maximo",
       "máx": "maximo",
       "maximo": "maximo"
     },
-    "nota": "escolhido — atalhos pedidos pela diretriz: 1, 10, 50, metade e máximo"
+    "nota": "v99 histórico v46: atalhos 1, 10, 100, 1000 e Máximo. Metade permanece como atalho já existente (escolhido/sem seção)."
   },
   "limites": {
     "minimo_quando_possivel": 1,

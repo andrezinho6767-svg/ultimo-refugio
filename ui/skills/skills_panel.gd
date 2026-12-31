@@ -175,6 +175,9 @@ func _build() -> void:
 	_upgrade_btn.custom_minimum_size = Vector2(260, 40)
 	ThemeKit.style_button(_upgrade_btn)
 	_upgrade_btn.pressed.connect(_on_upgrade)
+	var HoldAction := preload("res://ui/quantity/hold_action.gd")
+	HoldAction.attach(_upgrade_btn, func() -> void: _on_upgrade(), _on_upgrade_hold)
+	HoldAction.disconnect_pressed(_upgrade_btn)
 	dcol.add_child(_upgrade_btn)
 
 	_status = Label.new()
@@ -271,12 +274,54 @@ func _refresh_detail() -> void:
 
 func _on_upgrade() -> bool:
 	if Catalog.upgrade_api_available(self):
-		_status.text = "API presente, mas o adaptador ainda não a chama neste painel."
+		var sys := get_node_or_null("/root/SkillSystem")
+		var result: Variant = null
+		if sys != null and sys.has_method("upgrade"):
+			result = sys.call("upgrade", _class_id, _selected)
+		elif sys != null and sys.has_method("upgrade_skill"):
+			result = sys.call("upgrade_skill", _class_id, _selected)
+		elif sys != null and sys.has_method("invest_skill"):
+			result = sys.call("invest_skill", _class_id, _selected)
+		if result is Dictionary:
+			_status.text = str((result as Dictionary).get("msg", "Habilidade atualizada."))
+			_refresh()
+			return bool((result as Dictionary).get("ok", result.get("success", false)))
+		if result is bool:
+			_status.text = "Habilidade atualizada." if bool(result) else "A API recusou o upgrade."
+			_refresh()
+			return bool(result)
+		_status.text = "API de upgrade encontrada, mas o retorno foi inválido."
 		return false
-	var result := Catalog.preview_upgrade(self, _class_id, _selected)
-	_status.text = str(result.get("msg", ""))
+	var preview := Catalog.preview_upgrade(self, _class_id, _selected)
+	_status.text = str(preview.get("msg", ""))
 	_refresh()
-	return bool(result.get("ok", false))
+	return bool(preview.get("ok", false))
+
+
+func _on_upgrade_hold() -> void:
+	var CatalogScale := preload("res://ui/theme/visual_theme_boot.gd")
+	CatalogScale.ensure(get_tree())
+	var host := get_node_or_null("/root/VisualThemeBoot/QuantityHost")
+	if host != null and host.has_method("panel"):
+		var qty: Variant = host.call("panel")
+		if qty != null and qty.has_method("open_for"):
+			qty.open_for(
+				"Melhorar habilidade",
+				func() -> int: return Catalog.skill_points(self),
+				func(n: int) -> int: return n,
+				1,
+				"pontos"
+			)
+			if qty.has_signal("confirmed") and not qty.is_connected("confirmed", _on_upgrade_qty):
+				qty.connect("confirmed", _on_upgrade_qty)
+			return
+	_on_upgrade()
+
+
+func _on_upgrade_qty(amount: int) -> void:
+	for _i in maxi(0, amount):
+		if not _on_upgrade():
+			break
 
 
 func _go_back() -> void:

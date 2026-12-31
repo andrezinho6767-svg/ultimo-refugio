@@ -9,6 +9,11 @@ static var last_load_error: String = ""
 static var _cached: Node = null
 
 
+static func reset_cache() -> void:
+	_cached = null
+	last_load_error = ""
+
+
 static func manager() -> Node:
 	if _cached != null and is_instance_valid(_cached):
 		return _cached
@@ -49,6 +54,16 @@ static func manager() -> Node:
 
 static func manager_ready() -> bool:
 	return manager() != null
+
+
+static func status_kind(host: Node, box_id: String) -> String:
+	if not manager_ready():
+		return "indisponivel"
+	var bal := balance(host, box_id)
+	var cost := cost_of(box_id)
+	if bal < cost:
+		return "faltam_cristais"
+	return "pronto"
 
 
 static func save_manager(host: Node) -> Node:

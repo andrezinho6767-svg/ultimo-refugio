@@ -37,8 +37,10 @@ var _box_row: HBoxContainer
 var _qty: Control
 var _hold: Node
 var _flash: ColorRect
+var _banner: Label
 var _cards: Dictionary = {}
 var _manager: Node = null
+var _manager_state: String = "carregando"
 
 
 func _ready() -> void:
@@ -48,6 +50,7 @@ func _ready() -> void:
 	theme = ThemeKit.shared_theme()
 	ThemeBoot.ensure(get_tree())
 	_build()
+	_set_manager_state("carregando")
 	_bind_manager()
 	refresh()
 
@@ -113,8 +116,10 @@ func refresh() -> void:
 	var cost := Service.cost_of(_box_id)
 	if _cost != null:
 		_cost.text = "Custo: %d cristais  ·  faixa %s" % [cost, Catalog.range_label(_box_id)]
+	var bal := Service.balance(self, _box_id)
 	if _balance != null:
-		_balance.text = "Saldo: %d cristais" % Service.balance(self, _box_id)
+		_balance.text = "Saldo: %d cristais" % bal
+		_balance.add_theme_color_override("font_color", Color(0.98, 0.46, 0.42) if bal < cost else ThemeKit.TEXT)
 	if _wheel != null and _wheel.has_method("set_prizes"):
 		_wheel.call("set_prizes", Catalog.wheel_slices(_box_id))
 	if _prize_icon != null and _prize_icon.texture == null:
@@ -132,17 +137,23 @@ func refresh() -> void:
 		_spin10_btn.text = "Girar 10x"
 		_spin10_btn.disabled = _busy or Service.max_spins(self, _box_id) < 1
 		ThemeKit.style_button(_spin10_btn, false)
-	if _status != null and (_status.text == "" or _status.text.begins_with("Caixa ")):
-		if Service.manager_ready():
-			_status.text = "Caixa %s. Giro real via LoteriaManager. Segure para quantidade." % str(box.get("nome", ""))
-		else:
+	_manager_state = Service.status_kind(self, _box_id)
+	_set_manager_state(_manager_state)
+	if _status != null and (_status.text == "" or _status.text.begins_with("Caixa ") or _status.text.begins_with("LoteriaManager") or _status.text.begins_with("Faltam")):
+		if _manager_state == "indisponivel":
 			_status.text = Service.last_load_error if Service.last_load_error != "" else "LoteriaManager indisponível."
+		elif _manager_state == "faltam_cristais":
+			_status.text = "Faltam cristais para a caixa %s. Saldo %d, custo %d." % [str(box.get("nome", "")), bal, cost]
+		else:
+			_status.text = "Caixa %s. Giro real via LoteriaManager. Segure para quantidade." % str(box.get("nome", ""))
 
 
 func _bind_manager() -> void:
 	_manager = Service.manager()
 	if _manager == null:
+		_set_manager_state("indisponivel")
 		return
+	_set_manager_state("pronto")
 	if _manager.has_signal("giro_iniciado") and not _manager.giro_iniciado.is_connected(_on_giro_iniciado):
 		_manager.giro_iniciado.connect(_on_giro_iniciado)
 	if _manager.has_signal("giro_concluido") and not _manager.giro_concluido.is_connected(_on_giro_concluido):
@@ -278,6 +289,11 @@ func _build() -> void:
 	ThemeKit.style_button(_spin10_btn, false)
 	left.add_child(_spin10_btn)
 
+	_banner = Label.new()
+	_banner.name = "LotteryBanner"
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeKit.style_label(_banner, false)
+	left.add_child(_banner)
 	_status = Label.new()
 	_status.name = "LotteryStatus"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -493,6 +509,8 @@ func _run_spins(amount: int, animate: bool) -> Dictionary:
 	if animate:
 		await _play_spin_animation()
 	var result := Service.spin_batch(self, _box_id, amount)
+	if not bool(result.get("ok", false)) and str(result.get("motivo", "")) == "faltam_cristais":
+		_set_manager_state("faltam_cristais")
 	if bool(result.get("ok", false)) or int(result.get("done", 0)) > 0:
 		var prizes: Array = result.get("prizes", [])
 		for prize in prizes:
@@ -503,21 +521,60 @@ func _run_spins(amount: int, animate: bool) -> Dictionary:
 		_show_prize(last_prize())
 		if str(last_prize().get("item", "")) == "jackpot":
 			_play_jackpot_flash()
+			if _banner != null:
+				_banner.text = "JACKPOT! %s" % str(last_prize().get("resumo", ""))
+				_banner.add_theme_color_override("font_color", ThemeKit.GOLD_BRIGHT)
 	_status.text = str(result.get("msg", ""))
 	_busy = false
+	var jackpot_hit := str(last_prize().get("item", "")) == "jackpot" and (bool(result.get("ok", false)) or int(result.get("done", 0)) > 0)
 	refresh()
+	if jackpot_hit and _banner != null:
+		_banner.text = "JACKPOT! %s" % str(last_prize().get("resumo", ""))
+		_banner.add_theme_color_override("font_color", ThemeKit.GOLD_BRIGHT)
 	return result
 
 
 func _play_spin_animation() -> void:
-	var card: Variant = _cards.get(_box_id)
-	if card != null and card.has_method("pulse"):
-		card.call("pulse")
+	await _play_box_open()
 	if _wheel != null:
 		var tw := create_tween()
 		var start := float(_wheel.get("spin_deg"))
 		tw.tween_property(_wheel, "spin_deg", start + 720.0 + randf() * 360.0, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		await tw.finished
+
+
+func _play_box_open() -> void:
+	var card: Variant = _cards.get(_box_id)
+	if card == null:
+		return
+	if card.has_method("pulse"):
+		card.call("pulse")
+	var tw := create_tween()
+	tw.tween_property(card, "modulate", Color(1.25, 1.15, 0.75, 1.0), 0.12)
+	tw.tween_property(card, "scale", Vector2(1.12, 0.92), 0.10)
+	tw.tween_property(card, "scale", Vector2(0.96, 1.10), 0.10)
+	tw.tween_property(card, "scale", Vector2.ONE, 0.12)
+	tw.parallel().tween_property(card, "modulate", Color.WHITE, 0.18)
+	await tw.finished
+
+
+func _set_manager_state(kind: String) -> void:
+	_manager_state = kind
+	if _banner == null:
+		return
+	match kind:
+		"carregando":
+			_banner.text = "Carregando LoteriaManager..."
+			_banner.add_theme_color_override("font_color", ThemeKit.TEXT_DIM)
+		"indisponivel":
+			_banner.text = "LoteriaManager indisponível. O painel permanece aberto; o giro espera o sistema."
+			_banner.add_theme_color_override("font_color", Color(0.98, 0.62, 0.38))
+		"faltam_cristais":
+			_banner.text = "Cristais insuficientes para esta caixa."
+			_banner.add_theme_color_override("font_color", Color(0.98, 0.46, 0.42))
+		_:
+			_banner.text = "LoteriaManager pronto."
+			_banner.add_theme_color_override("font_color", Color(0.70, 0.96, 0.78))
 
 
 func _play_jackpot_flash() -> void:
@@ -566,6 +623,7 @@ func _on_jackpot(_resultado: Dictionary) -> void:
 
 
 func _on_falta_cristais(necessario: int, atual: int) -> void:
+	_set_manager_state("faltam_cristais")
 	if _status != null:
 		_status.text = "Faltam cristais: precisa %d, LoteriaManager leu %d." % [necessario, atual]
 

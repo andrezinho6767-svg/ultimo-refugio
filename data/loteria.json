@@ -1,0 +1,148 @@
+{
+  "versao": "v99",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md",
+  "descricao": "Loteria v99: 4 caixas pagas em cristais, faixa de raridade, chance de topo, jackpot, distribuição de + e fallback de pedras/materiais.",
+  "moeda": "cristais",
+  "moeda_origem": "v99 seção 6 e seção 11 — caixas e loteria gastam cristais",
+  "LOTERIA_CHANCE_TOPO_PCT": 10,
+  "LOTERIA_CHANCE_TOPO_PCT_origem": "v99 seção 6",
+  "LOTERIA_PREMIO_MAXIMO_PCT": 1,
+  "LOTERIA_PREMIO_MAXIMO_PCT_origem": "v99 seção 6",
+  "jackpot": {
+    "cristais_mult": 20,
+    "ouro_mult": 500,
+    "formula": "preco×20 cristais + preco×500 ouro",
+    "origem": "v99 seção 6",
+    "substitui_item": true,
+    "substitui_item_origem": "escolhido — o mapa define o jackpot, sem dizer se ele soma ao item"
+  },
+  "LOTERIA_SEM_ITEM_PEDRAS": [3, 2, 2, 2],
+  "LOTERIA_SEM_ITEM_PEDRAS_origem": "v99 seção 6",
+  "pedra_fallback_id": "pedra",
+  "pedra_fallback_id_origem": "repo — Pedra +1 em data/materials.json; o mapa diz só 'pedras'",
+  "LOTERIA_SEM_ITEM_MATERIAIS": [1, 2, 4, 8],
+  "LOTERIA_SEM_ITEM_MATERIAIS_origem": "v99 seção 6",
+  "LOTERIA_SEM_ITEM_MATERIAIS_IDS": ["broca", "selo", "selo", "perola"],
+  "LOTERIA_SEM_ITEM_MATERIAIS_IDS_origem": "v99 seção 6",
+  "estoque_chave": "lot",
+  "estoque_chave_origem": "v99 seção 6 — itens da loteria vão para save.lot",
+  "historico_max": 40,
+  "historico_max_origem": "escolhido — o mapa não define o tamanho do histórico",
+  "raridades_sorteaveis": [
+    {"r": 0, "id": "comum", "nome": "Comum", "origem": "v99 seção 2.2"},
+    {"r": 1, "id": "refinado", "nome": "Refinado", "origem": "v99 seção 2.2"},
+    {"r": 2, "id": "unico", "nome": "Único", "origem": "v99 seção 2.2"},
+    {"r": 3, "id": "elite", "nome": "Elite", "origem": "v99 seção 2.2"},
+    {"r": 4, "id": "super", "nome": "Super", "origem": "v99 seção 2.2"},
+    {"r": 5, "id": "divino", "nome": "Divino", "origem": "v99 seção 2.2"}
+  ],
+  "sufixos": ["do Aprendiz", "Polido(a) de Jade", "da Lua", "do Tigre", "da Fênix", "do Dragão Celestial"],
+  "sufixos_origem": "v99 seção 2.2",
+  "id_formato": "slot-(classe|x)-r",
+  "id_formato_origem": "v99 seção 2.2",
+  "classes": ["warrior", "trojan", "archer", "taoist", "ninja", "monk"],
+  "classes_origem": "v99 seção 1.1",
+  "armas_classe": {
+    "warrior": "Lança",
+    "trojan": "Lâminas",
+    "archer": "Arco",
+    "taoist": "Talismã",
+    "ninja": "Katana",
+    "monk": "Bastão"
+  },
+  "armas_classe_origem": "v99 seção 1.1",
+  "slots": [
+    {"id": "capacete", "nome": "Capacete", "stats": {"def": 3, "vida": 6}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "armadura", "nome": "Armadura", "stats": {"def": 5, "vida": 15}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "arma", "nome": "Arma principal", "stats": {"atk": 3}, "classe": true, "origem": "v99 seção 2.1"},
+    {"id": "secundaria", "nome": "Arma secundária", "stats": {"atk": 2, "def": 1}, "classe": true, "origem": "v99 seção 2.1"},
+    {"id": "colar", "nome": "Colar", "stats": {"atk": 1, "vida": 8}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "anel", "nome": "Anel", "stats": {"atk": 2}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "pulseira", "nome": "Pulseira", "stats": {"def": 2, "vida": 5}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "botas", "nome": "Botas", "stats": {"vel": 6, "def": 1}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "acessorio", "nome": "Acessório visual", "stats": {}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "asas", "nome": "Asas", "stats": {"atk": 3, "vel": 5}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "montaria", "nome": "Montaria", "stats": {"vel": 10, "vida": 20}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "reliquia", "nome": "Relíquia", "stats": {"atk": 4, "def": 2}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "mascote", "nome": "Mascote", "stats": {"atk": 2, "vida": 15}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "cinto", "nome": "Cinto", "stats": {"def": 3, "vida": 12}, "classe": false, "origem": "v99 seção 2.1"},
+    {"id": "luvas", "nome": "Luvas", "stats": {"atk": 3, "def": 1}, "classe": false, "origem": "v99 seção 2.1"}
+  ],
+  "slots_excluidos": ["orbe", "tomo", "totem"],
+  "slots_excluidos_origem": "escolhido — slots exclusivos da Arena Espiritual (seção 2.1) ficam fora da loteria",
+  "stats_flat": {"atk": 2, "def": 2, "vida": 6, "vel": 1},
+  "stats_flat_origem": "v99 seção 2.3",
+  "faixa_origem": "escolhido — a coluna Faixa de raridade do mapa só diz 'a…b (baixo)' na Comum e 'topo' na Lendária",
+  "caixas": [
+    {
+      "id": "comum",
+      "nome": "Comum",
+      "indice": 0,
+      "preco_cristais": 50,
+      "preco_origem": "v99 seção 6",
+      "r_min": 0,
+      "r_max": 1,
+      "faixa_origem": "escolhido — faixa baixa coerente com 'a…b (baixo)' e raridades 0–5 da seção 2.2",
+      "plus": [
+        {"plus": 1, "pct": 51, "origem": "v99 seção 6"},
+        {"plus": 2, "pct": 30.6, "origem": "v99 seção 6"},
+        {"plus": 3, "pct": 18.4, "origem": "v99 seção 6"}
+      ]
+    },
+    {
+      "id": "rara",
+      "nome": "Rara",
+      "indice": 1,
+      "preco_cristais": 120,
+      "preco_origem": "v99 seção 6",
+      "r_min": 1,
+      "r_max": 2,
+      "faixa_origem": "escolhido — faixa intermediária entre o baixo da Comum e o topo da Lendária",
+      "plus": [
+        {"plus": 3, "pct": 57.1, "origem": "v99 seção 6"},
+        {"plus": 4, "pct": 28.6, "origem": "v99 seção 6"},
+        {"plus": 5, "pct": 14.3, "origem": "v99 seção 6"}
+      ]
+    },
+    {
+      "id": "epica",
+      "nome": "Épica",
+      "indice": 2,
+      "preco_cristais": 250,
+      "preco_origem": "v99 seção 6",
+      "r_min": 3,
+      "r_max": 4,
+      "faixa_origem": "escolhido — faixa alta abaixo do topo Divino",
+      "plus": [
+        {"plus": 5, "pct": 61.6, "origem": "v99 seção 6"},
+        {"plus": 6, "pct": 24.6, "origem": "v99 seção 6"},
+        {"plus": 7, "pct": 9.9, "origem": "v99 seção 6"},
+        {"plus": 8, "pct": 3.9, "origem": "v99 seção 6"}
+      ]
+    },
+    {
+      "id": "lendaria",
+      "nome": "Lendária",
+      "indice": 3,
+      "preco_cristais": 500,
+      "preco_origem": "v99 seção 6",
+      "r_min": 4,
+      "r_max": 5,
+      "faixa_origem": "escolhido — o mapa marca esta caixa como topo; Super e Divino são o topo sorteável da seção 2.2",
+      "plus": [
+        {"plus": 8, "pct": 65.3, "origem": "v99 seção 6"},
+        {"plus": 9, "pct": 22.9, "origem": "v99 seção 6"},
+        {"plus": 10, "pct": 8, "origem": "v99 seção 6"},
+        {"plus": 11, "pct": 2.8, "origem": "v99 seção 6"},
+        {"plus": 12, "pct": 1, "origem": "v99 seção 6"}
+      ]
+    }
+  ],
+  "economia": {
+    "start_ouro": 300,
+    "start_cristais": 20,
+    "origem": "v99 seção 11",
+    "cristais_ganha": "chefes, arena, missões, pacotes, loteria jackpot",
+    "cristais_gasta": "itens raros, trajes, caixas, loteria"
+  }
+}

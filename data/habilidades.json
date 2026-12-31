@@ -1,0 +1,8 @@
+{
+  "habilidades": {
+    "atk_1": {"nome": "Ataque I", "custo_pontos": 1, "bonus": {"atk": 0.05}},
+    "def_1": {"nome": "Defesa I", "custo_pontos": 1, "bonus": {"def": 0.05}},
+    "hp_1": {"nome": "Vida I", "custo_pontos": 1, "bonus": {"hp": 0.05}},
+    "crit_1": {"nome": "Crítico I", "custo_pontos": 2, "bonus": {"crit": 0.03}}
+  }
+}

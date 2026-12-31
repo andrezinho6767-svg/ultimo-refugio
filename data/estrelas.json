@@ -1,0 +1,11 @@
+{
+  "max_estrelas": 5,
+  "bonus_por_estrela": 0.20,
+  "custo_por_estrela": {
+    "1": {"frag": 5},
+    "2": {"frag": 10},
+    "3": {"frag": 20, "essencia": 1},
+    "4": {"frag": 40, "essencia": 2},
+    "5": {"frag": 80, "essencia": 5}
+  }
+}

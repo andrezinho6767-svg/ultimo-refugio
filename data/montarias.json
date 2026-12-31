@@ -1,0 +1,7 @@
+{
+  "montarias": {
+    "cavalo": {"nome": "Cavalo", "bonus": {"vel": 0.10}},
+    "lobo": {"nome": "Lobo", "bonus": {"vel": 0.12, "atk": 0.03}},
+    "dragao": {"nome": "Dragão", "bonus": {"vel": 0.15, "atk": 0.08}}
+  }
+}

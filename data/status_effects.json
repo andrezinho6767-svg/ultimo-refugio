@@ -1,0 +1,10 @@
+{
+  "efeitos": {
+    "queimadura": {"tipo": "debuff", "dano_por_segundo": 5},
+    "veneno": {"tipo": "debuff", "dano_por_segundo": 3},
+    "congelamento": {"tipo": "debuff", "reducao_vel": 0.5},
+    "furia": {"tipo": "buff", "bonus_atk": 0.15},
+    "escudo": {"tipo": "buff", "bonus_def": 0.20},
+    "regeneracao": {"tipo": "buff", "cura_por_segundo": 10}
+  }
+}

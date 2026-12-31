@@ -635,15 +635,14 @@ func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
 		return _fail("item", "Item inválido")
 	var key := "esp_" + attribute
 	var current := int(item.get(key, 0))
-	if current >= SPIRIT_MAX:
-		return _fail("max_espiritual", "Máximo atingido")
-	var cost := 50 + current * 30
-	if not _can_pay(0, {"essencia": 1}):
-		return _fail("recursos", "Material insuficiente: Essência")
-	if _gold_balance() < cost:
-		return _fail("recursos", "Ouro insuficiente")
-	if not _pay(cost, {"essencia": 1}, "forja_espiritual"):
-		return _fail("recursos", "Não foi possível debitar ouro e essência")
+	if current >= 20:
+		return _fail("max_espiritual", "Máximo 20")
+	var frag := 1 + current // 4
+	var ouro := 100 * (current + 1)
+	if not _can_pay(ouro, {"frag": frag}):
+		return _fail("recursos", "Material insuficiente")
+	if not _pay(ouro, {"frag": frag}, "forja_espiritual"):
+		return _fail("recursos", "Não foi possível debitar")
 	item[key] = current + 1
 	save.save_data["inv"][item_index] = item
 	save.store()

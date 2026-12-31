@@ -67,6 +67,20 @@ const DEFAULTS := {
 	"talentos": {},
 	"endless_ranking": [],
 	"tutorial_visto": false,
+	"lot": [],
+	"loteria": {},
+	"trajes_desbloqueados": [],
+	"traje_equipado": "",
+	"metamorfose": {},
+	"arvore_linhagem": {},
+	"poder": 0,
+	"missoes_v99": {},
+	"ranking_v99": {},
+	"sets_ativos": {},
+	"set_bonus_definido": {},
+	"sistemas_integracao": {},
+	"gemas_por_grau": {},
+	"transmog_estilo": {},
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,
@@ -78,18 +92,33 @@ const DEFAULTS := {
 	},
 }
 
-const VALID_CLASSES := ["warrior", "trojan", "archer", "taoist", "ninja"]
+const VALID_CLASSES := ["warrior", "trojan", "archer", "taoist", "ninja", "monk"]
+
+signal sistemas_restaurados
 
 var save_data: Dictionary = DEFAULTS.duplicate(true)
 var loaded_from_disk: bool = false
 var recovered_from_backup: bool = false
 var corrupt_detected: bool = false
+var _restaurando_sistemas: bool = false
+var _serializando_sistemas: bool = false
+var _sistemas_boot_ok: bool = false
+var _em_autoload_ready: bool = false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_em_autoload_ready = true
 	load_save()
+	_em_autoload_ready = false
+	call_deferred("_finalizar_boot_sistemas")
 	call_deferred("_run_startup_diagnostic")
+
+
+func _finalizar_boot_sistemas() -> void:
+	_sistemas_boot_ok = true
+	_restaurar_sistemas(int(save_data.get("poder", 0)) <= 0)
+	sistemas_restaurados.emit()
 
 
 func _run_startup_diagnostic() -> void:
@@ -120,6 +149,7 @@ func load_save() -> void:
 	var data: Variant = _read_json(SAVE_PATH)
 	if data == null:
 		_sync_economy_after_load()
+		_agendar_restauracao(false)
 		return
 	if data is Dictionary and data.has("__invalid__"):
 		corrupt_detected = true
@@ -131,13 +161,19 @@ func load_save() -> void:
 			push_warning("SaveManager: save corrompido; backup restaurado")
 		else:
 			push_warning("SaveManager: save corrompido e sem backup; usando padrões")
+			_sync_economy_after_load()
+			_agendar_restauracao(false)
 			return
 	var orig_ver := int(data.get("versao", 0))
+	var tinha_poder: bool = data is Dictionary and (data as Dictionary).has("poder")
 	save_data.merge(data, true)
+	if not tinha_poder:
+		save_data["poder"] = 0
 	loaded_from_disk = true
 	_migrate(orig_ver)
 	_sanitize()
 	_sync_economy_after_load()
+	_agendar_restauracao(not tinha_poder)
 
 
 func _migrate(v: int) -> void:
@@ -207,7 +243,8 @@ func _sanitize() -> void:
 	var cls_raw := str(save_data.get("classe", "warrior")).strip_edges().to_lower()
 	const CLS_ALIAS := {
 		"guerreiro": "warrior", "troiano": "trojan", "arqueiro": "archer",
-		"taoista": "taoist", "taoísta": "taoist", "ninja": "ninja"
+		"taoista": "taoist", "taoísta": "taoist", "ninja": "ninja",
+		"monge": "monk", "monk": "monk"
 	}
 	cls_raw = str(CLS_ALIAS.get(cls_raw, cls_raw))
 	save_data["classe"] = cls_raw if VALID_CLASSES.has(cls_raw) else "warrior"
@@ -266,6 +303,7 @@ func _sanitize() -> void:
 		if r is Dictionary:
 			clean_rank.append(r)
 	save_data["endless_ranking"] = clean_rank
+	_sanitize_sistemas_v99()
 
 
 func _sanitize_materials() -> void:
@@ -404,6 +442,9 @@ func spend_ouro(amount: int) -> bool:
 
 
 func store() -> void:
+	if _restaurando_sistemas:
+		return
+	_serializar_sistemas()
 	_flush_economy_before_store()
 	save_data["versao"] = SAVE_VERSION
 	if FileAccess.file_exists(SAVE_PATH):
@@ -479,3 +520,283 @@ func reset_progress() -> void:
 	var tal := get_node_or_null("/root/Talents")
 	if tal != null and tal.has_signal("talents_changed"):
 		tal.talents_changed.emit()
+	_resetar_sistemas()
+	_restaurar_sistemas(true)
+	sistemas_restaurados.emit()
+
+
+func _sanitize_sistemas_v99() -> void:
+	if not (save_data.get("lot", null) is Array):
+		save_data["lot"] = []
+	if not (save_data.get("loteria", null) is Dictionary):
+		save_data["loteria"] = {}
+	if not (save_data.get("trajes_desbloqueados", null) is Array):
+		save_data["trajes_desbloqueados"] = []
+	if not (save_data.get("traje_equipado", null) is String):
+		save_data["traje_equipado"] = ""
+	if not (save_data.get("metamorfose", null) is Dictionary):
+		save_data["metamorfose"] = {}
+	if not (save_data.get("arvore_linhagem", null) is Dictionary):
+		save_data["arvore_linhagem"] = {}
+	if not (save_data.get("missoes_v99", null) is Dictionary):
+		save_data["missoes_v99"] = {}
+	if not (save_data.get("ranking_v99", null) is Dictionary):
+		save_data["ranking_v99"] = {}
+	if not (save_data.get("sets_ativos", null) is Dictionary):
+		save_data["sets_ativos"] = {}
+	if not (save_data.get("set_bonus_definido", null) is Dictionary):
+		save_data["set_bonus_definido"] = {}
+	if not (save_data.get("sistemas_integracao", null) is Dictionary):
+		save_data["sistemas_integracao"] = {}
+	if not (save_data.get("gemas_por_grau", null) is Dictionary):
+		save_data["gemas_por_grau"] = {}
+	if not (save_data.get("transmog_estilo", null) is Dictionary):
+		save_data["transmog_estilo"] = {}
+	var poder_raw: Variant = save_data.get("poder", 0)
+	if not (poder_raw is int or poder_raw is float):
+		save_data["poder"] = 0
+	else:
+		save_data["poder"] = int(poder_raw)
+
+
+func _sys_node(autoload_name: String, path: String) -> Node:
+	if is_inside_tree():
+		var n := get_node_or_null("/root/" + autoload_name)
+		if n != null:
+			return n
+	var t := Engine.get_main_loop() as SceneTree
+	if t != null and t.root != null:
+		var n2 := t.root.get_node_or_null(autoload_name)
+		if n2 != null:
+			return n2
+	if not ResourceLoader.exists(path):
+		return null
+	var scr: Variant = load(path)
+	if scr == null:
+		return null
+	if scr is GDScript and not (scr as GDScript).can_instantiate():
+		return null
+	if scr.has_method("obter"):
+		return scr.obter()
+	if scr.has_method("instancia"):
+		return scr.instancia()
+	if scr is GDScript:
+		return (scr as GDScript).new()
+	return null
+
+
+func _agendar_restauracao(recalcular_poder: bool) -> void:
+	if _em_autoload_ready:
+		return
+	_restaurar_sistemas(recalcular_poder)
+	sistemas_restaurados.emit()
+
+
+func _serializar_sistemas() -> void:
+	if _serializando_sistemas or _restaurando_sistemas:
+		return
+	_serializando_sistemas = true
+	var lot := _sys_node("LoteriaManager", "res://scripts/systems/LoteriaManager.gd")
+	if lot != null and lot.has_method("serialize_lot"):
+		save_data["lot"] = lot.serialize_lot(self)
+	if lot != null and lot.has_method("serialize_loteria"):
+		save_data["loteria"] = lot.serialize_loteria()
+	var trajes := _sys_node("TrajesManager", "res://scripts/systems/TrajesManager.gd")
+	if trajes != null and trajes.has_method("serialize"):
+		var bloco_t: Variant = trajes.serialize(self)
+		if bloco_t is Dictionary:
+			save_data["trajes_desbloqueados"] = (bloco_t as Dictionary).get("trajes_desbloqueados", save_data.get("trajes_desbloqueados", []))
+			save_data["traje_equipado"] = str((bloco_t as Dictionary).get("traje_equipado", save_data.get("traje_equipado", "")))
+	var meta := _sys_node("MetamorfoseManager", "res://scripts/systems/MetamorfoseManager.gd")
+	if meta != null and meta.has_method("serialize"):
+		save_data["metamorfose"] = meta.serialize()
+	var missoes := _sys_node("MissoesSys", "res://scripts/systems/MissoesManager.gd")
+	if missoes != null and missoes.has_method("serialize"):
+		save_data["missoes_v99"] = missoes.serialize()
+	var arvore := _sys_node("ArvoreLinhagem", "res://scripts/systems/ArvoreLinhagem.gd")
+	if arvore != null and arvore.has_method("serialize"):
+		save_data["arvore_linhagem"] = arvore.serialize()
+	var poder := _sys_node("PoderBatalha", "res://scripts/systems/PoderBatalha.gd")
+	if poder != null and poder.has_method("serialize"):
+		save_data["poder"] = poder.serialize(self)
+	var rank := _sys_node("RankingManager", "res://scripts/systems/RankingManager.gd")
+	if rank != null and rank.has_method("serialize"):
+		save_data["ranking_v99"] = rank.serialize()
+	var sets := _sys_node("SetManager", "res://scripts/systems/SetManager.gd")
+	if sets != null and sets.has_method("serialize"):
+		save_data["sets_ativos"] = sets.serialize(self)
+	var set_def := _sys_node("SetBonusDefinido", "res://scripts/systems/SetBonusDefinido.gd")
+	if set_def != null and set_def.has_method("serialize"):
+		save_data["set_bonus_definido"] = set_def.serialize(self)
+	var sist := _sys_node("SistemasIntegracao", "res://scripts/systems/SistemasIntegracao.gd")
+	if sist != null and sist.has_method("serialize"):
+		save_data["sistemas_integracao"] = sist.serialize()
+	var forge := get_node_or_null("/root/ForgeSys") if is_inside_tree() else null
+	if forge == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null and tree.root != null:
+			forge = tree.root.get_node_or_null("ForgeSys")
+	if forge != null and forge.has_method("serialize_gemas_por_grau"):
+		save_data["gemas_por_grau"] = forge.serialize_gemas_por_grau()
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null and transmog.has_method("serialize"):
+		save_data["transmog_estilo"] = transmog.serialize()
+	_serializando_sistemas = false
+
+
+func _restaurar_sistemas(recalcular_poder: bool) -> void:
+	_restaurando_sistemas = true
+	var lot := _sys_node("LoteriaManager", "res://scripts/systems/LoteriaManager.gd")
+	if lot != null:
+		if lot.has_method("configurar"):
+			lot.configurar(self)
+		if lot.has_method("deserialize_save"):
+			lot.deserialize_save(save_data.get("lot", []), save_data.get("loteria", {}), self)
+		elif lot.has_method("sanitizar_lot"):
+			save_data["lot"] = lot.sanitizar_lot(save_data.get("lot", []))
+	var trajes := _sys_node("TrajesManager", "res://scripts/systems/TrajesManager.gd")
+	if trajes != null:
+		if trajes.has_method("configurar"):
+			trajes.configurar(self, _economy())
+		if trajes.has_method("deserialize"):
+			trajes.deserialize(save_data.get("trajes_desbloqueados", []), save_data.get("traje_equipado", ""), self)
+	var meta := _sys_node("MetamorfoseManager", "res://scripts/systems/MetamorfoseManager.gd")
+	if meta != null:
+		if meta.has_method("configurar"):
+			meta.configurar(self)
+		if meta.has_method("deserialize"):
+			meta.deserialize(save_data.get("metamorfose", {}))
+	var missoes := _sys_node("MissoesSys", "res://scripts/systems/MissoesManager.gd")
+	if missoes != null:
+		if missoes.has_method("configurar"):
+			missoes.configurar(self, _economy(), get_node_or_null("/root/ForgeSys") if is_inside_tree() else null, false)
+		var bloco_m: Variant = save_data.get("missoes_v99", {})
+		if missoes.has_method("deserialize"):
+			if bloco_m is Dictionary:
+				missoes.deserialize(bloco_m)
+			else:
+				missoes.deserialize({})
+		if missoes.has_method("serialize"):
+			save_data["missoes_v99"] = missoes.serialize()
+	var arvore := _sys_node("ArvoreLinhagem", "res://scripts/systems/ArvoreLinhagem.gd")
+	if arvore != null:
+		if arvore.has_method("configurar"):
+			arvore.configurar(self, _economy())
+		if arvore.has_method("deserialize"):
+			arvore.deserialize(save_data.get("arvore_linhagem", {}), self)
+		if arvore.has_method("serialize"):
+			save_data["arvore_linhagem"] = arvore.serialize()
+	var forge := get_node_or_null("/root/ForgeSys") if is_inside_tree() else null
+	if forge == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null and tree.root != null:
+			forge = tree.root.get_node_or_null("ForgeSys")
+	if forge != null and forge.has_method("deserialize_gemas_por_grau"):
+		forge.deserialize_gemas_por_grau(save_data.get("gemas_por_grau", {}))
+		if forge.has_method("serialize_gemas_por_grau"):
+			save_data["gemas_por_grau"] = forge.serialize_gemas_por_grau()
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null:
+		if transmog.has_method("configurar"):
+			transmog.configurar(self)
+		if transmog.has_method("deserialize"):
+			transmog.deserialize(save_data.get("transmog_estilo", {}))
+		if transmog.has_method("aplicar_no_visual"):
+			transmog.aplicar_no_visual()
+		if transmog.has_method("serialize"):
+			save_data["transmog_estilo"] = transmog.serialize()
+	var poder_carregado: Variant = save_data.get("poder", 0)
+	var rank := _sys_node("RankingManager", "res://scripts/systems/RankingManager.gd")
+	if rank != null:
+		if rank.has_method("configurar"):
+			rank.configurar(self, _economy(), null)
+		if rank.has_method("set_auto_store"):
+			rank.set_auto_store(false)
+		var bloco_r: Variant = save_data.get("ranking_v99", {})
+		if bloco_r is Dictionary and not (bloco_r as Dictionary).is_empty() and rank.has_method("deserialize"):
+			rank.deserialize(bloco_r)
+		elif rank.has_method("ensure_save_fields"):
+			rank.ensure_save_fields()
+		if rank.has_method("serialize"):
+			save_data["ranking_v99"] = rank.serialize()
+	var sets := _sys_node("SetManager", "res://scripts/systems/SetManager.gd")
+	if sets != null:
+		if sets.has_method("deserialize"):
+			sets.deserialize(save_data.get("sets_ativos", {}), self)
+		if sets.has_method("serialize"):
+			save_data["sets_ativos"] = sets.serialize(self)
+	var set_def := _sys_node("SetBonusDefinido", "res://scripts/systems/SetBonusDefinido.gd")
+	if set_def != null:
+		if set_def.has_method("configurar"):
+			set_def.configurar(self)
+		if set_def.has_method("deserialize"):
+			set_def.deserialize(save_data.get("set_bonus_definido", {}), self)
+		if set_def.has_method("estado_atual"):
+			save_data["set_bonus_definido"] = set_def.estado_atual()
+	var sist := _sys_node("SistemasIntegracao", "res://scripts/systems/SistemasIntegracao.gd")
+	if sist != null:
+		if sist.has_method("configurar"):
+			sist.configurar(self, _economy())
+		if sist.has_method("deserialize"):
+			sist.deserialize(save_data.get("sistemas_integracao", {}))
+		if sist.has_method("serialize"):
+			save_data["sistemas_integracao"] = sist.serialize()
+	if (poder_carregado is int or poder_carregado is float) and int(poder_carregado) > 0 and not recalcular_poder:
+		save_data["poder"] = int(poder_carregado)
+	var poder := _sys_node("PoderBatalha", "res://scripts/systems/PoderBatalha.gd")
+	if poder != null:
+		if poder.has_method("configurar"):
+			poder.configurar(self, _economy(), arvore, trajes)
+		var poder_raw: Variant = save_data.get("poder", 0)
+		if recalcular_poder or not (poder_raw is int or poder_raw is float) or int(poder_raw) <= 0:
+			if poder.has_method("deserialize"):
+				poder.deserialize(0, self)
+			elif poder.has_method("calcular"):
+				save_data["poder"] = int(poder.calcular())
+		elif poder.has_method("deserialize"):
+			poder.deserialize(poder_raw, self)
+		if poder.has_method("poder_atual"):
+			save_data["poder"] = int(poder.poder_atual())
+	_restaurando_sistemas = false
+
+
+func _resetar_sistemas() -> void:
+	_restaurando_sistemas = true
+	for path in [
+		"res://scripts/systems/LoteriaManager.gd",
+		"res://scripts/systems/TrajesManager.gd",
+		"res://scripts/systems/MetamorfoseManager.gd",
+		"res://scripts/systems/MissoesManager.gd",
+		"res://scripts/systems/ArvoreLinhagem.gd",
+		"res://scripts/systems/PoderBatalha.gd",
+		"res://scripts/systems/SetBonusDefinido.gd",
+		"res://scripts/systems/SistemasIntegracao.gd",
+		"res://scripts/systems/TransmogManager.gd",
+	]:
+		if not ResourceLoader.exists(path):
+			continue
+		var scr: Variant = load(path)
+		if scr == null:
+			continue
+		var no: Node = null
+		if scr.has_method("obter"):
+			no = scr.obter()
+		elif scr.has_method("instancia"):
+			no = scr.instancia()
+		if no != null and no.has_method("reset_estado"):
+			no.reset_estado()
+	save_data["lot"] = []
+	save_data["loteria"] = {}
+	save_data["trajes_desbloqueados"] = []
+	save_data["traje_equipado"] = ""
+	save_data["metamorfose"] = {}
+	save_data["arvore_linhagem"] = {}
+	save_data["poder"] = 0
+	save_data["missoes_v99"] = {}
+	save_data["ranking_v99"] = {}
+	save_data["sets_ativos"] = {}
+	save_data["set_bonus_definido"] = {}
+	save_data["sistemas_integracao"] = {}
+	save_data["gemas_por_grau"] = {}
+	save_data["transmog_estilo"] = {}
+	_restaurando_sistemas = false

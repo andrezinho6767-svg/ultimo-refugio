@@ -685,9 +685,10 @@ func serialize() -> Dictionary:
 	return _bloco().duplicate(true)
 
 
-func deserialize(blob: Dictionary) -> Dictionary:
-	if blob.is_empty():
+func deserialize(blob: Variant) -> Dictionary:
+	if not (blob is Dictionary) or (blob as Dictionary).is_empty():
 		return _fail("Snapshot vazio")
+	blob = blob as Dictionary
 	var s := _save()
 	if s == null:
 		return _fail("SaveManager ausente")

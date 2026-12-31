@@ -1,186 +1,753 @@
 extends Node
 class_name ForgeManager
-# ForgeSys (autoload) — melhoria de equipamentos com ouro + materiais.
-#   +0..+4:  1 pedra                    + 40 + nivel*25 ouro
-#   +5..+8:  2 pedra + 1 frag           + 60 + nivel*35 ouro
-#   +9..+11: 1 perola + 1 selo          + 100 + nivel*45 ouro
+# ForgeSys (autoload) — forja do Último Refúgio v99.
+# Refino +0..+12 sem falha: PEDRA_CUSTO[n] pedras +(n+1) e ouro (n+1)*60.
+# Fusão: PEDRA_FUSAO = [10,3,3,3,3,3,3,3,3,3,3].
+# Soquetes: Broca, máximo 2. Gemas: Dragão, Fênix, Tartaruga, Fúria.
 
 signal forged(item: Dictionary, success: bool)
+signal item_refined(item: Dictionary, new_plus: int)
+signal stones_fused(from_level: int, to_level: int, amount: int)
+signal socket_opened(item: Dictionary, sockets: int)
+signal gem_inserted(item: Dictionary, gem_id: String)
+signal gem_removed(item: Dictionary, gem_id: String)
+signal quality_upgraded(item: Dictionary, quality: int)
+signal forge_failed(reason: String, msg: String)
+signal materials_changed
+
+const DATA_PATH := "res://data/materials.json"
+const MAX_PLUS := 12
+const MAX_SOCKETS := 2
+const GOLD_PER_LEVEL := 60
+const FALLBACK_PEDRA_CUSTO: Array[int] = [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+const FALLBACK_PEDRA_FUSAO: Array[int] = [10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+const GEM_IDS: Array[String] = ["dragao", "fenix", "tartaruga", "furia"]
+const STONE_KEY_PLUS_1 := "pedra"
+const STONE_ALIAS_PLUS_1 := "pedra_1"
+const TOP_LEVEL_CURRENCIES: Array[String] = ["jade", "cristais", "pb"]
+const QUALITY_MAX := 5
+const QUALITY_FRAG_COST := 2
+const REFINE_BONUS := 0.12
+const SPIRIT_MAX := 10
 
 const MAT_NAMES := {
 	"pedra": "Pedra +1",
+	"pedra_1": "Pedra +1",
+	"pedra_2": "Pedra +2",
+	"pedra_3": "Pedra +3",
+	"pedra_4": "Pedra +4",
+	"pedra_5": "Pedra +5",
+	"pedra_6": "Pedra +6",
+	"pedra_7": "Pedra +7",
+	"pedra_8": "Pedra +8",
+	"pedra_9": "Pedra +9",
+	"pedra_10": "Pedra +10",
+	"pedra_11": "Pedra +11",
+	"pedra_12": "Pedra +12",
 	"frag": "Fragmento",
 	"perola": "Pérola",
 	"selo": "Selo",
 	"broca": "Broca",
 	"essencia": "Essência",
+	"jade": "Jade",
+	"cristais": "Cristais",
+	"pb": "Pontos de Batalha",
+	"dragao": "Gema do Dragão",
+	"fenix": "Gema da Fênix",
+	"tartaruga": "Gema da Tartaruga",
+	"furia": "Gema da Fúria",
 }
+
+var data: Dictionary = {}
+var pedra_custo: Array[int] = FALLBACK_PEDRA_CUSTO.duplicate()
+var pedra_fusao: Array[int] = FALLBACK_PEDRA_FUSAO.duplicate()
+var gem_defs: Dictionary = {}
+var slot_ids: Array[String] = [
+	"arma", "secundaria", "capacete", "armadura", "botas", "colar", "anel",
+	"pulseira", "cinto", "luvas", "asas", "montaria", "reliquia", "mascote", "acessorio",
+]
+
+
+func _ready() -> void:
+	load_data()
+	_ensure_save_state()
+
+
+func load_data() -> void:
+	data = {}
+	pedra_custo = FALLBACK_PEDRA_CUSTO.duplicate()
+	pedra_fusao = FALLBACK_PEDRA_FUSAO.duplicate()
+	gem_defs = {}
+	if not FileAccess.file_exists(DATA_PATH):
+		push_warning("ForgeSys: %s ausente; usando tabelas v99 embutidas" % DATA_PATH)
+		_load_fallback_gems()
+		return
+	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("ForgeSys: não foi possível abrir %s" % DATA_PATH)
+		_load_fallback_gems()
+		return
+	var text := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	if json.parse(text) != OK or not (json.data is Dictionary):
+		push_warning("ForgeSys: JSON inválido em %s" % DATA_PATH)
+		_load_fallback_gems()
+		return
+	data = json.data
+	pedra_custo = _int_array(data.get("PEDRA_CUSTO", FALLBACK_PEDRA_CUSTO), FALLBACK_PEDRA_CUSTO)
+	pedra_fusao = _int_array(data.get("PEDRA_FUSAO", FALLBACK_PEDRA_FUSAO), FALLBACK_PEDRA_FUSAO)
+	if data.get("gemas", null) is Dictionary:
+		gem_defs = data["gemas"]
+	elif data.get("gems", null) is Dictionary:
+		gem_defs = data["gems"]
+	else:
+		_load_fallback_gems()
+	if data.get("slots_equipamento", null) is Array:
+		slot_ids.clear()
+		for s in data["slots_equipamento"]:
+			slot_ids.append(str(s))
+	_assert_tables()
+
+
+func _load_fallback_gems() -> void:
+	gem_defs = {
+		"dragao": {"nome": "Gema do Dragão", "bonus": 0.08, "stat": "atk"},
+		"fenix": {"nome": "Gema da Fênix", "bonus": 0.10, "stat": "atk"},
+		"tartaruga": {"nome": "Gema da Tartaruga", "bonus": 0.06, "stat": "def"},
+		"furia": {"nome": "Gema da Fúria", "bonus": 0.05, "stat": "crit"},
+	}
+
+
+func _assert_tables() -> void:
+	if pedra_custo.size() != 12:
+		push_warning("ForgeSys: PEDRA_CUSTO deve ter 12 entradas")
+		pedra_custo = FALLBACK_PEDRA_CUSTO.duplicate()
+	if pedra_fusao.size() != 11:
+		push_warning("ForgeSys: PEDRA_FUSAO deve ter 11 entradas")
+		pedra_fusao = FALLBACK_PEDRA_FUSAO.duplicate()
+	for i in 12:
+		if pedra_custo[i] != FALLBACK_PEDRA_CUSTO[i]:
+			push_warning("ForgeSys: PEDRA_CUSTO[%d]=%d diverge da regra v99 (%d)" % [i, pedra_custo[i], FALLBACK_PEDRA_CUSTO[i]])
+	for i in 11:
+		if pedra_fusao[i] != FALLBACK_PEDRA_FUSAO[i]:
+			push_warning("ForgeSys: PEDRA_FUSAO[%d]=%d diverge da regra v99 (%d)" % [i, pedra_fusao[i], FALLBACK_PEDRA_FUSAO[i]])
+
+
+func _int_array(raw: Variant, fallback: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	if raw is Array:
+		for v in raw:
+			out.append(int(v))
+	if out.is_empty():
+		return fallback.duplicate()
+	return out
+
+
+func stone_key(level: int) -> String:
+	if level <= 1:
+		return STONE_KEY_PLUS_1
+	return "pedra_%d" % level
+
+
+func stone_name(level: int) -> String:
+	return str(MAT_NAMES.get(stone_key(level), "Pedra +%d" % level))
+
+
+func is_equipment(item: Variant) -> bool:
+	if not (item is Dictionary):
+		return false
+	var slot := str(item.get("slot", "")).strip_edges()
+	if slot == "":
+		return false
+	# Qualquer item com slot é equipamento; slots desconhecidos continuam forjáveis
+	# para não quebrar itens antigos fora da lista canônica.
+	return true
+
+
+func normalize_item(item: Dictionary) -> Dictionary:
+	if str(item.get("slot", "")).strip_edges() == "":
+		return item
+	item["forge"] = clampi(int(item.get("forge", 0)), 0, MAX_PLUS)
+	item["sockets"] = clampi(int(item.get("sockets", 0)), 0, MAX_SOCKETS)
+	var gems: Array = []
+	var raw_gems: Variant = item.get("gems", [])
+	if raw_gems is Array:
+		for g in raw_gems:
+			var gid := str(g)
+			if GEM_IDS.has(gid) or gem_defs.has(gid):
+				gems.append(gid)
+	while gems.size() > int(item["sockets"]):
+		gems.pop_back()
+	item["gems"] = gems
+	if not (item.get("stats", null) is Dictionary):
+		item["stats"] = {}
+	if not (item.get("stats_base", null) is Dictionary):
+		item["stats_base"] = (item["stats"] as Dictionary).duplicate(true)
+		# Se o item já vinha refinado sem stats_base, trata os stats atuais como base
+		# apenas quando forge==0; caso contrário mantém os stats gravados.
+		if int(item["forge"]) > 0:
+			item["stats_base"] = _infer_base_stats(item["stats"], int(item["forge"]))
+	_recompute_stats(item)
+	item["qualidade_nivel"] = quality_level(item)
+	if not item.has("raridade"):
+		var q: Variant = item.get("qualidade", "comum")
+		item["raridade"] = str(q) if q is String else "comum"
+	return item
+
+
+func quality_level(item: Dictionary) -> int:
+	var q: Variant = item.get("qualidade", 0)
+	if q is int or q is float:
+		return clampi(int(q), 0, QUALITY_MAX)
+	if item.has("qualidade_nivel"):
+		return clampi(int(item.get("qualidade_nivel", 0)), 0, QUALITY_MAX)
+	return 0
+
+
+func make_item(nome: String, slot: String, stats: Dictionary, raridade: String = "comum") -> Dictionary:
+	var item := {
+		"nome": nome,
+		"slot": slot,
+		"stats": stats.duplicate(true),
+		"stats_base": stats.duplicate(true),
+		"forge": 0,
+		"sockets": 0,
+		"gems": [],
+		"qualidade": 0,
+		"qualidade_nivel": 0,
+		"raridade": raridade,
+	}
+	return normalize_item(item)
+
+
+func _infer_base_stats(stats: Dictionary, forge: int) -> Dictionary:
+	var base: Dictionary = {}
+	for k in stats:
+		var cur := int(stats[k])
+		if forge <= 0:
+			base[k] = cur
+			continue
+		# Inverte o bônus linear aproximado usado no recompute.
+		var guess := cur
+		for _i in forge:
+			var step := maxi(1, int(roundf(float(guess) * REFINE_BONUS)))
+			guess = maxi(0, guess - step)
+		base[k] = guess
+	return base
+
+
+func _recompute_stats(item: Dictionary) -> void:
+	var base: Dictionary = item.get("stats_base", {})
+	if not (base is Dictionary):
+		return
+	var forge := int(item.get("forge", 0))
+	var stats: Dictionary = {}
+	for k in base:
+		var b := int(base[k])
+		var bonus := 0
+		if b > 0:
+			for _i in forge:
+				bonus += maxi(1, int(roundf(float(b + bonus) * REFINE_BONUS)))
+		stats[k] = b + bonus
+	# Preserva chaves extras que não estavam na base.
+	if item.get("stats", null) is Dictionary:
+		for k in item["stats"]:
+			if not stats.has(k):
+				stats[k] = item["stats"][k]
+	item["stats"] = stats
+
+
+func effective_stats(item: Dictionary) -> Dictionary:
+	var stats: Dictionary = {}
+	if item.get("stats", null) is Dictionary:
+		stats = (item["stats"] as Dictionary).duplicate(true)
+	var gems: Array = item.get("gems", []) if item.get("gems", []) is Array else []
+	for g in gems:
+		var def: Dictionary = gem_defs.get(str(g), {})
+		var stat := str(def.get("stat", ""))
+		var bonus := float(def.get("bonus", 0.0))
+		if stat == "" or bonus == 0.0:
+			continue
+		var cur := float(stats.get(stat, 0))
+		stats[stat] = int(roundf(cur * (1.0 + bonus))) if cur >= 1.0 else cur + bonus
+	return stats
 
 
 func cost_for(item: Dictionary) -> int:
 	var cur := int(item.get("forge", 0))
-	if cur >= 9:
-		return 100 + cur * 45
-	if cur >= 5:
-		return 60 + cur * 35
-	return 40 + cur * 25
+	if cur < 0 or cur >= MAX_PLUS:
+		return 0
+	return (cur + 1) * GOLD_PER_LEVEL
+
+
+func stones_needed_for(item: Dictionary) -> int:
+	var cur := int(item.get("forge", 0))
+	if cur < 0 or cur >= MAX_PLUS:
+		return 0
+	if cur >= pedra_custo.size():
+		return 1
+	return int(pedra_custo[cur])
+
+
+func stone_level_needed_for(item: Dictionary) -> int:
+	var cur := int(item.get("forge", 0))
+	if cur < 0 or cur >= MAX_PLUS:
+		return 0
+	return cur + 1
 
 
 func materials_for(item: Dictionary) -> Dictionary:
-	var cur := int(item.get("forge", 0))
-	if cur >= 9:
-		return {"perola": 1, "selo": 1}
-	if cur >= 5:
-		return {"pedra": 2, "frag": 1}
-	return {"pedra": 1}
+	var need := stones_needed_for(item)
+	var lv := stone_level_needed_for(item)
+	if need <= 0 or lv <= 0:
+		return {}
+	return {stone_key(lv): need}
 
 
-func chance_for(item: Dictionary) -> float:
-	return maxf(0.25, 0.95 - int(item.get("forge", 0)) * 0.06)
+func chance_for(_item: Dictionary) -> float:
+	# v99: refino sem chance de falha.
+	return 1.0
 
 
 func format_materials(req: Dictionary) -> String:
 	var parts: Array[String] = []
 	for k in req:
-		parts.append("%dx %s" % [int(req[k]), str(MAT_NAMES.get(k, k))])
+		parts.append("%dx %s" % [int(req[k]), str(MAT_NAMES.get(str(k), k))])
 	return ", ".join(parts)
 
 
+func fusion_cost(from_level: int) -> int:
+	if from_level < 1 or from_level >= MAX_PLUS:
+		return 0
+	var idx := from_level - 1
+	if idx < 0 or idx >= pedra_fusao.size():
+		return 0
+	return int(pedra_fusao[idx])
+
+
+func get_stone_count(level: int) -> int:
+	var save := _save()
+	if save == null:
+		return 0
+	_ensure_save_state()
+	return _stone_count(save.save_data, level)
+
+
+func get_material_count(mat_id: String) -> int:
+	var save := _save()
+	if save == null:
+		return 0
+	_ensure_save_state()
+	return _mat_count(save.save_data, mat_id)
+
+
+func get_gem_count(gem_id: String) -> int:
+	var save := _save()
+	if save == null:
+		return 0
+	_ensure_save_state()
+	var gems: Dictionary = save.save_data.get("gem", {})
+	return maxi(0, int(gems.get(gem_id, 0)))
+
+
 func has_materials(item: Dictionary) -> bool:
-	var save := get_node_or_null("/root/SaveManager")
+	var save := _save()
 	if save == null:
 		return false
-	var mats: Dictionary = save.save_data.get("mat", {})
+	_ensure_save_state()
 	var req := materials_for(item)
 	for k in req:
-		if int(mats.get(k, 0)) < int(req[k]):
+		if _mat_count(save.save_data, str(k)) < int(req[k]):
 			return false
-	return true
+	return int(save.save_data.get("ouro", 0)) >= cost_for(item)
+
+
+func can_refine(item_index: int) -> Dictionary:
+	return _validate_refine(item_index)
 
 
 func forge(item_index: int) -> Dictionary:
-	if not has_node("/root/SaveManager"):
-		return {"success": false, "msg": "Sem save"}
-	var save = get_node("/root/SaveManager")
-	var inv = save.save_data.get("inv", [])
-	if item_index < 0 or item_index >= inv.size():
-		return {"success": false, "msg": "Item inválido"}
-	var item = inv[item_index]
-	if not (item is Dictionary) or str(item.get("slot", "")) == "":
-		return {"success": false, "msg": "Só equipamentos podem ser forjados"}
-	var current := int(item.get("forge", 0))
-	if current >= 12:
-		return {"success": false, "msg": "Máximo +12 atingido"}
-	var cost := cost_for(item)
-	if int(save.save_data.get("ouro", 0)) < cost:
-		return {"success": false, "msg": "Ouro insuficiente (%d)" % cost}
-	var req := materials_for(item)
-	if not (save.save_data.get("mat", null) is Dictionary):
-		save.save_data["mat"] = {}
-	var mats: Dictionary = save.save_data["mat"]
-	for k in req:
-		if int(mats.get(k, 0)) < int(req[k]):
-			return {"success": false, "msg": "Material insuficiente: precisa de %s" % format_materials(req)}
-	# Consome ouro e materiais
-	save.save_data.ouro -= cost
-	for k in req:
-		mats[k] = int(mats.get(k, 0)) - int(req[k])
-	var chance := chance_for(item)
-	if randf() < chance:
-		item["forge"] = current + 1
-		if item.has("stats") and item.stats is Dictionary:
-			for k in item.stats:
-				var old_v := int(item.stats[k])
-				if old_v > 0:
-					item.stats[k] = maxi(old_v + 1, int(roundf(old_v * 1.12)))
-		if save.has_method("add_stat"):
-			save.add_stat("forges_total", 1)
-		save.store()
-		forged.emit(item, true)
-		var ach := get_node_or_null("/root/Achievements")
-		if ach and ach.has_method("check_all"):
-			ach.check_all()
-		return {"success": true, "msg": "Sucesso! %s +%d" % [item.get("nome", "Item"), int(item.forge)]}
-	else:
-		save.store()
-		forged.emit(item, false)
-		return {"success": false, "msg": "Falhou! Ouro e materiais perdidos"}
+	return refine(item_index)
 
-func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
-	if not has_node("/root/SaveManager"):
-		return {"success": false, "msg": "Sem save"}
-	var save = get_node("/root/SaveManager")
-	var inv = save.save_data.get("inv", [])
-	if item_index < 0 or item_index >= inv.size():
-		return {"success": false, "msg": "Item inválido"}
-	var item = inv[item_index]
-	var key = "esp_" + attribute
-	var current = int(item.get(key, 0))
-	if current >= 10:
-		return {"success": false, "msg": "Máximo atingido"}
-	var cost = 50 + current * 30
-	var mats = save.save_data.get("mat", {})
-	if int(mats.get("essencia", 0)) < 1:
-		return {"success": false, "msg": "Essência insuficiente"}
-	if int(save.save_data.get("ouro", 0)) < cost:
-		return {"success": false, "msg": "Ouro insuficiente"}
-	save.save_data.ouro = int(save.save_data.get("ouro", 0)) - cost
-	mats["essencia"] = int(mats.get("essencia", 0)) - 1
-	item[key] = current + 1
+
+func refine(item_index: int) -> Dictionary:
+	var check := _validate_refine(item_index)
+	if not bool(check.get("ok", false)):
+		return _fail(str(check.get("reason", "erro")), str(check.get("msg", "Falha")))
+	var save := _save()
+	var inv: Array = save.save_data["inv"]
+	var item: Dictionary = inv[item_index]
+	normalize_item(item)
+	var current := int(item.get("forge", 0))
+	var gold_cost := cost_for(item)
+	var req := materials_for(item)
+	# Consome de forma atômica: ouro + pedras, depois aplica o +1.
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - gold_cost
+	for k in req:
+		_add_mat(save.save_data, str(k), -int(req[k]))
+	item["forge"] = current + 1
+	_recompute_stats(item)
+	inv[item_index] = item
+	if save.has_method("add_stat"):
+		save.add_stat("forges_total", 1)
 	save.store()
-	return {"success": true, "msg": "%s espiritual +1" % attribute.capitalize()}
+	forged.emit(item, true)
+	item_refined.emit(item, int(item["forge"]))
+	materials_changed.emit()
+	var ach := get_node_or_null("/root/Achievements")
+	if ach and ach.has_method("check_all"):
+		ach.check_all()
+	return {
+		"success": true,
+		"msg": "Sucesso! %s +%d" % [item.get("nome", "Item"), int(item["forge"])],
+		"item": item,
+		"forge": int(item["forge"]),
+	}
+
+
+func fuse_stones(from_level: int, quantity: int = 1) -> Dictionary:
+	if from_level < 1 or from_level >= MAX_PLUS:
+		return _fail("nivel", "Só é possível fundir pedras +1 a +11")
+	if quantity <= 0:
+		return _fail("quantidade", "Quantidade inválida")
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var need_each := fusion_cost(from_level)
+	if need_each <= 0:
+		return _fail("nivel", "Pedra +%d não pode ser fundida" % from_level)
+	var have := _stone_count(save.save_data, from_level)
+	var max_qty := int(have / need_each)
+	if quantity > max_qty:
+		return _fail("recursos", "Material insuficiente: precisa de %dx %s" % [need_each * quantity, stone_name(from_level)])
+	_set_stone_count(save.save_data, from_level, have - need_each * quantity)
+	_set_stone_count(save.save_data, from_level + 1, _stone_count(save.save_data, from_level + 1) + quantity)
+	save.store()
+	stones_fused.emit(from_level, from_level + 1, quantity)
+	materials_changed.emit()
+	return {
+		"success": true,
+		"msg": "Fundiu %d× %s → %d× %s" % [need_each * quantity, stone_name(from_level), quantity, stone_name(from_level + 1)],
+		"produzidas": quantity,
+		"consumidas": need_each * quantity,
+	}
+
+
+func fuse_stones_max(from_level: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var need_each := fusion_cost(from_level)
+	if need_each <= 0:
+		return _fail("nivel", "Só é possível fundir pedras +1 a +11")
+	var qty := int(_stone_count(save.save_data, from_level) / need_each)
+	if qty <= 0:
+		return _fail("recursos", "Material insuficiente: precisa de %dx %s" % [need_each, stone_name(from_level)])
+	return fuse_stones(from_level, qty)
+
 
 func open_socket(item_index: int) -> Dictionary:
-	var save = get_node_or_null("/root/SaveManager")
+	var save := _save()
 	if save == null:
-		return {"success": false, "msg": "Sem save"}
-	var inv = save.save_data.get("inv", [])
-	if item_index < 0 or item_index >= inv.size():
-		return {"success": false, "msg": "Item inválido"}
-	var item = inv[item_index]
-	var sockets = int(item.get("sockets", 0))
-	if sockets >= 2:
-		return {"success": false, "msg": "Máximo de soquetes (2)"}
-	var mats = save.save_data.get("mat", {})
-	if int(mats.get("broca", 0)) < 1:
-		return {"success": false, "msg": "Broca Estelar insuficiente"}
-	mats["broca"] = int(mats.get("broca", 0)) - 1
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var sockets := int(item.get("sockets", 0))
+	if sockets >= MAX_SOCKETS:
+		return _fail("max_soquete", "Máximo de soquetes (2)")
+	if _mat_count(save.save_data, "broca") < 1:
+		return _fail("recursos", "Material insuficiente: Broca Estelar")
+	_add_mat(save.save_data, "broca", -1)
 	item["sockets"] = sockets + 1
+	save.save_data["inv"][item_index] = item
 	save.store()
-	return {"success": true, "msg": "Soquete aberto!"}
+	socket_opened.emit(item, int(item["sockets"]))
+	materials_changed.emit()
+	return {"success": true, "msg": "Soquete aberto!", "sockets": int(item["sockets"]), "item": item}
+
 
 func insert_gem(item_index: int, gem_id: String) -> Dictionary:
-	var save = get_node_or_null("/root/SaveManager")
+	var save := _save()
 	if save == null:
-		return {"success": false, "msg": "Sem save"}
-	var inv = save.save_data.get("inv", [])
-	if item_index < 0 or item_index >= inv.size():
-		return {"success": false, "msg": "Item inválido"}
-	var item = inv[item_index]
-	var sockets = int(item.get("sockets", 0))
-	var gems = item.get("gems", [])
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var gid := gem_id.strip_edges().to_lower()
+	if not GEM_IDS.has(gid) and not gem_defs.has(gid):
+		return _fail("gema", "Gema inválida")
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var sockets := int(item.get("sockets", 0))
+	var gems: Array = item.get("gems", [])
 	if gems.size() >= sockets:
-		return {"success": false, "msg": "Sem soquete livre"}
-	gems.append(gem_id)
+		return _fail("soquete", "Sem soquete livre")
+	if get_gem_count(gid) < 1:
+		return _fail("recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(gid, gid)))
+	var bag: Dictionary = save.save_data["gem"]
+	bag[gid] = int(bag.get(gid, 0)) - 1
+	gems.append(gid)
 	item["gems"] = gems
+	save.save_data["inv"][item_index] = item
 	save.store()
-	return {"success": true, "msg": "Gema encaixada!"}
+	gem_inserted.emit(item, gid)
+	materials_changed.emit()
+	return {"success": true, "msg": "Gema encaixada!", "item": item, "gem": gid}
+
+
+func remove_gem(item_index: int, socket_index: int = -1) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var gems: Array = item.get("gems", [])
+	if gems.is_empty():
+		return _fail("gema", "Nenhuma gema encaixada")
+	var idx := socket_index if socket_index >= 0 else gems.size() - 1
+	if idx < 0 or idx >= gems.size():
+		return _fail("gema", "Soquete inválido")
+	var gid := str(gems[idx])
+	gems.remove_at(idx)
+	item["gems"] = gems
+	var bag: Dictionary = save.save_data["gem"]
+	bag[gid] = int(bag.get(gid, 0)) + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	gem_removed.emit(item, gid)
+	materials_changed.emit()
+	return {"success": true, "msg": "Gema removida!", "item": item, "gem": gid}
+
 
 func upgrade_quality(item_index: int) -> Dictionary:
-	var save = get_node_or_null("/root/SaveManager")
+	var save := _save()
 	if save == null:
-		return {"success": false, "msg": "Sem save"}
-	var inv = save.save_data.get("inv", [])
-	if item_index < 0 or item_index >= inv.size():
-		return {"success": false, "msg": "Item inválido"}
-	var item = inv[item_index]
-	var qual = int(item.get("qualidade", 0))
-	if qual >= 5:
-		return {"success": false, "msg": "Qualidade máxima"}
-	var mats = save.save_data.get("mat", {})
-	if int(mats.get("frag", 0)) < 2:
-		return {"success": false, "msg": "Fragmentos insuficientes"}
-	mats["frag"] = int(mats.get("frag", 0)) - 2
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	normalize_item(item)
+	var qual := quality_level(item)
+	if qual >= QUALITY_MAX:
+		return _fail("max_qualidade", "Qualidade máxima")
+	if _mat_count(save.save_data, "frag") < QUALITY_FRAG_COST:
+		return _fail("recursos", "Material insuficiente: Fragmentos")
+	_add_mat(save.save_data, "frag", -QUALITY_FRAG_COST)
 	item["qualidade"] = qual + 1
+	item["qualidade_nivel"] = qual + 1
+	save.save_data["inv"][item_index] = item
 	save.store()
-	return {"success": true, "msg": "Qualidade aumentada!"}
+	quality_upgraded.emit(item, qual + 1)
+	materials_changed.emit()
+	return {"success": true, "msg": "Qualidade aumentada!", "item": item, "qualidade": qual + 1}
+
+
+func forge_spiritual(item_index: int, attribute: String) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("save", "Sem save")
+	_ensure_save_state()
+	var item := _equipment_at(save, item_index)
+	if item.is_empty():
+		return _fail("item", "Item inválido")
+	var key := "esp_" + attribute
+	var current := int(item.get(key, 0))
+	if current >= SPIRIT_MAX:
+		return _fail("max_espiritual", "Máximo atingido")
+	var cost := 50 + current * 30
+	if _mat_count(save.save_data, "essencia") < 1:
+		return _fail("recursos", "Material insuficiente: Essência")
+	if int(save.save_data.get("ouro", 0)) < cost:
+		return _fail("recursos", "Ouro insuficiente")
+	save.save_data["ouro"] = int(save.save_data.get("ouro", 0)) - cost
+	_add_mat(save.save_data, "essencia", -1)
+	item[key] = current + 1
+	save.save_data["inv"][item_index] = item
+	save.store()
+	materials_changed.emit()
+	return {"success": true, "msg": "%s espiritual +1" % attribute.capitalize(), "item": item}
+
+
+func add_stones(level: int, amount: int) -> void:
+	var save := _save()
+	if save == null or amount == 0:
+		return
+	_ensure_save_state()
+	_set_stone_count(save.save_data, level, _stone_count(save.save_data, level) + amount)
+	save.store()
+	materials_changed.emit()
+
+
+func add_gems(gem_id: String, amount: int) -> void:
+	var save := _save()
+	if save == null or amount == 0:
+		return
+	_ensure_save_state()
+	var bag: Dictionary = save.save_data["gem"]
+	bag[gem_id] = maxi(0, int(bag.get(gem_id, 0)) + amount)
+	save.store()
+	materials_changed.emit()
+
+
+func _validate_refine(item_index: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return {"ok": false, "reason": "save", "msg": "Sem save"}
+	_ensure_save_state()
+	var inv: Array = save.save_data.get("inv", [])
+	if item_index < 0 or item_index >= inv.size():
+		return {"ok": false, "reason": "item", "msg": "Item inválido"}
+	var item: Variant = inv[item_index]
+	if not is_equipment(item):
+		return {"ok": false, "reason": "item", "msg": "Só equipamentos podem ser forjados"}
+	normalize_item(item)
+	inv[item_index] = item
+	var current := int(item.get("forge", 0))
+	if current >= MAX_PLUS:
+		return {"ok": false, "reason": "max", "msg": "Máximo +12 atingido"}
+	var gold_cost := cost_for(item)
+	if int(save.save_data.get("ouro", 0)) < gold_cost:
+		return {"ok": false, "reason": "recursos", "msg": "Ouro insuficiente (%d)" % gold_cost}
+	var req := materials_for(item)
+	for k in req:
+		if _mat_count(save.save_data, str(k)) < int(req[k]):
+			return {"ok": false, "reason": "recursos", "msg": "Material insuficiente: precisa de %s" % format_materials(req)}
+	return {"ok": true, "item": item, "cost": gold_cost, "req": req}
+
+
+func _equipment_at(save: Node, item_index: int) -> Dictionary:
+	var inv: Array = save.save_data.get("inv", [])
+	if item_index < 0 or item_index >= inv.size():
+		return {}
+	var item: Variant = inv[item_index]
+	if not is_equipment(item):
+		return {}
+	return item
+
+
+func _save() -> Node:
+	return get_node_or_null("/root/SaveManager")
+
+
+func _ensure_save_state() -> void:
+	var save := _save()
+	if save == null:
+		return
+	if not (save.save_data.get("mat", null) is Dictionary):
+		save.save_data["mat"] = {}
+	if not (save.save_data.get("gem", null) is Dictionary):
+		save.save_data["gem"] = {}
+	if not (save.save_data.get("inv", null) is Array):
+		save.save_data["inv"] = []
+	var mats: Dictionary = save.save_data["mat"]
+	_sync_plus1(mats)
+	for lv in range(1, MAX_PLUS + 1):
+		var key := stone_key(lv)
+		if not mats.has(key):
+			mats[key] = 0
+		else:
+			mats[key] = maxi(0, int(mats[key]))
+	if not mats.has(STONE_ALIAS_PLUS_1):
+		mats[STONE_ALIAS_PLUS_1] = int(mats.get(STONE_KEY_PLUS_1, 0))
+	for extra in ["frag", "perola", "selo", "broca", "essencia"]:
+		if not mats.has(extra):
+			mats[extra] = 0
+		else:
+			mats[extra] = maxi(0, int(mats[extra]))
+	var gems: Dictionary = save.save_data["gem"]
+	for gid in GEM_IDS:
+		if not gems.has(gid):
+			gems[gid] = 0
+		else:
+			gems[gid] = maxi(0, int(gems[gid]))
+	for i in save.save_data["inv"].size():
+		var it: Variant = save.save_data["inv"][i]
+		if it is Dictionary and is_equipment(it):
+			normalize_item(it)
+			save.save_data["inv"][i] = it
+	if save.save_data.get("eq", null) is Dictionary:
+		for slot in save.save_data["eq"]:
+			var eq_it: Variant = save.save_data["eq"][slot]
+			if eq_it is Dictionary and is_equipment(eq_it):
+				normalize_item(eq_it)
+				save.save_data["eq"][slot] = eq_it
+
+
+func _sync_plus1(mats: Dictionary) -> void:
+	# `pedra` é a chave canônica de Pedra +1 (loot, loja, testes, saves antigos).
+	if mats.has(STONE_KEY_PLUS_1):
+		mats[STONE_KEY_PLUS_1] = maxi(0, int(mats[STONE_KEY_PLUS_1]))
+		mats[STONE_ALIAS_PLUS_1] = int(mats[STONE_KEY_PLUS_1])
+	elif mats.has(STONE_ALIAS_PLUS_1):
+		mats[STONE_ALIAS_PLUS_1] = maxi(0, int(mats[STONE_ALIAS_PLUS_1]))
+		mats[STONE_KEY_PLUS_1] = int(mats[STONE_ALIAS_PLUS_1])
+	else:
+		mats[STONE_KEY_PLUS_1] = 0
+		mats[STONE_ALIAS_PLUS_1] = 0
+
+
+func _stone_count(sd: Dictionary, level: int) -> int:
+	var mats: Dictionary = sd.get("mat", {})
+	_sync_plus1(mats)
+	return maxi(0, int(mats.get(stone_key(level), 0)))
+
+
+func _set_stone_count(sd: Dictionary, level: int, value: int) -> void:
+	var mats: Dictionary = sd["mat"]
+	var v := maxi(0, value)
+	mats[stone_key(level)] = v
+	if level == 1:
+		mats[STONE_ALIAS_PLUS_1] = v
+		mats[STONE_KEY_PLUS_1] = v
+
+
+func _mat_count(sd: Dictionary, mat_id: String) -> int:
+	if mat_id == STONE_ALIAS_PLUS_1 or mat_id == STONE_KEY_PLUS_1:
+		return _stone_count(sd, 1)
+	if mat_id.begins_with("pedra_"):
+		return _stone_count(sd, int(mat_id.substr(6)))
+	if TOP_LEVEL_CURRENCIES.has(mat_id):
+		var top := int(sd.get(mat_id, 0))
+		var in_mat := int(sd.get("mat", {}).get(mat_id, 0))
+		return maxi(0, maxi(top, in_mat))
+	if GEM_IDS.has(mat_id):
+		return maxi(0, int(sd.get("gem", {}).get(mat_id, 0)))
+	return maxi(0, int(sd.get("mat", {}).get(mat_id, 0)))
+
+
+func _add_mat(sd: Dictionary, mat_id: String, delta: int) -> void:
+	if mat_id == STONE_ALIAS_PLUS_1 or mat_id == STONE_KEY_PLUS_1:
+		_set_stone_count(sd, 1, _stone_count(sd, 1) + delta)
+		return
+	if mat_id.begins_with("pedra_"):
+		var lv := int(mat_id.substr(6))
+		_set_stone_count(sd, lv, _stone_count(sd, lv) + delta)
+		return
+	if TOP_LEVEL_CURRENCIES.has(mat_id):
+		sd[mat_id] = maxi(0, int(sd.get(mat_id, 0)) + delta)
+		if sd.get("mat", null) is Dictionary:
+			sd["mat"][mat_id] = int(sd[mat_id])
+		return
+	if GEM_IDS.has(mat_id):
+		if not (sd.get("gem", null) is Dictionary):
+			sd["gem"] = {}
+		sd["gem"][mat_id] = maxi(0, int(sd["gem"].get(mat_id, 0)) + delta)
+		return
+	if not (sd.get("mat", null) is Dictionary):
+		sd["mat"] = {}
+	sd["mat"][mat_id] = maxi(0, int(sd["mat"].get(mat_id, 0)) + delta)
+
+
+func _fail(reason: String, msg: String) -> Dictionary:
+	forge_failed.emit(reason, msg)
+	return {"success": false, "msg": msg, "reason": reason}

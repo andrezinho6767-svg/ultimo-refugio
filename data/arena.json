@@ -1,0 +1,6 @@
+{
+  "pontos_vitoria": 25,
+  "pontos_derrota": 5,
+  "itens_exclusivos": ["orbe", "tomo", "totem"],
+  "ranking_tiers": ["bronze", "prata", "ouro", "platina", "diamante", "mestre"]
+}

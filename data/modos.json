@@ -1,0 +1,11 @@
+{
+  "modos": {
+    "campanha": {"nome": "Campanha", "energia": 5},
+    "torre": {"nome": "Torre", "energia": 10},
+    "arena": {"nome": "Arena", "energia": 0},
+    "sobrevivencia": {"nome": "Sobrevivência", "energia": 8},
+    "chefes": {"nome": "Chefes", "energia": 15},
+    "ascensao": {"nome": "Ascensão", "energia": 12},
+    "vulcao": {"nome": "Vulcão", "energia": 10}
+  }
+}

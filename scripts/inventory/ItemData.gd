@@ -141,7 +141,10 @@ static func classify(raw: Dictionary) -> String:
 
 
 static func from_dict(raw: Dictionary, index: int = -1) -> ItemData:
-	var item := ItemData.new()
+	# `new()` não depende do class_name global. `ItemData.new()` falha com
+	# "Identifier not found: ItemData" quando o cache de classes ainda não existe,
+	# e isso derruba ItemSlotButton, BagUI e ForgePanel.
+	var item := new()
 	item.inv_index = index
 	item.uid = str(raw.get("uid", ""))
 	item.nome = str(raw.get("nome", "Item"))

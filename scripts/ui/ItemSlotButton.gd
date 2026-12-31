@@ -2,14 +2,16 @@ class_name ItemSlotButton
 extends Button
 ## Slot visual da Mochila/Forja: placeholder colorido + borda de raridade.
 
-signal hovered(slot: ItemSlotButton)
-signal unhovered(slot: ItemSlotButton)
+const ItemDataScript := preload("res://scripts/inventory/ItemData.gd")
+
+signal hovered(slot)
+signal unhovered(slot)
 
 var inv_index: int = -1
 var entry_kind: String = "inv"
 var mat_id: String = ""
 var gem_id: String = ""
-var item_data: ItemData = null
+var item_data = null
 
 var _fill: ColorRect
 var _glyph: Label
@@ -90,7 +92,7 @@ func setup_empty() -> void:
 	_apply_border(Color(0.22, 0.22, 0.26), false)
 
 
-func setup_item(item: ItemData, index: int, kind: String = "inv", selected: bool = false) -> void:
+func setup_item(item, index: int, kind: String = "inv", selected: bool = false) -> void:
 	_ensure_visuals()
 	item_data = item
 	inv_index = index

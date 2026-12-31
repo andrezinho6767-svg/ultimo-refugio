@@ -3,6 +3,8 @@ extends Control
 
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
 const TIP_SCENE := preload("res://scenes/ui/ItemTooltip.tscn")
+const ItemSlotFactory := preload("res://scripts/ui/ItemSlotFactory.gd")
+const ItemDataScript := preload("res://scripts/inventory/ItemData.gd")
 
 const FILTERS := [
 	["todos", "Todos"],
@@ -14,16 +16,16 @@ const FILTERS := [
 var _filter: String = "todos"
 var _selected_inv: int = -1
 var _selected_kind: String = ""
-var _selected_item: ItemData = null
+var _selected_item = null
 var _entries: Array[Dictionary] = []
-var _slots: Array[ItemSlotButton] = []
+var _slots: Array = []
 
 var _grid: GridContainer
 var _scroll: ScrollContainer
 var _detail: RichTextLabel
 var _gold_label: Label
 var _count_label: Label
-var _tooltip: ItemTooltip
+var _tooltip = null
 var _equip_btn: Button
 var _sell_btn: Button
 var _use_btn: Button
@@ -72,7 +74,10 @@ func _bind_or_build() -> void:
 			back.pressed.connect(_go_back)
 		_wire_action_buttons()
 		_wire_filters_from_scene()
-	_tooltip = TIP_SCENE.instantiate() as ItemTooltip
+	_tooltip = ItemSlotFactory.instantiate_tooltip()
+	if _tooltip == null:
+		push_error("BagUI: não foi possível instanciar ItemTooltip")
+		return
 	_tooltip.name = "HoverTooltip"
 	add_child(_tooltip)
 
@@ -262,12 +267,12 @@ func _rebuild_grid() -> void:
 		for i in inv.size():
 			if not (inv[i] is Dictionary):
 				continue
-			var item := ItemData.from_dict(inv[i], i)
+			var item := ItemDataScript.from_dict(inv[i], i)
 			_add_slot(item, i, "inv", i == _selected_inv)
 	else:
 		var shown := 0
 		for entry in _entries:
-			var item: ItemData = entry.get("item") as ItemData
+			var item = entry.get("item")
 			var idx := int(entry.get("inv_index", -1))
 			var kind := str(entry.get("kind", "inv"))
 			var selected := false
@@ -281,7 +286,10 @@ func _rebuild_grid() -> void:
 			shown += 1
 		var min_slots := 24
 		while shown < min_slots:
-			var empty := SLOT_SCENE.instantiate() as ItemSlotButton
+			var empty := ItemSlotFactory.instantiate_slot()
+			if empty == null:
+				push_error("BagUI: instantiate() as ItemSlotButton devolveu Nil")
+				break
 			empty.name = "Empty_%d" % shown
 			empty.setup_empty()
 			_grid.add_child(empty)
@@ -290,8 +298,11 @@ func _rebuild_grid() -> void:
 		_scroll.scroll_vertical = scroll_keep
 
 
-func _add_slot(item: ItemData, index: int, kind: String, selected: bool) -> void:
-	var slot := SLOT_SCENE.instantiate() as ItemSlotButton
+func _add_slot(item, index: int, kind: String, selected: bool) -> void:
+	var slot := ItemSlotFactory.instantiate_slot()
+	if slot == null:
+		push_error("BagUI: instantiate() as ItemSlotButton devolveu Nil")
+		return
 	if kind == "inv":
 		slot.name = "Item_%d" % index
 	else:
@@ -304,7 +315,7 @@ func _add_slot(item: ItemData, index: int, kind: String, selected: bool) -> void
 	_slots.append(slot)
 
 
-func _on_slot_pressed(slot: ItemSlotButton) -> void:
+func _on_slot_pressed(slot) -> void:
 	_selected_kind = slot.entry_kind
 	_selected_item = slot.item_data
 	_selected_inv = slot.inv_index
@@ -318,12 +329,12 @@ func _on_slot_pressed(slot: ItemSlotButton) -> void:
 		_tooltip.show_item(slot.item_data, slot.global_position + Vector2(slot.size.x, 0))
 
 
-func _on_slot_hovered(slot: ItemSlotButton) -> void:
+func _on_slot_hovered(slot) -> void:
 	if _tooltip != null and slot.item_data != null:
 		_tooltip.show_item(slot.item_data, get_global_mouse_position())
 
 
-func _on_slot_unhovered(_slot: ItemSlotButton) -> void:
+func _on_slot_unhovered(_slot) -> void:
 	if _tooltip != null:
 		_tooltip.hide_tip()
 
@@ -334,14 +345,14 @@ func _update_detail() -> void:
 	if _selected_item == null:
 		_detail.text = "Passe o mouse ou clique em um item para ver os detalhes."
 		return
-	var tip := _tooltip.build_bbcode(_selected_item) if _tooltip != null else _selected_item.display_name()
+	var tip: String = _tooltip.build_bbcode(_selected_item) if _tooltip != null else str(_selected_item.display_name())
 	_detail.text = tip
 
 
 func _update_actions() -> void:
 	var is_inv := _selected_kind == "inv" and _selected_inv >= 0 and _selected_item != null
-	var is_eq := is_inv and _selected_item.is_equipment()
-	var is_cons := is_inv and _selected_item.categoria == ItemData.CATEGORIA_CONSUMIVEL
+	var is_eq: bool = is_inv and _selected_item.is_equipment()
+	var is_cons: bool = is_inv and _selected_item.categoria == ItemDataScript.CATEGORIA_CONSUMIVEL
 	if _equip_btn != null:
 		_equip_btn.disabled = not is_eq
 	if _sell_btn != null:
@@ -379,7 +390,7 @@ func _on_equip() -> void:
 	var inv_sys := get_node_or_null("/root/InventorySys")
 	if inv_sys == null:
 		return
-	var item: ItemData = inv_sys.get_item(_selected_inv)
+	var item = inv_sys.get_item(_selected_inv)
 	if item == null or not item.is_equipment():
 		return
 	if has_node("/root/ItemEquip"):

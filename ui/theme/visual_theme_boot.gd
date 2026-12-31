@@ -3,6 +3,7 @@ extends Node
 ## Não exige autoload em project.godot.
 
 const BINDER_SCRIPT := preload("res://ui/theme/visual_theme_binder.gd")
+const QTY_SCRIPT := preload("res://ui/quantity/quantity_host.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
@@ -29,11 +30,14 @@ func _promote() -> void:
 
 
 func _ensure_binder() -> void:
-	if get_node_or_null("VisualThemeBinder") != null:
-		return
-	var binder: Node = BINDER_SCRIPT.new()
-	binder.name = "VisualThemeBinder"
-	add_child(binder)
+	if get_node_or_null("VisualThemeBinder") == null:
+		var binder: Node = BINDER_SCRIPT.new()
+		binder.name = "VisualThemeBinder"
+		add_child(binder)
+	if get_node_or_null("QuantityHost") == null:
+		var host: Node = QTY_SCRIPT.new()
+		host.name = "QuantityHost"
+		add_child(host)
 
 
 static func ensure(tree: SceneTree) -> Node:

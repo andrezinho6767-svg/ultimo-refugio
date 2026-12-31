@@ -59,10 +59,20 @@ func _script_ends(node: Node, suffix: String) -> bool:
 func _bind_tree(node: Node) -> void:
 	if node == null:
 		return
+	if node.name == "QuantityPanel" or node.name == "QuantityHost" or _script_ends(node, "quantity_panel.gd"):
+		if node.has_method("_apply_modal_style"):
+			node.call("_apply_modal_style")
+		return
 	if node.name == "Bag" or _script_ends(node, "BagUI.gd"):
 		_bind_bag(node)
 	elif node.name == "Forge" or _script_ends(node, "ForgePanel.gd"):
 		_bind_forge(node)
+	elif node.name == "CharacterEquipment" or _script_ends(node, "character_equipment.gd"):
+		_bind_equipment(node)
+	elif node.name == "Shop" or _script_ends(node, "ShopUI.gd"):
+		_bind_shop(node)
+	elif _script_ends(node, "equip_slot_view.gd"):
+		_bind_equip_slot(node)
 	elif _script_ends(node, "ItemSlotButton.gd"):
 		_bind_slot(node)
 	elif _script_ends(node, "ItemTooltip.gd"):
@@ -110,6 +120,110 @@ func _bind_forge(forge: Node) -> void:
 	if list != null:
 		list.add_theme_font_size_override("font_size", Scale.FONT_MIN)
 		list.fixed_icon_size = Vector2i(Scale.ICON_SLOT, Scale.ICON_SLOT)
+
+
+const EQUIP_LABELS := {
+	"BackBtn": "Voltar ao Lobby",
+	"EquipBtn": "Equipar",
+	"UnequipBtn": "Desequipar",
+	"StatsDetailBtn": "Detalhar atributos",
+	"ApplyClassBtn": "Usar Classe",
+}
+
+
+func _bind_equipment(panel: Node) -> void:
+	var host := panel as Control
+	if host != null:
+		host.theme = ThemeKit.shared_theme()
+	var dim := panel.get_node_or_null("Dim") as ColorRect
+	if dim != null:
+		dim.color = Color(0.02, 0.04, 0.08, 0.42)
+	var shell := panel.get_node_or_null("Shell") as Control
+	ThemeKit.style_panel(shell)
+	_style_inner_panels(panel)
+	_style_labels(panel)
+	_style_buttons(panel, EQUIP_LABELS)
+	var stats_btn := panel.find_child("StatsDetailBtn", true, false) as Button
+	if stats_btn != null:
+		if stats_btn.text.begins_with("Ocultar"):
+			stats_btn.text = "Ocultar atributos"
+		elif stats_btn.text.begins_with("Detalhar"):
+			stats_btn.text = "Detalhar atributos"
+	_ensure_equipment_detail_icon(panel)
+
+
+func _bind_shop(shop: Node) -> void:
+	var host := shop as Control
+	if host != null:
+		host.theme = ThemeKit.shared_theme()
+	ThemeKit.apply_scene_dim(shop, "ShopBG")
+	var panel := shop.get_node_or_null("Panel") as Control
+	ThemeKit.style_panel(panel)
+	_style_labels(shop)
+	_style_buttons(shop, {"Buy": "Comprar Item", "Back": "Voltar ao Lobby", "RotateBtn": "Novas ofertas"})
+	var title := shop.get_node_or_null("Panel/Title") as Label
+	ThemeKit.style_label(title, true)
+
+
+func _style_inner_panels(node: Node) -> void:
+	if node is PanelContainer and str(node.name) != "HoverTooltip":
+		ThemeKit.style_panel(node as Control)
+	elif node is Panel and str(node.name) != "Panel":
+		ThemeKit.style_panel(node as Control)
+	for child in node.get_children():
+		_style_inner_panels(child)
+
+
+func _bind_equip_slot(slot: Node) -> void:
+	var host := slot as Control
+	if host == null:
+		return
+	host.custom_minimum_size = Vector2(maxf(host.custom_minimum_size.x, 108.0), maxf(host.custom_minimum_size.y, 124.0))
+	var item: ItemData = slot.get("item_data") as ItemData
+	var border := Color(0.55, 0.48, 0.32, 0.85)
+	if item != null:
+		border = item.rarity_color()
+	var sb := ThemeKit.slot_box(border, false)
+	if host is Button:
+		var btn := host as Button
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+		btn.add_theme_stylebox_override("focus", sb)
+	for label_name in ["Plus", "State", "Caption"]:
+		var lbl := slot.get_node_or_null(label_name) as Label
+		if lbl != null:
+			lbl.add_theme_font_size_override("font_size", Scale.FONT_MIN)
+	var art := host.get_node_or_null("IconArt") as TextureRect
+	if art != null:
+		art.custom_minimum_size = Vector2(Scale.ICON_SLOT, Scale.ICON_SLOT)
+
+
+func _ensure_equipment_detail_icon(panel: Node) -> void:
+	var compare := panel.find_child("CompareBody", true, false) as Control
+	if compare == null:
+		return
+	var host := compare.get_parent() as Control
+	if host == null:
+		return
+	var art := host.get_node_or_null(DETAIL_ART) as TextureRect
+	if art == null:
+		art = TextureRect.new()
+		art.name = DETAIL_ART
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		host.add_child(art)
+	art.custom_minimum_size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
+	art.size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
+	var inv := panel.get_node_or_null("/root/InventorySys")
+	var item: ItemData = null
+	if inv != null and int(inv.selected_index) >= 0:
+		item = inv.get_item(int(inv.selected_index))
+	if item == null:
+		item = _selected_or_first_item(panel)
+	art.texture = _tex_for(item)
+	art.visible = compare.get_parent() != null and (panel.find_child("ItemPicker", true, false) as CanvasItem) != null and (panel.find_child("ItemPicker", true, false) as CanvasItem).visible
 
 
 func _relabel_forge_actions(forge: Node) -> void:
@@ -169,7 +283,7 @@ func _style_buttons(root: Node, labels: Dictionary) -> void:
 
 
 func _walk_buttons(node: Node, labels: Dictionary) -> void:
-	if node is Button and not _script_ends(node, "ItemSlotButton.gd"):
+	if node is Button and not _script_ends(node, "ItemSlotButton.gd") and not _script_ends(node, "equip_slot_view.gd"):
 		var btn := node as Button
 		if labels.has(str(btn.name)):
 			btn.text = str(labels[str(btn.name)])
@@ -265,7 +379,7 @@ func _ensure_detail_icon(bag: Node, detail_path: String) -> void:
 	art.texture = tex
 	art.visible = tex != null
 	detail.offset_left = base_left
-	detail.offset_top = base_top + (Scale.ICON_DETAIL + 8.0 if tex != null else 0.0)
+	detail.offset_top = base_top + (Scale.ICON_DETAIL + 12.0 if tex != null else 0.0)
 
 
 func _ensure_forge_detail_icon(forge: Node) -> void:

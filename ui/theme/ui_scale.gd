@@ -19,6 +19,8 @@ const TITLE_NAMES := {
 static func apply_fonts(node: Node) -> void:
 	if node == null:
 		return
+	if str(node.name) == "QuantityPanel" or str(node.name) == "QuantityHost":
+		return
 	if node is Label:
 		_bump_control_font(node as Control, "font_size", _title_size(node))
 	elif node is Button:

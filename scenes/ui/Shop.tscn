@@ -1,12 +1,16 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ShopUI.gd" id="1"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="2"]
 
 [node name="Shop" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("2")
 
 [node name="Panel" type="Panel" parent="."]
 anchors_preset = 15
@@ -36,7 +40,7 @@ offset_left = 420.0
 offset_top = 60.0
 offset_right = 560.0
 offset_bottom = 100.0
-text = "Comprar"
+text = "Comprar Item"
 
 [node name="Msg" type="Label" parent="Panel"]
 offset_left = 420.0
@@ -50,4 +54,4 @@ offset_left = 20.0
 offset_top = 380.0
 offset_right = 120.0
 offset_bottom = 415.0
-text = "Voltar"
+text = "Voltar ao Lobby"

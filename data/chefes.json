@@ -1,0 +1,8 @@
+{
+  "chefes": {
+    "golem": {"nome": "Golem de Pedra", "hp": 1000, "atk": 50},
+    "dragao_negro": {"nome": "Dragão Negro", "hp": 2500, "atk": 120},
+    "fenix_sombria": {"nome": "Fênix Sombria", "hp": 1800, "atk": 100},
+    "rei_morto": {"nome": "Rei Morto", "hp": 3000, "atk": 150}
+  }
+}

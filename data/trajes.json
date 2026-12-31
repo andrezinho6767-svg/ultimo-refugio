@@ -1,0 +1,14 @@
+{
+  "trajes": {
+    "guerreiro_basico": {"nome": "Traje de Guerreiro", "bonus": {"atk": 0.03}},
+    "arqueiro_basico": {"nome": "Traje de Arqueiro", "bonus": {"crit": 0.02}},
+    "taoista_basico": {"nome": "Traje de Taoista", "bonus": {"def": 0.03}},
+    "ninja_basico": {"nome": "Traje de Ninja", "bonus": {"vel": 0.04}}
+  },
+  "combos": {
+    "combo_basico": {
+      "pecas_necessarias": 3,
+      "bonus": {"atk": 0.05, "def": 0.03}
+    }
+  }
+}

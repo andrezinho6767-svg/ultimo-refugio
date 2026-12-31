@@ -305,6 +305,26 @@ func aplicar(equipados: Dictionary = {}) -> Dictionary:
 	return res
 
 
+func serialize(save_ref: Node = null) -> Dictionary:
+	var eq := {}
+	if save_ref != null and save_ref.get("save_data") is Dictionary:
+		eq = save_ref.save_data.get("eq", {})
+	return avaliar(eq if eq is Dictionary else {})
+
+
+func get_estado_ativo() -> Dictionary:
+	return avaliar()
+
+
+func deserialize(raw: Variant, save_ref: Node = null) -> void:
+	var estado := serialize(save_ref)
+	if raw is Dictionary and not (raw as Dictionary).is_empty():
+		# Recalcula a partir do equipamento atual; o bloco salvo só é aceito se for dicionário.
+		estado = serialize(save_ref)
+	if save_ref != null and save_ref.get("save_data") is Dictionary:
+		save_ref.save_data["sets_ativos"] = estado
+
+
 func _emit_falha(motivo: String, msg: String, extra: Dictionary) -> Dictionary:
 	var res := {"success": false, "ok": false, "motivo": motivo, "msg": msg}
 	for k in extra:

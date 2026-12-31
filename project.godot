@@ -53,6 +53,12 @@ Skills="*res://scripts/systems/Skills.gd"
 EquipmentDrop="*res://scripts/systems/EquipmentDrop.gd"
 SkillsComplete="*res://scripts/systems/SkillsComplete.gd"
 SaveComplete="*res://scripts/systems/SaveManagerComplete.gd"
+LoteriaManager="*res://scripts/systems/LoteriaManager.gd"
+TrajesManager="*res://scripts/systems/TrajesManager.gd"
+MetamorfoseManager="*res://scripts/systems/MetamorfoseManager.gd"
+ArvoreLinhagem="*res://scripts/systems/ArvoreLinhagem.gd"
+PoderBatalha="*res://scripts/systems/PoderBatalha.gd"
+SistemasIntegracao="*res://scripts/systems/SistemasIntegracao.gd"
 
 [display]
 

@@ -25,6 +25,7 @@ const CLASS_PT := {
 	"archer": "Arqueiro",
 	"taoist": "Taoísta",
 	"ninja": "Ninja",
+	"monk": "Monge",
 }
 
 const SCENE_BAG := "res://scenes/ui/Bag.tscn"

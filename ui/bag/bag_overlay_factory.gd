@@ -49,16 +49,27 @@ static func _prepare(bag: Control, host: Node) -> void:
 		ThemeKit.style_panel(panel)
 		panel.offset_top = maxf(panel.offset_top, 64.0)
 		panel.offset_bottom = minf(panel.offset_bottom, -78.0)
-	var actions := bag.get_node_or_null("ActionBar") as Control
-	if actions != null:
-		actions.offset_top = -118.0
-		actions.offset_bottom = -74.0
+	var action_bar := bag.get_node_or_null("ActionBar") as Control
+	if action_bar != null:
+		action_bar.offset_top = -118.0
+		action_bar.offset_bottom = -74.0
 	var back := bag.get_node_or_null("Panel/Back") as Button
 	if back != null:
 		_rewire(back, func() -> void:
 			close_overlay(host)
 			if host.has_method("close_tab"):
 				host.call("close_tab")
+		)
+	var oficina := Button.new()
+	oficina.name = "OficinaBtn"
+	oficina.text = "Oficina v99"
+	var actions := bag.get_node_or_null("ActionBar") as HBoxContainer
+	if actions != null:
+		actions.add_child(oficina)
+		oficina.pressed.connect(func() -> void:
+			var Factory := load("res://ui/oficina/oficina_factory.gd")
+			if Factory != null:
+				Factory.open_overlay(host)
 		)
 	var forge := bag.get_node_or_null("ActionBar/ForgeBtn") as Button
 	if forge != null:

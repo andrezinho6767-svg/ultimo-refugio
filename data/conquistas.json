@@ -1,0 +1,8 @@
+{
+  "conquistas": {
+    "primeira_forja": {"nome": "Primeira Forja", "descricao": "Forje um item pela primeira vez"},
+    "plus_5": {"nome": "+5", "descricao": "Alcance +5 em um item"},
+    "plus_12": {"nome": "Mestre da Forja", "descricao": "Alcance +12 em um item"},
+    "primeira_gema": {"nome": "Primeira Gema", "descricao": "Encaixe uma gema"}
+  }
+}

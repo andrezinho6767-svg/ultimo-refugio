@@ -88,8 +88,22 @@ static func coin_of(box_id: String) -> String:
 static func faixa_of(box_id: String) -> String:
 	var faixa := str(box_by_id(box_id).get("faixa", ""))
 	if faixa.strip_edges() == "":
-		return "faixa em branco no mapa v99"
+		return range_label(box_id)
 	return faixa
+
+
+static func range_label(box_id: String) -> String:
+	match box_id:
+		"comum":
+			return "Comum → Raro"
+		"rara":
+			return "Raro → Épico"
+		"epica":
+			return "Épico → Lendário"
+		"lendaria":
+			return "Lendário → Divino"
+		_:
+			return "Faixa da caixa"
 
 
 static func plus_rows(box_id: String) -> Array:
@@ -173,9 +187,18 @@ static func texture_for_prize(prize: Dictionary) -> Texture2D:
 		var box_tex := Icons.texture_for_material("caixa")
 		if box_tex != null:
 			return box_tex
+	var slot := str(prize.get("slot", item))
+	if slot != "" and slot != item:
+		var slot_tex := Icons.texture_for_material(slot)
+		if slot_tex != null:
+			return slot_tex
 	var mat := Icons.texture_for_material(item)
 	if mat != null:
 		return mat
+	if int(prize.get("plus", 0)) > 0:
+		var stone := Icons.texture_for_stone_level(int(prize.get("plus", 1)))
+		if stone != null:
+			return stone
 	return Icons.texture_for_material("caixa")
 
 
@@ -198,5 +221,5 @@ static func divergence_lines() -> PackedStringArray:
 		(lot.get("premios", []) as Array).size() if lot.get("premios", []) is Array else 0,
 	])
 	lines.append("data/lottery_extra.json: %d prêmios extras (jade/essencia/item_raro)." % prototype_extra().size())
-	lines.append("O protótipo não tem save.lot nem API das 4 caixas.")
+	lines.append("Giro real: LoteriaManager.girar() · estoque em save.lot.")
 	return lines

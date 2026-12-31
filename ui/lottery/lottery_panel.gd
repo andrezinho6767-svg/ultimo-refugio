@@ -1,5 +1,6 @@
 extends Control
-## Painel AR da Loteria v99: 4 caixas, tabelas de +, jackpot, histórico e hold.
+## Painel AR da Loteria v99: 4 caixas visuais, tabelas de +, jackpot, save.lot e hold.
+## O giro chama LoteriaManager.girar(); este arquivo não reescreve o manager.
 
 signal closed
 
@@ -9,7 +10,9 @@ const ThemeBoot := preload("res://ui/theme/visual_theme_boot.gd")
 const Catalog := preload("res://ui/lottery/lottery_catalog.gd")
 const Service := preload("res://ui/lottery/lottery_service.gd")
 const WheelScript := preload("res://ui/lottery/lottery_wheel.gd")
+const BoxCardScript := preload("res://ui/lottery/lottery_box_card.gd")
 const HoldScript := preload("res://ui/quantity/hold_button.gd")
+const Icons := preload("res://ui/icons/IconCatalog.gd")
 const QTY_SCENE := preload("res://scenes/ui/QuantityPanel.tscn")
 
 static var session_history: Array[Dictionary] = []
@@ -27,11 +30,15 @@ var _prize_label: Label
 var _prize_detail: Label
 var _table: VBoxContainer
 var _history: VBoxContainer
+var _stock: VBoxContainer
 var _spin_btn: Button
 var _spin10_btn: Button
 var _box_row: HBoxContainer
 var _qty: Control
 var _hold: Node
+var _flash: ColorRect
+var _cards: Dictionary = {}
+var _manager: Node = null
 
 
 func _ready() -> void:
@@ -41,6 +48,7 @@ func _ready() -> void:
 	theme = ThemeKit.shared_theme()
 	ThemeBoot.ensure(get_tree())
 	_build()
+	_bind_manager()
 	refresh()
 
 
@@ -66,6 +74,9 @@ func selected_box() -> String:
 func select_box(box_id: String) -> void:
 	_box_id = Catalog.box_by_id(box_id).get("id", "comum")
 	refresh()
+	var card: Variant = _cards.get(_box_id)
+	if card != null and card.has_method("pulse"):
+		card.call("pulse")
 
 
 func history_size() -> int:
@@ -92,16 +103,16 @@ func open_quantity() -> void:
 		"Girar caixa %s" % str(Catalog.box_by_id(_box_id).get("nome", "")),
 		_max_spins,
 		_batch_cost,
-		Catalog.cost_of(_box_id),
+		Service.cost_of(_box_id),
 		"cristais"
 	)
 
 
 func refresh() -> void:
 	var box := Catalog.box_by_id(_box_id)
-	var cost := Catalog.cost_of(_box_id)
+	var cost := Service.cost_of(_box_id)
 	if _cost != null:
-		_cost.text = "Custo: %d cristais  ·  faixa %s" % [cost, Catalog.faixa_of(_box_id)]
+		_cost.text = "Custo: %d cristais  ·  faixa %s" % [cost, Catalog.range_label(_box_id)]
 	if _balance != null:
 		_balance.text = "Saldo: %d cristais" % Service.balance(self, _box_id)
 	if _wheel != null and _wheel.has_method("set_prizes"):
@@ -111,6 +122,7 @@ func refresh() -> void:
 	_fill_boxes()
 	_fill_table()
 	_fill_history()
+	_fill_stock()
 	var can := not _busy and Service.max_spins(self, _box_id) >= 1
 	if _spin_btn != null:
 		_spin_btn.text = "Girar (1x) — %d cristais" % cost
@@ -120,8 +132,27 @@ func refresh() -> void:
 		_spin10_btn.text = "Girar 10x"
 		_spin10_btn.disabled = _busy or Service.max_spins(self, _box_id) < 1
 		ThemeKit.style_button(_spin10_btn, false)
-	if _status != null and _status.text == "":
-		_status.text = "Caixa %s. Preview até existir API e save.lot." % str(box.get("nome", ""))
+	if _status != null and (_status.text == "" or _status.text.begins_with("Caixa ")):
+		if Service.manager_ready():
+			_status.text = "Caixa %s. Giro real via LoteriaManager. Segure para quantidade." % str(box.get("nome", ""))
+		else:
+			_status.text = Service.last_load_error if Service.last_load_error != "" else "LoteriaManager indisponível."
+
+
+func _bind_manager() -> void:
+	_manager = Service.manager()
+	if _manager == null:
+		return
+	if _manager.has_signal("giro_iniciado") and not _manager.giro_iniciado.is_connected(_on_giro_iniciado):
+		_manager.giro_iniciado.connect(_on_giro_iniciado)
+	if _manager.has_signal("giro_concluido") and not _manager.giro_concluido.is_connected(_on_giro_concluido):
+		_manager.giro_concluido.connect(_on_giro_concluido)
+	if _manager.has_signal("jackpot") and not _manager.jackpot.is_connected(_on_jackpot):
+		_manager.jackpot.connect(_on_jackpot)
+	if _manager.has_signal("falta_cristais") and not _manager.falta_cristais.is_connected(_on_falta_cristais):
+		_manager.falta_cristais.connect(_on_falta_cristais)
+	if _manager.has_signal("item_entregue") and not _manager.item_entregue.is_connected(_on_item_entregue):
+		_manager.item_entregue.connect(_on_item_entregue)
 
 
 func _build() -> void:
@@ -134,19 +165,27 @@ func _build() -> void:
 	var shell := PanelContainer.new()
 	shell.name = "LotteryShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shell.offset_left = 36
-	shell.offset_top = 24
-	shell.offset_right = -36
-	shell.offset_bottom = -24
+	shell.offset_left = 20
+	shell.offset_top = 12
+	shell.offset_right = -20
+	shell.offset_bottom = -12
 	ThemeKit.style_panel(shell)
 	add_child(shell)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 6)
 	shell.add_child(root)
 
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
 	root.add_child(head)
+	var crystal := TextureRect.new()
+	crystal.name = "CrystalIcon"
+	crystal.custom_minimum_size = Vector2(Scale.ICON_SLOT, Scale.ICON_SLOT)
+	crystal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crystal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crystal.texture = Icons.texture_for_material("cristais")
+	head.add_child(crystal)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(titles)
@@ -172,21 +211,28 @@ func _build() -> void:
 
 	_box_row = HBoxContainer.new()
 	_box_row.name = "BoxRow"
-	_box_row.add_theme_constant_override("separation", 8)
+	_box_row.add_theme_constant_override("separation", 10)
 	root.add_child(_box_row)
+	_build_box_cards()
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	root.add_child(body)
 
+	var left_scroll := ScrollContainer.new()
+	left_scroll.name = "LotteryLeftScroll"
+	left_scroll.custom_minimum_size = Vector2(300, 0)
+	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(left_scroll)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(300, 0)
-	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(left)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 6)
+	left_scroll.add_child(left)
 	_wheel = WheelScript.new()
 	_wheel.name = "LotteryWheel"
-	_wheel.custom_minimum_size = Vector2(220, 220)
+	_wheel.custom_minimum_size = Vector2(168, 168)
 	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(_wheel)
 
@@ -242,7 +288,7 @@ func _build() -> void:
 	ThemeKit.style_label(hist_title, true)
 	left.add_child(hist_title)
 	var hist_scroll := ScrollContainer.new()
-	hist_scroll.custom_minimum_size = Vector2(0, 88)
+	hist_scroll.custom_minimum_size = Vector2(0, 64)
 	hist_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(hist_scroll)
 	_history = VBoxContainer.new()
@@ -273,8 +319,39 @@ func _build() -> void:
 	_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_table.add_theme_constant_override("separation", 6)
 	right_list.add_child(_table)
+	var stock_title := Label.new()
+	stock_title.name = "LotStockTitle"
+	stock_title.text = "Estoque da Loteria (save.lot)"
+	ThemeKit.style_label(stock_title, true)
+	right_list.add_child(stock_title)
+	_stock = VBoxContainer.new()
+	_stock.name = "LotStock"
+	_stock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stock.add_theme_constant_override("separation", 4)
+	right_list.add_child(_stock)
+
+	_flash = ColorRect.new()
+	_flash.name = "JackpotFlash"
+	_flash.color = Color(1.0, 0.86, 0.32, 0.0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_flash)
 
 	_ensure_qty()
+
+
+func _build_box_cards() -> void:
+	_cards.clear()
+	for child in _box_row.get_children():
+		child.queue_free()
+	for box in Catalog.boxes():
+		var id := str(box.get("id", ""))
+		var card: Button = BoxCardScript.new()
+		_box_row.add_child(card)
+		card.call("setup", id)
+		card.connect("box_selected", select_box)
+		card.connect("box_hold", _on_box_hold)
+		_cards[id] = card
 
 
 func _ensure_qty() -> void:
@@ -288,16 +365,10 @@ func _ensure_qty() -> void:
 
 
 func _fill_boxes() -> void:
-	for child in _box_row.get_children():
-		child.queue_free()
-	for box in Catalog.boxes():
-		var btn := Button.new()
-		var id := str(box.get("id", ""))
-		btn.name = "Box_%s" % id
-		btn.text = "%s — %d cristais" % [str(box.get("nome", id)), int(box.get("preco", 0))]
-		btn.pressed.connect(select_box.bind(id))
-		ThemeKit.style_button(btn, id == _box_id)
-		_box_row.add_child(btn)
+	for id in _cards.keys():
+		var card: Variant = _cards[id]
+		if card != null and card.has_method("refresh"):
+			card.call("refresh", str(id) == _box_id)
 
 
 func _fill_table() -> void:
@@ -351,6 +422,34 @@ func _fill_history() -> void:
 		))
 
 
+func _fill_stock() -> void:
+	_clear(_stock)
+	var lot := Service.lot_stock(self)
+	if lot.is_empty():
+		_stock.add_child(_note("Nenhum item em save.lot."))
+		return
+	var shown := 0
+	for i in range(lot.size() - 1, -1, -1):
+		var row: Variant = lot[i]
+		if not (row is Dictionary):
+			continue
+		var item: Dictionary = row
+		_stock.add_child(_prize_row(
+			{
+				"item": str(item.get("slot", item.get("tipo", "caixa"))),
+				"slot": str(item.get("slot", "")),
+				"plus": int(item.get("plus", 0)),
+				"raridade": str(item.get("raridade", "")),
+			},
+			str(item.get("nome", item.get("slot", "Item da loteria"))),
+			"+%d · %s" % [int(item.get("plus", 0)), str(item.get("raridade", "")).capitalize()],
+			shown == 0
+		))
+		shown += 1
+		if shown >= 8:
+			break
+
+
 func _prize_row(prize: Dictionary, title: String, detail: String, selected: bool) -> Control:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", ThemeKit.slot_box(Catalog.rarity_color(str(prize.get("raridade", ""))), selected))
@@ -391,11 +490,8 @@ func _run_spins(amount: int, animate: bool) -> Dictionary:
 	_busy = true
 	refresh()
 	_status.text = "Girando..."
-	if animate and _wheel != null:
-		var tw := create_tween()
-		var start := float(_wheel.get("spin_deg"))
-		tw.tween_property(_wheel, "spin_deg", start + 720.0 + randf() * 360.0, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		await tw.finished
+	if animate:
+		await _play_spin_animation()
 	var result := Service.spin_batch(self, _box_id, amount)
 	if bool(result.get("ok", false)) or int(result.get("done", 0)) > 0:
 		var prizes: Array = result.get("prizes", [])
@@ -405,10 +501,31 @@ func _run_spins(amount: int, animate: bool) -> Dictionary:
 		if session_history.size() > 16:
 			session_history.resize(16)
 		_show_prize(last_prize())
+		if str(last_prize().get("item", "")) == "jackpot":
+			_play_jackpot_flash()
 	_status.text = str(result.get("msg", ""))
 	_busy = false
 	refresh()
 	return result
+
+
+func _play_spin_animation() -> void:
+	var card: Variant = _cards.get(_box_id)
+	if card != null and card.has_method("pulse"):
+		card.call("pulse")
+	if _wheel != null:
+		var tw := create_tween()
+		var start := float(_wheel.get("spin_deg"))
+		tw.tween_property(_wheel, "spin_deg", start + 720.0 + randf() * 360.0, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		await tw.finished
+
+
+func _play_jackpot_flash() -> void:
+	if _flash == null:
+		return
+	_flash.color = Color(1.0, 0.86, 0.32, 0.38)
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 0.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _show_prize(prize: Dictionary) -> void:
@@ -418,10 +535,43 @@ func _show_prize(prize: Dictionary) -> void:
 	_prize_label.text = str(prize.get("resumo", prize.get("item", "Prêmio")))
 	_prize_detail.text = "Raridade: %s" % str(prize.get("raridade", "comum")).capitalize()
 	_prize_label.add_theme_color_override("font_color", Catalog.rarity_color(str(prize.get("raridade", "comum"))))
+	var tw := create_tween()
+	_prize_icon.pivot_offset = _prize_icon.size * 0.5
+	_prize_icon.scale = Vector2(0.82, 0.82)
+	tw.tween_property(_prize_icon, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _on_qty_confirmed(amount: int) -> void:
 	spin_batch(amount, true)
+
+
+func _on_box_hold(box_id: String) -> void:
+	select_box(box_id)
+	open_quantity()
+
+
+func _on_giro_iniciado(caixa: String) -> void:
+	if _status != null:
+		_status.text = "Abrindo caixa %s..." % str(Catalog.box_by_id(caixa).get("nome", caixa))
+
+
+func _on_giro_concluido(_resultado: Dictionary) -> void:
+	_fill_stock()
+	if _balance != null:
+		_balance.text = "Saldo: %d cristais" % Service.balance(self, _box_id)
+
+
+func _on_jackpot(_resultado: Dictionary) -> void:
+	_play_jackpot_flash()
+
+
+func _on_falta_cristais(necessario: int, atual: int) -> void:
+	if _status != null:
+		_status.text = "Faltam cristais: precisa %d, LoteriaManager leu %d." % [necessario, atual]
+
+
+func _on_item_entregue(_item: Dictionary) -> void:
+	_fill_stock()
 
 
 func _max_spins() -> int:
@@ -429,7 +579,7 @@ func _max_spins() -> int:
 
 
 func _batch_cost(amount: int) -> int:
-	return Catalog.cost_of(_box_id) * amount
+	return Service.cost_of(_box_id) * amount
 
 
 func _go_back() -> void:

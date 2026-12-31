@@ -50,9 +50,20 @@ func _run() -> void:
 	root.add_child(host)
 	await _wait(4)
 
+	var eco := root.get_node_or_null("EconomyManager")
+	if eco != null and eco.has_method("reload_from_save"):
+		eco.reload_from_save()
 	var lottery := LotteryFactory.open_overlay(host)
 	await _wait(8)
 	await _snap("loteria_antes.png")
+	await _snap("loteria_4_caixas.png")
+	if lottery != null and lottery.has_method("select_box"):
+		lottery.call("select_box", "lendaria")
+	await _wait(4)
+	await _snap("loteria_caixa_lendaria.png")
+	if lottery != null and lottery.has_method("select_box"):
+		lottery.call("select_box", "comum")
+	await _wait(2)
 	if lottery != null and lottery.has_method("spin_once"):
 		await lottery.spin_once(true)
 	await _wait(6)

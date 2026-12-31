@@ -1,0 +1,19 @@
+{
+  "abas": [
+    {"id": "jogar", "nome": "Jogar", "icone": "play"},
+    {"id": "heroi", "nome": "Herói", "icone": "hero"},
+    {"id": "loja", "nome": "Loja", "icone": "shop"},
+    {"id": "loteria", "nome": "Loteria", "icone": "lottery"},
+    {"id": "set", "nome": "Set", "icone": "set"},
+    {"id": "mochila", "nome": "Mochila", "icone": "bag"},
+    {"id": "moedas", "nome": "Moedas", "icone": "coins"},
+    {"id": "habilidades", "nome": "Habilidades", "icone": "skills"},
+    {"id": "trajes", "nome": "Trajes", "icone": "costumes"},
+    {"id": "ferreiro", "nome": "Ferreiro", "icone": "blacksmith"},
+    {"id": "forja_espiritual", "nome": "Forja Espiritual", "icone": "spirit_forge"},
+    {"id": "cronicas", "nome": "Crônicas", "icone": "chronicles"},
+    {"id": "missoes", "nome": "Missões", "icone": "quests"},
+    {"id": "ranking", "nome": "Ranking", "icone": "ranking"},
+    {"id": "contas", "nome": "Contas", "icone": "accounts"}
+  ]
+}

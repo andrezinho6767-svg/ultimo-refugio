@@ -1,0 +1,48 @@
+{
+  "versao": "v99",
+  "descricao": "Sistema de quantidade (hold-to-buy) do Último Refúgio. O repositório e os PRs abertos não trazem a tabela original de atalhos nem a curva de aceleração do mapa v99; os valores abaixo foram escolhidos para o dono validar.",
+  "atalhos": {
+    "um": 1,
+    "dez": 10,
+    "cem": 100,
+    "mil": 1000,
+    "aliases": {
+      "1": "um",
+      "10": "dez",
+      "100": "cem",
+      "1000": "mil",
+      "half": "metade",
+      "max": "maximo",
+      "máximo": "maximo",
+      "máx": "maximo",
+      "maximo": "maximo"
+    },
+    "nota": "v99 histórico v46: atalhos 1, 10, 100, 1000 e Máximo. Metade permanece como atalho já existente (escolhido/sem seção)."
+  },
+  "limites": {
+    "minimo_quando_possivel": 1,
+    "minimo_quando_impossivel": 0,
+    "teto_absoluto": 999999,
+    "nota": "escolhido — teto evita quantidade absurda quando a loja devolve 999999 como 'sem limite'"
+  },
+  "hold": {
+    "quantidade_inicial": 1,
+    "atraso_inicial_s": 0.35,
+    "curva": [
+      {"apos_s": 0.0, "incrementos_por_s": 1.0, "passo": 1},
+      {"apos_s": 1.0, "incrementos_por_s": 4.0, "passo": 1},
+      {"apos_s": 2.5, "incrementos_por_s": 10.0, "passo": 5},
+      {"apos_s": 4.0, "incrementos_por_s": 20.0, "passo": 10}
+    ],
+    "nota": "escolhido — começa em 1/s após 0,35 s e acelera; o exemplo da diretriz era 1/s no início"
+  },
+  "fusao_gemas": {
+    "razao": 3,
+    "produz": 1,
+    "nota": "escolhido — ForgeSys v99 não funde gemas; o máximo usa esta razão e a execução só ocorre se existir fuse_gems"
+  },
+  "conversao": {
+    "quantidade_em": "vezes",
+    "nota": "quantidade = número de lotes; EconomyManager.convert recebe vezes * precisa"
+  }
+}

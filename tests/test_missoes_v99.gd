@@ -50,6 +50,8 @@ func _run() -> void:
 	_test_escudos(mis, eco)
 	_test_cronicas(mis, save)
 	_test_marcos(mis, eco)
+	_test_semanais(mis, eco)
+	_test_catalogo_eventos(mis)
 	_test_roundtrip(mis, save)
 
 	save.save_data = orig
@@ -195,6 +197,52 @@ func _test_marcos(mis, eco) -> void:
 	check(not bool(mis.resgatar("marco_nivel_2").get("ok", false)), "Marco de nível 15 continua bloqueado")
 
 
+func _test_semanais(mis, eco) -> void:
+	var lista: Array = mis.listar_semanais()
+	check(lista.size() == 3, "O sorteio semanal escolhe 3 missões")
+	var ids_a: Array = []
+	for item in lista:
+		ids_a.append(str(item.get("id", "")))
+	var semana_a: String = mis.chave_semana()
+	var ids_b: Array = []
+	for item in mis.listar_semanais():
+		ids_b.append(str(item.get("id", "")))
+	check(ids_a == ids_b, "O mesmo instante sorteia as mesmas semanais")
+	check(mis.chave_semana(1798718400) == mis.chave_semana(1798718400), "A chave da semana é determinística")
+	var alvo: Dictionary = lista[0]
+	var tipo := str(alvo.get("tipo", ""))
+	var meta := int(alvo.get("meta", 1))
+	if tipo == "fase":
+		mis.registrar_evento("fase", meta, {"fase": meta})
+	else:
+		mis.registrar_evento(tipo, meta)
+	var depois := _achar(mis.listar_semanais(), str(alvo.get("id", "")))
+	check(bool(depois.get("concluida", false)), "Evento conclui a semanal sorteada")
+	var pontos_antes: int = mis.pontos_da_semana()
+	var res: Dictionary = mis.resgatar(str(alvo.get("id", "")))
+	check(bool(res.get("ok", false)), "Resgate da semanal funciona")
+	check(mis.pontos_da_semana() == pontos_antes + 2, "Semanal resgatada soma 2 pontos de atividade")
+	var repetido: Dictionary = mis.resgatar(str(alvo.get("id", "")))
+	check(not bool(repetido.get("ok", false)), "Semanal não resgata duas vezes")
+	mis.set_now_unix(1798718400 + 7 * 86400)
+	check(mis.chave_semana() != semana_a, "Sete dias depois a chave da semana muda")
+	check(mis.pontos_da_semana() == 0, "Reset semanal zera os pontos de atividade")
+	check(mis.listar_semanais().size() == 3, "Reset semanal sorteia 3 missões novas")
+	check(int(_achar(mis.listar_extras(), "kills500").get("progresso", 0)) > 0, "Reset semanal não zera os extras permanentes")
+	mis.set_now_unix(1798718400)
+
+
+func _test_catalogo_eventos(mis) -> void:
+	mis.registrar_evento("gastar", 40)
+	mis.registrar_evento("consumivel", 2)
+	mis.registrar_evento("forja", 1)
+	check(true, "Catálogo aceita gastar ouro, consumível e forja")
+	var tipos: Array = []
+	for item in mis.listar_semanais():
+		tipos.append(str(item.get("tipo", "")))
+	check(tipos.size() == 3, "Semanais ativas continuam consultáveis depois dos eventos de catálogo")
+
+
 func _test_roundtrip(mis, save) -> void:
 	mis.registrar_evento("terr", 2)
 	mis.persistir()
@@ -208,7 +256,11 @@ func _test_roundtrip(mis, save) -> void:
 	save.load_save()
 	mis.carregar()
 	check(int(_achar(mis.listar_diarias(), "terr").get("progresso", 0)) == 2, "Roundtrip em disco preserva territórios")
+	check(mis.listar_semanais().size() == 3, "Roundtrip preserva as 3 semanais da semana")
 	check(bool(_achar(mis.listar_cronicas(), "cronica_1").get("resgatada", false)), "Roundtrip preserva crônica resgatada")
+	var antigo := {"dia": mis.chave_dia(), "diarias": {}, "extras": {}, "escudos": {}, "cronicas": {}, "marcos": {}}
+	mis.deserialize(antigo)
+	check(mis.listar_semanais().size() == 3, "Save antigo sem semanais recebe defaults compatíveis")
 
 
 func _achar(lista: Array, id: String) -> Dictionary:

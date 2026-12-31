@@ -80,6 +80,14 @@ func _test_tables(forge: Node) -> void:
 	if parsed is Dictionary:
 		check(_ints(parsed.get("PEDRA_CUSTO", [])) == expected_custo, "JSON PEDRA_CUSTO igual à constante")
 		check(_ints(parsed.get("PEDRA_FUSAO", [])) == expected_fusao, "JSON PEDRA_FUSAO igual à constante")
+		var expected_preco := [500, 2000, 6000, 18000, 50000]
+		check(_ints(parsed.get("PD_PRECO", [])) == expected_preco, "JSON PD_PRECO bate com a seção 3.1")
+		var Precos := load("res://scripts/systems/ForjaPrecosV99.gd")
+		check(Precos != null, "ForjaPrecosV99 carrega")
+		if Precos != null:
+			check(Precos.preco_pedra(1) == 500 and Precos.preco_pedra(5) == 50000, "Preço de compra +1=500 e +5=50000 (seção 3.1)")
+			check(Precos.preco_pedra(6) == 0, "Pedra +6 não tem preço de compra no mapa")
+		check(int(forge.preco_compra_pedra(1)) == 500 and int(forge.preco_compra_pedra(5)) == 50000, "ForgeSys expõe PD_PRECO da seção 3.1")
 	for n in 12:
 		var item := {"slot": "arma", "forge": n, "stats": {"atk": 10}}
 		check(int(forge.cost_for(item)) == (n + 1) * 60, "Ouro +%d→+%d = %d" % [n, n + 1, (n + 1) * 60])

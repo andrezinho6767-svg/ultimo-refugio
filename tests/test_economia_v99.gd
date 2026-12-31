@@ -43,6 +43,27 @@ func _run() -> void:
 	check(eco.currency_ids().has("pontos_espirituais") and eco.currency_ids().has("essencia"), "Catálogo contém Pontos Espirituais e Essência Celestial")
 	check(eco.currency_ids().has("frag_menor") and eco.currency_ids().has("frag_medio") and eco.currency_ids().has("frag_maior"), "Catálogo contém Fragmentos Menor/Médio/Maior")
 	check(eco.currency_ids().has("pb") and eco.currency_ids().has("frag"), "Catálogo contém PB e Fragmento Espiritual")
+	check(int(eco.currency_def("ouro").get("inicial", 0)) == 300 and int(eco.currency_def("cristais").get("inicial", 0)) == 20, "Início 300 ouro e 20 cristais (seção 11)")
+	var mapa: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/economia.json"))
+	check(mapa is Dictionary and mapa.get("precos_mapa", {}) is Dictionary, "economia.json publica precos_mapa")
+	if mapa is Dictionary:
+		var pm: Dictionary = mapa.get("precos_mapa", {})
+		var pd: Array = []
+		for v in pm.get("PD_PRECO", []):
+			pd.append(int(v))
+		check(pd == [500, 2000, 6000, 18000, 50000], "PD_PRECO da seção 3.1")
+		check(int(pm.get("materiais", {}).get("perola", 0)) == 900 and int(pm.get("materiais", {}).get("selo", 0)) == 500 and int(pm.get("materiais", {}).get("broca", 0)) == 400, "Preços de Pérola, Selo e Broca (seção 3.4)")
+		check(int(pm.get("raridades", {}).get("0", {}).get("preco", 0)) == 80 and int(pm.get("raridades", {}).get("5", {}).get("preco", 0)) == 75, "Preços de raridade Comum 80 e Divino 75 (seção 2.2)")
+		check(int(pm.get("trajes", {}).get("celeste", {}).get("preco", 0)) == 600, "Traje Celeste custa 600 cristais (seção 1.5)")
+		check(int(pm.get("loteria", {}).get("lendaria", 0)) == 500, "Loteria Lendária custa 500 cristais (seção 6)")
+		var venda: Array = []
+		for v in pm.get("venda_gema", []):
+			venda.append(int(v))
+		check(venda == [80, 260, 800], "Venda de gema 80/260/800 (seção 3.3)")
+	check(int(eco.shop_item("pedra").get("precos", {}).get("ouro", 0)) == 500, "Loja vende Pedra +1 por 500 ouro")
+	check(int(eco.shop_item("perola").get("precos", {}).get("ouro", 0)) == 900, "Loja vende Pérola por 900 ouro")
+	check(int(eco.shop_item("selo").get("precos", {}).get("ouro", 0)) == 500, "Loja vende Selo por 500 ouro")
+	check(int(eco.shop_item("broca").get("precos", {}).get("ouro", 0)) == 400, "Loja vende Broca por 400 ouro")
 	check(eco.is_premium("jade") and not eco.is_premium("ouro"), "Jade é premium e Ouro não é")
 	check(eco.canonical_id("gold") == "ouro" and eco.canonical_id("esp") == "pontos_espirituais", "Aliases gold/esp resolvem para os ids canônicos")
 
@@ -94,16 +115,16 @@ func _run() -> void:
 
 	# Conversões
 	eco.reset_economy()
-	eco.add("frag_menor", 9, "setup_frag")
+	eco.add("frag_menor", 12, "setup_frag")
 	var conv_bad: Dictionary = eco.convert("frag_menor", "frag_medio", 4)
-	check(not bool(conv_bad.get("ok", false)) and eco.get_balance("frag_menor") == 9, "conversão exige múltiplo da taxa")
-	var conv_ok: Dictionary = eco.convert("frag_menor", "frag_medio", 6)
-	check(bool(conv_ok.get("ok", false)) and eco.get_balance("frag_menor") == 3 and eco.get_balance("frag_medio") == 2, "3 Fragmentos Menores viram 1 Médio (taxa v99)")
-	var conv_up: Dictionary = eco.convert("frag_medio", "frag_maior", 3)
-	check(not bool(conv_up.get("ok", false)), "conversão Médio→Maior falha sem 3 Médios")
-	eco.add("frag_medio", 1, "setup_medio")
-	conv_up = eco.convert("frag_medio", "frag_maior", 3)
-	check(bool(conv_up.get("ok", false)) and eco.get_balance("frag_maior") == 1, "3 Fragmentos Médios viram 1 Maior")
+	check(not bool(conv_bad.get("ok", false)) and eco.get_balance("frag_menor") == 12, "conversão exige múltiplo da taxa")
+	var conv_ok: Dictionary = eco.convert("frag_menor", "frag_medio", 10)
+	check(bool(conv_ok.get("ok", false)) and eco.get_balance("frag_menor") == 2 and eco.get_balance("frag_medio") == 2, "5 Fragmentos Menores viram 1 Médio (seção 3.5)")
+	var conv_up: Dictionary = eco.convert("frag_medio", "frag_maior", 5)
+	check(not bool(conv_up.get("ok", false)), "conversão Médio→Maior falha sem 5 Médios")
+	eco.add("frag_medio", 3, "setup_medio")
+	conv_up = eco.convert("frag_medio", "frag_maior", 5)
+	check(bool(conv_up.get("ok", false)) and eco.get_balance("frag_maior") == 1, "5 Fragmentos Médios viram 1 Maior")
 
 	eco.reset_economy()
 	var jade_before: int = eco.get_jade()
@@ -165,8 +186,8 @@ func _run() -> void:
 	eco.add("ouro", 5, "sinal")
 	eco.spend("ouro", 999999, "sinal_falta")
 	eco.buy_shop_item("pocao_mana", 1)
-	eco.add("frag_menor", 3, "sinal_frag")
-	eco.convert("frag_menor", "frag_medio", 3)
+	eco.add("frag_menor", 5, "sinal_frag")
+	eco.convert("frag_menor", "frag_medio", 5)
 	check(bool(seen["saldo"]) and bool(seen["falta"]) and bool(seen["compra"]) and bool(seen["conv"]), "sinais de saldo, falta, compra e conversão disparam")
 	check(eco.history(5).size() > 0, "histórico registra transações")
 
@@ -198,7 +219,7 @@ func _run() -> void:
 	# Roundtrip de persistência
 	eco.set_auto_store(true)
 	eco.reset_economy()
-	eco.add_many({"ouro": 40, "cristais": 7, "frag_menor": 5, "pontos_espirituais": 11}, "roundtrip")
+	eco.add_many({"ouro": 540, "cristais": 7, "frag_menor": 5, "pontos_espirituais": 11}, "roundtrip")
 	eco.buy_shop_item("pedra", 1)
 	var snap_ouro: int = eco.get_ouro()
 	var snap_cristais: int = eco.get_cristais()

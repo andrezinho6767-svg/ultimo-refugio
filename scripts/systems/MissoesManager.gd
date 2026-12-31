@@ -1,7 +1,7 @@
 extends Node
 class_name MissoesManager
-# Missões v99 — diárias (MIS), extras permanentes, escudos por nível (ESC),
-# crônicas sequenciais e marcos de PB. Lê data/missoes.json.
+# Missões v99 — diárias (MIS), extras, escudos (ESC), crônicas, marcos de PB
+# e semanais escolhidas (a seção 7 não define semana). Lê data/missoes.json.
 # Não é autoload. Não altera DailyMissions, SaveManager, ForgeManager nem a UI.
 #
 # Registro:
@@ -9,8 +9,6 @@ class_name MissoesManager
 #   MissoesManager.garantir(host)
 # Persistência: chave extra save_data["missoes_v99"].
 # DailyMissions continua no autoload legado (chave daily_missions).
-#
-# Semanais: a seção 7 do mapa não define missões semanais. Este manager não sorteia semana.
 
 signal missao_progresso(id: String, progresso: int, meta: int)
 signal missao_concluida(id: String)
@@ -27,11 +25,16 @@ static var _instancia: MissoesManager = null
 
 var data: Dictionary = {}
 var dia: String = ""
+var semana: String = ""
 var diarias: Dictionary = {}       # id -> {progresso, concluida, resgatada}
 var extras: Dictionary = {}
 var escudos: Dictionary = {}       # id -> {nivel, progresso, resgatados}
 var cronicas: Dictionary = {}      # id -> {progresso, concluida, resgatada, desbloqueada}
 var marcos: Dictionary = {}        # trilha -> {progresso, resgatados: []}
+var semanais: Dictionary = {}      # id -> {progresso, concluida, resgatada}
+var semanais_ativas: Array = []
+var pontos_atividade: int = 0
+var bau_semanal_resgatado: bool = false
 var _now_unix: int = -1
 var _nivel_override: int = -1
 var _save_override: Node = null
@@ -153,6 +156,34 @@ func listar_extras() -> Array:
 	return _listar_defs(data.get("extras", []), extras, "extra")
 
 
+func listar_semanais() -> Array:
+	_checar_reset()
+	var defs: Array = []
+	for id in semanais_ativas:
+		var def := _def_por_id(data.get("semanais", {}).get("pool", []), str(id))
+		if not def.is_empty():
+			defs.append(def)
+	return _listar_defs(defs, semanais, "semanal")
+
+
+func pontos_da_semana() -> int:
+	_checar_reset()
+	return pontos_atividade
+
+
+func bau_semanal() -> Dictionary:
+	_checar_reset()
+	var cfg: Dictionary = data.get("semanais", {}).get("bau", {})
+	return {
+		"pontos": pontos_atividade,
+		"meta": int(cfg.get("pontos", 8)),
+		"premio": cfg.get("premio", {}),
+		"resgatado": bau_semanal_resgatado,
+		"disponivel": pontos_atividade >= int(cfg.get("pontos", 8)) and not bau_semanal_resgatado,
+		"origem": "escolhido",
+	}
+
+
 func listar_escudos() -> Array:
 	var out: Array = []
 	for def in data.get("escudos", {}).get("lista", []):
@@ -248,6 +279,7 @@ func registrar_evento(tipo: String, qtd: int = 1, contexto: Dictionary = {}) -> 
 	var mudou: Array = []
 	mudou.append_array(_avancar_lista(data.get("diarias", []), diarias, canon, qtd, contexto))
 	mudou.append_array(_avancar_lista(data.get("extras", []), extras, canon, qtd, contexto))
+	mudou.append_array(_avancar_lista(_defs_semanais_ativas(), semanais, canon, qtd, contexto))
 	mudou.append_array(_avancar_escudos(canon, qtd, contexto))
 	mudou.append_array(_avancar_cronicas(canon, qtd, contexto))
 	mudou.append_array(_avancar_marcos(canon, qtd, contexto))
@@ -367,14 +399,28 @@ func _avancar_marcos(tipo: String, qtd: int, contexto: Dictionary) -> Array:
 
 func resgatar(id: String) -> Dictionary:
 	_checar_reset()
+	if id == "bau_semanal":
+		return _resgatar_bau()
 	if id.begins_with("esc_"):
 		return _resgatar_escudo(id)
 	if id.begins_with("marco_"):
 		return _resgatar_marco(id)
 	if id.begins_with("cronica_"):
 		return _resgatar_cronica(id)
+	if semanais.has(id) or _def_por_id(data.get("semanais", {}).get("pool", []), id).size() > 0:
+		if not semanais_ativas.has(id):
+			return {"ok": false, "motivo": "fora_da_semana"}
+		var sem := _resgatar_simples(id, semanais, data.get("semanais", {}).get("pool", []))
+		if bool(sem.get("ok", false)):
+			pontos_atividade += int(data.get("semanais", {}).get("pontos_por_semanal", 2))
+			_persistir_se_preciso()
+		return sem
 	if diarias.has(id) or _def_por_id(data.get("diarias", []), id).size() > 0:
-		return _resgatar_simples(id, diarias, data.get("diarias", []))
+		var dia_res := _resgatar_simples(id, diarias, data.get("diarias", []))
+		if bool(dia_res.get("ok", false)):
+			pontos_atividade += int(data.get("semanais", {}).get("pontos_por_diaria", 1))
+			_persistir_se_preciso()
+		return dia_res
 	if extras.has(id) or _def_por_id(data.get("extras", []), id).size() > 0:
 		return _resgatar_simples(id, extras, data.get("extras", []))
 	falha.emit(id, "inexistente")
@@ -570,20 +616,90 @@ func chave_dia(unix: int = -1) -> String:
 	return "%04d-%02d-%02d" % [int(dt.year), int(dt.month), int(dt.day)]
 
 
+func chave_semana(unix: int = -1) -> String:
+	var t := now_unix() if unix < 0 else unix
+	var hora := int(data.get("reset", {}).get("hora", 0))
+	var ajustado := t - hora * 3600
+	var dt := Time.get_datetime_dict_from_unix_time(ajustado)
+	var wd := int(dt.weekday) # 0 domingo ... 6 sábado
+	var iso := 7 if wd == 0 else wd
+	var segunda := ajustado - (iso - 1) * 86400
+	var sd := Time.get_datetime_dict_from_unix_time(segunda)
+	return "%04d-%02d-%02d" % [int(sd.year), int(sd.month), int(sd.day)]
+
+
 func _checar_reset() -> void:
 	if not _loaded:
 		return
 	var hoje := chave_dia()
+	var semana_atual := chave_semana()
+	var mudou := false
 	if dia == "":
 		dia = hoje
-		return
-	if dia == hoje:
-		return
-	dia = hoje
-	for def in data.get("diarias", []):
-		diarias[str(def.get("id", ""))] = _missao_nova()
-	missoes_resetadas.emit("diario")
+	elif dia != hoje:
+		dia = hoje
+		for def in data.get("diarias", []):
+			diarias[str(def.get("id", ""))] = _missao_nova()
+		missoes_resetadas.emit("diario")
+		mudou = true
+	if semana == "":
+		semana = semana_atual
+		_sortear_semanais()
+	elif semana != semana_atual:
+		semana = semana_atual
+		pontos_atividade = 0
+		bau_semanal_resgatado = false
+		_sortear_semanais()
+		missoes_resetadas.emit("semanal")
+		mudou = true
+	if mudou:
+		_persistir_se_preciso()
+
+
+func _sortear_semanais() -> void:
+	var pool: Array = data.get("semanais", {}).get("pool", [])
+	var ids: Array = []
+	for def in pool:
+		ids.append(str(def.get("id", "")))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(semana)
+	for i in range(ids.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = ids[i]
+		ids[i] = ids[j]
+		ids[j] = tmp
+	var n := mini(int(data.get("semanais", {}).get("quantidade", 3)), ids.size())
+	semanais_ativas = ids.slice(0, n)
+	semanais.clear()
+	for id in semanais_ativas:
+		semanais[str(id)] = _missao_nova()
+
+
+func _defs_semanais_ativas() -> Array:
+	var defs: Array = []
+	for id in semanais_ativas:
+		var def := _def_por_id(data.get("semanais", {}).get("pool", []), str(id))
+		if not def.is_empty():
+			defs.append(def)
+	return defs
+
+
+func _resgatar_bau() -> Dictionary:
+	_checar_reset()
+	var cfg: Dictionary = data.get("semanais", {}).get("bau", {})
+	var meta := int(cfg.get("pontos", 8))
+	if bau_semanal_resgatado:
+		return {"ok": false, "motivo": "ja_resgatada"}
+	if pontos_atividade < meta:
+		return {"ok": false, "motivo": "incompleta", "pontos": pontos_atividade, "meta": meta}
+	var premio: Dictionary = cfg.get("premio", {})
+	var entrega := _entregar(premio)
+	if not bool(entrega.get("ok", false)):
+		return entrega
+	bau_semanal_resgatado = true
+	recompensa_resgatada.emit("bau_semanal", premio)
 	_persistir_se_preciso()
+	return {"ok": true, "id": "bau_semanal", "premio": premio}
 
 
 # ---------------------------------------------------------------- crônicas
@@ -687,21 +803,31 @@ func _on_skill_upada(_classe: String, _slot: String, _nivel: int) -> void:
 func serialize() -> Dictionary:
 	return {
 		"dia": dia,
+		"semana": semana,
 		"diarias": diarias.duplicate(true),
 		"extras": extras.duplicate(true),
 		"escudos": escudos.duplicate(true),
 		"cronicas": cronicas.duplicate(true),
 		"marcos": marcos.duplicate(true),
+		"semanais": semanais.duplicate(true),
+		"semanais_ativas": semanais_ativas.duplicate(),
+		"pontos_atividade": pontos_atividade,
+		"bau_semanal_resgatado": bau_semanal_resgatado,
 	}
 
 
 func reset_estado() -> void:
 	dia = ""
+	semana = ""
 	diarias.clear()
 	extras.clear()
 	escudos.clear()
 	cronicas.clear()
 	marcos.clear()
+	semanais.clear()
+	semanais_ativas.clear()
+	pontos_atividade = 0
+	bau_semanal_resgatado = false
 	_garantir_estado()
 	_checar_reset()
 	_atualizar_desbloqueio_cronicas()
@@ -723,6 +849,13 @@ func deserialize(bloco: Variant) -> void:
 		cronicas = (dados.get("cronicas", {}) as Dictionary).duplicate(true)
 	if dados.get("marcos", {}) is Dictionary:
 		marcos = (dados.get("marcos", {}) as Dictionary).duplicate(true)
+	semana = str(dados.get("semana", ""))
+	if dados.get("semanais", {}) is Dictionary:
+		semanais = (dados.get("semanais", {}) as Dictionary).duplicate(true)
+	if dados.get("semanais_ativas", []) is Array:
+		semanais_ativas = (dados.get("semanais_ativas", []) as Array).duplicate()
+	pontos_atividade = int(dados.get("pontos_atividade", 0))
+	bau_semanal_resgatado = bool(dados.get("bau_semanal_resgatado", false))
 	_garantir_estado()
 	_checar_reset()
 	_atualizar_desbloqueio_cronicas()
@@ -777,6 +910,10 @@ func _garantir_estado() -> void:
 		var id := str(tr.get("id", ""))
 		if not marcos.has(id):
 			marcos[id] = {"progresso": 0, "resgatados": []}
+	for id in semanais_ativas:
+		var sid := str(id)
+		if not semanais.has(sid):
+			semanais[sid] = _missao_nova()
 
 
 func _missao_nova() -> Dictionary:

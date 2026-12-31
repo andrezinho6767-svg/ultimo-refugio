@@ -81,6 +81,7 @@ const DEFAULTS := {
 	"sistemas_integracao": {},
 	"gemas_por_grau": {},
 	"transmog_estilo": {},
+	"habilidades": {},
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,
@@ -112,7 +113,56 @@ func _ready() -> void:
 	load_save()
 	_em_autoload_ready = false
 	call_deferred("_finalizar_boot_sistemas")
+	call_deferred("_ligar_transmog_changed")
 	call_deferred("_run_startup_diagnostic")
+
+
+func _ligar_transmog_changed() -> void:
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null:
+		if transmog.has_method("configurar"):
+			transmog.configurar(self)
+		if transmog.has_method("ligar_ponte"):
+			transmog.ligar_ponte()
+	var arvore := get_tree()
+	if arvore != null and not arvore.node_added.is_connected(_on_node_added_transmog):
+		arvore.node_added.connect(_on_node_added_transmog)
+	_conectar_emissores_transmog(arvore.root if arvore != null else null)
+
+
+func _on_node_added_transmog(node: Node) -> void:
+	if node != null and node.has_signal("transmog_changed"):
+		_conectar_sinal_transmog(node)
+
+
+func _conectar_emissores_transmog(raiz: Node) -> void:
+	if raiz == null:
+		return
+	if raiz.has_signal("transmog_changed"):
+		_conectar_sinal_transmog(raiz)
+	for filho in raiz.get_children():
+		_conectar_emissores_transmog(filho)
+
+
+func _conectar_sinal_transmog(emissor: Node) -> void:
+	if emissor == null or not emissor.has_signal("transmog_changed"):
+		return
+	if not emissor.transmog_changed.is_connected(_on_transmog_changed):
+		emissor.transmog_changed.connect(_on_transmog_changed)
+
+
+func _on_transmog_changed(classe: String, estilo: String) -> void:
+	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
+	if transmog != null and transmog.has_method("gravar_escolha_visual"):
+		transmog.gravar_escolha_visual(classe, estilo)
+		return
+	if not (save_data.get("transmog_estilo", null) is Dictionary):
+		save_data["transmog_estilo"] = {}
+	var bloco: Dictionary = save_data["transmog_estilo"]
+	bloco["classe"] = classe.strip_edges().to_lower()
+	bloco["estilo"] = estilo
+	save_data["transmog_estilo"] = bloco
+	store()
 
 
 func _finalizar_boot_sistemas() -> void:
@@ -552,6 +602,8 @@ func _sanitize_sistemas_v99() -> void:
 		save_data["gemas_por_grau"] = {}
 	if not (save_data.get("transmog_estilo", null) is Dictionary):
 		save_data["transmog_estilo"] = {}
+	if not (save_data.get("habilidades", null) is Dictionary):
+		save_data["habilidades"] = {}
 	var poder_raw: Variant = save_data.get("poder", 0)
 	if not (poder_raw is int or poder_raw is float):
 		save_data["poder"] = 0
@@ -641,6 +693,9 @@ func _serializar_sistemas() -> void:
 	var transmog := _sys_node("TransmogManager", "res://scripts/systems/TransmogManager.gd")
 	if transmog != null and transmog.has_method("serialize"):
 		save_data["transmog_estilo"] = transmog.serialize()
+	var hab := _sys_node("HabilidadesSys", "res://scripts/systems/HabilidadesManager.gd")
+	if hab != null and hab.has_method("serialize"):
+		save_data["habilidades"] = hab.serialize()
 	_serializando_sistemas = false
 
 
@@ -705,6 +760,17 @@ func _restaurar_sistemas(recalcular_poder: bool) -> void:
 			transmog.aplicar_no_visual()
 		if transmog.has_method("serialize"):
 			save_data["transmog_estilo"] = transmog.serialize()
+		if transmog.has_method("ligar_ponte"):
+			transmog.ligar_ponte()
+	var hab := _sys_node("HabilidadesSys", "res://scripts/systems/HabilidadesManager.gd")
+	if hab != null:
+		if hab.has_method("configurar"):
+			hab.configurar(self, false)
+		if hab.has_method("deserialize"):
+			var bloco_h: Variant = save_data.get("habilidades", {})
+			hab.deserialize(bloco_h if bloco_h is Dictionary else {})
+		if hab.has_method("serialize"):
+			save_data["habilidades"] = hab.serialize()
 	var poder_carregado: Variant = save_data.get("poder", 0)
 	var rank := _sys_node("RankingManager", "res://scripts/systems/RankingManager.gd")
 	if rank != null:
@@ -772,6 +838,7 @@ func _resetar_sistemas() -> void:
 		"res://scripts/systems/SetBonusDefinido.gd",
 		"res://scripts/systems/SistemasIntegracao.gd",
 		"res://scripts/systems/TransmogManager.gd",
+		"res://scripts/systems/HabilidadesManager.gd",
 	]:
 		if not ResourceLoader.exists(path):
 			continue
@@ -799,4 +866,5 @@ func _resetar_sistemas() -> void:
 	save_data["sistemas_integracao"] = {}
 	save_data["gemas_por_grau"] = {}
 	save_data["transmog_estilo"] = {}
+	save_data["habilidades"] = {}
 	_restaurando_sistemas = false

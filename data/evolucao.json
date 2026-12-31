@@ -1,0 +1,13 @@
+{
+  "caminho": ["divino", "celestial", "ancestral", "primordial"],
+  "custos": {
+    "divino": {"essencia": 5, "jade": 2},
+    "celestial": {"essencia": 10, "jade": 5},
+    "ancestral": {"essencia": 20, "jade": 10}
+  },
+  "mult_extra": {
+    "celestial": 1.15,
+    "ancestral": 1.30,
+    "primordial": 1.50
+  }
+}

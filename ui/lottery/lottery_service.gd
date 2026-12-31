@@ -3,6 +3,7 @@ extends RefCounted
 ## Lê saldo no EconomyManager (get_balance) só para o painel; o giro chama girar().
 
 const Catalog := preload("res://ui/lottery/lottery_catalog.gd")
+const Preview := preload("res://ui/lottery/lottery_preview.gd")
 const MANAGER_PATH := "res://scripts/systems/LoteriaManager.gd"
 
 static var last_load_error: String = ""
@@ -56,13 +57,17 @@ static func manager_ready() -> bool:
 	return manager() != null
 
 
+static func manager_mode() -> String:
+	return "real" if manager_ready() else "preview"
+
+
 static func status_kind(host: Node, box_id: String) -> String:
-	if not manager_ready():
-		return "indisponivel"
 	var bal := balance(host, box_id)
 	var cost := cost_of(box_id)
 	if bal < cost:
 		return "faltam_cristais"
+	if not manager_ready():
+		return "preview"
 	return "pronto"
 
 
@@ -124,24 +129,29 @@ static func can_spin(host: Node, box_id: String) -> Dictionary:
 
 
 static func lot_stock(host: Node) -> Array:
-	var sm := save_manager(host)
-	if sm == null:
-		return []
-	var sd: Variant = sm.get("save_data")
-	if not (sd is Dictionary):
-		return []
-	var lot: Variant = (sd as Dictionary).get("lot", [])
-	return lot if lot is Array else []
+	var saved := _save_lot(host)
+	if manager_ready():
+		return saved
+	var preview := Preview.stock()
+	if not preview.is_empty():
+		return preview
+	return saved
 
 
 static func spin_once(host: Node, box_id: String) -> Dictionary:
 	var mgr := manager()
 	if mgr == null:
-		return {"ok": false, "preview": false, "msg": last_load_error if last_load_error != "" else "LoteriaManager indisponível."}
+		var preview := Preview.spin(host, box_id, balance(host, box_id))
+		return normalize_result(host, box_id, preview)
 	if not mgr.has_method("girar"):
 		return {"ok": false, "preview": false, "msg": "LoteriaManager sem método girar()."}
+	var before := balance(host, box_id)
 	var raw: Variant = mgr.call("girar", box_id)
-	return normalize_result(host, box_id, raw)
+	var result := normalize_result(host, box_id, raw)
+	result["saldo_antes"] = before
+	result["saldo_depois"] = balance(host, box_id)
+	result["estoque"] = lot_stock(host).size()
+	return result
 
 
 static func spin_batch(host: Node, box_id: String, amount: int) -> Dictionary:
@@ -171,7 +181,7 @@ static func normalize_result(host: Node, box_id: String, raw: Variant) -> Dictio
 		return {"ok": false, "preview": false, "msg": "LoteriaManager devolveu um resultado inválido."}
 	var row: Dictionary = (raw as Dictionary).duplicate(true)
 	var ok := bool(row.get("ok", false))
-	row["preview"] = false
+	row["preview"] = bool(row.get("preview", false))
 	row["caixa"] = str(row.get("caixa", box_id))
 	if not ok:
 		row["msg"] = _fail_message(host, box_id, row)
@@ -194,7 +204,7 @@ static func _fail_message(host: Node, box_id: String, row: Dictionary) -> String
 	if motivo == "caixa_invalida":
 		return "Caixa inválida."
 	if motivo == "sem_economia":
-		return "EconomyManager indisponível."
+		return "LoteriaManager não encontrou EconomyManager. Pedido ao time de sistemas: ler get_balance/spend/add."
 	if str(row.get("msg", "")) != "":
 		return str(row.get("msg"))
 	return "O giro foi recusado (%s)." % (motivo if motivo != "" else "sem motivo")
@@ -256,6 +266,24 @@ static func _ensure_in_tree(mgr: Node) -> void:
 	if tree.root.get_node_or_null("LoteriaManager") == null:
 		mgr.name = "LoteriaManager"
 		tree.root.add_child(mgr)
+
+
+static func _save_lot(host: Node) -> Array:
+	var sm := save_manager(host)
+	if sm == null:
+		return []
+	var sd: Variant = sm.get("save_data")
+	if not (sd is Dictionary):
+		return []
+	var lot: Variant = (sd as Dictionary).get("lot", [])
+	return lot if lot is Array else []
+
+
+static func economy_api_ok(host: Node) -> bool:
+	var eco := economy(host)
+	if eco == null:
+		return false
+	return eco.has_method("get_balance") and eco.has_method("spend") and eco.has_method("add")
 
 
 static func _script_has_obter(gd: GDScript) -> bool:

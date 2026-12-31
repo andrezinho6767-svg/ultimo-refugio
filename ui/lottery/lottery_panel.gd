@@ -140,8 +140,8 @@ func refresh() -> void:
 	_manager_state = Service.status_kind(self, _box_id)
 	_set_manager_state(_manager_state)
 	if _status != null and (_status.text == "" or _status.text.begins_with("Caixa ") or _status.text.begins_with("LoteriaManager") or _status.text.begins_with("Faltam")):
-		if _manager_state == "indisponivel":
-			_status.text = Service.last_load_error if Service.last_load_error != "" else "LoteriaManager indisponível."
+		if _manager_state == "preview" or _manager_state == "indisponivel":
+			_status.text = "Preview da caixa %s. %s" % [str(box.get("nome", "")), Service.last_load_error]
 		elif _manager_state == "faltam_cristais":
 			_status.text = "Faltam cristais para a caixa %s. Saldo %d, custo %d." % [str(box.get("nome", "")), bal, cost]
 		else:
@@ -442,7 +442,7 @@ func _fill_stock() -> void:
 	_clear(_stock)
 	var lot := Service.lot_stock(self)
 	if lot.is_empty():
-		_stock.add_child(_note("Nenhum item em save.lot."))
+		_stock.add_child(_note("Nenhum item em save.lot." if Service.manager_ready() else "Nenhum item no estoque de preview."))
 		return
 	var shown := 0
 	for i in range(lot.size() - 1, -1, -1):
@@ -566,8 +566,8 @@ func _set_manager_state(kind: String) -> void:
 		"carregando":
 			_banner.text = "Carregando LoteriaManager..."
 			_banner.add_theme_color_override("font_color", ThemeKit.TEXT_DIM)
-		"indisponivel":
-			_banner.text = "LoteriaManager indisponível. O painel permanece aberto; o giro espera o sistema."
+		"indisponivel", "preview":
+			_banner.text = "Preview ativo: LoteriaManager não parseia. O giro anima sem gravar save.lot."
 			_banner.add_theme_color_override("font_color", Color(0.98, 0.62, 0.38))
 		"faltam_cristais":
 			_banner.text = "Cristais insuficientes para esta caixa."

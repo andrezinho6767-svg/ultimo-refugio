@@ -23,7 +23,7 @@
     "passiva": "Passiva"
   },
   "pontos": {
-    "formula": "nivel_da_conta + 2 - soma_niveis",
+    "formula": "nivel_da_conta + 2 - soma_de_todos_os_niveis_de_skill",
     "bonus_inicial": 2,
     "origem": "v99 secao 1.2"
   },

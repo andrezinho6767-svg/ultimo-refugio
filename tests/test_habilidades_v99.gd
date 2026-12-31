@@ -89,7 +89,7 @@ func _test_catalogo(hab: HabilidadesManager) -> void:
 
 
 func _test_pontos(hab: HabilidadesManager) -> void:
-	hab.resetar("", "warrior")
+	_zerar(hab)
 	hab.set_classe("warrior")
 	for nv in [1, 2, 5, 10, 20]:
 		hab.set_nivel_conta(nv)
@@ -106,8 +106,8 @@ func _test_pontos(hab: HabilidadesManager) -> void:
 
 
 func _test_upar_reset(hab: HabilidadesManager) -> void:
+	_zerar(hab)
 	hab.set_classe("trojan")
-	hab.resetar("", "trojan")
 	hab.set_nivel_conta(1)
 	hab.set_energia(200.0, 200.0)
 	var r1 := hab.upar("mobilidade", "trojan")
@@ -123,15 +123,19 @@ func _test_upar_reset(hab: HabilidadesManager) -> void:
 	check(not bool(rpt.get("ok", false)) and str(rpt.get("motivo", "")) == "pontos", "Sem pontos o up falha")
 	var rr := hab.resetar("mobilidade", "trojan")
 	check(bool(rr.get("ok", false)) and hab.get_nivel("mobilidade", "trojan") == 0, "Reset de um slot devolve o nível a 0")
-	check(hab.pontos_disponiveis("trojan") == 3, "Reset devolve os pontos")
+	check(hab.pontos_disponiveis() == 3, "Reset devolve os pontos")
+	hab.set_nivel_conta(4)
+	hab.upar("ofensiva", "warrior")
+	check(hab.pontos_gastos() == 1 and hab.pontos_disponiveis() == 5, "A soma de pontos conta os níveis de todas as classes")
+	hab.resetar("", "warrior")
 	hab.upar("defensiva", "trojan")
 	hab.resetar("", "trojan")
 	check(hab.pontos_gastos("trojan") == 0, "Reset geral zera a classe")
 
 
 func _test_uso_cd(hab: HabilidadesManager) -> void:
+	_zerar(hab)
 	hab.set_classe("warrior")
-	hab.resetar("", "warrior")
 	hab.set_nivel_conta(5)
 	hab.set_usar_pool_externo(false)
 	hab.set_energia(100.0, 110.0)
@@ -172,14 +176,18 @@ func _test_efeitos(hab: HabilidadesManager) -> void:
 	var d1 := hab.get_efeito("defensiva", 1)
 	var d3 := hab.get_efeito("defensiva", 3)
 	check(is_equal_approx(float(d1.get("reducao", 0)), 0.60) and is_equal_approx(float(d1.get("duracao", 0)), 3.0), "Defensiva nível 1: 60% por 3s")
+	var d2 := hab.get_efeito("defensiva", 2)
+	check(is_equal_approx(float(d2.get("reducao", 0)), 0.70) and is_equal_approx(float(d2.get("duracao", 0)), 4.0), "Defensiva nível 2: 70% por 4s")
 	check(is_equal_approx(float(d3.get("reducao", 0)), 0.80) and is_equal_approx(float(d3.get("duracao", 0)), 5.0), "Defensiva nível 3: 80% por 5s")
+	check(is_equal_approx(float(hab.get_efeito("mobilidade", 2, "warrior").get("distancia", 0)), 130.0), "Mobilidade nível 2 avança 130")
 	var m1 := hab.get_efeito("mobilidade", 1, "archer")
 	var m3 := hab.get_efeito("mobilidade", 3, "archer")
 	check(is_equal_approx(float(m1.get("distancia", 0)), 90.0), "Mobilidade nível 1 avança 90")
 	check(is_equal_approx(float(m3.get("distancia", 0)), 180.0) and bool(m3.get("invulneravel", false)), "Mobilidade nível 3 avança 180 e fica invulnerável")
 	check(is_equal_approx(float(hab.get_efeito("mobilidade", 2, "archer").get("invulneravel_s", 1)), 0.0), "Mobilidade nível 2 ainda não dá invulnerabilidade")
 
-	hab.resetar("", "warrior")
+	_zerar(hab)
+	hab.set_classe("warrior")
 	hab.set_nivel_conta(10)
 	hab.upar("defensiva")
 	hab.upar("defensiva")
@@ -204,15 +212,38 @@ func _test_efeitos(hab: HabilidadesManager) -> void:
 
 func _test_passivas(hab: HabilidadesManager) -> void:
 	hab.set_nivel_conta(20)
-	hab.resetar("", "warrior")
+	_zerar(hab)
 	hab.set_classe("warrior")
 	hab.upar("passiva")
 	var p1 := hab.passivas_agregadas("warrior")
 	check(is_equal_approx(float(p1.get("vida", 0)), 40.0), "Vigor do General nível 1: +40 vida")
 	hab.upar("passiva")
+	check(is_equal_approx(float(hab.passivas_agregadas("warrior").get("vida", 0)), 80.0), "Vigor do General nível 2: +80 vida")
 	hab.upar("passiva")
 	var p3 := hab.passivas_agregadas("warrior")
 	check(is_equal_approx(float(p3.get("vida", 0)), 140.0), "Vigor do General nível 3: +140 vida")
+	var esperado := {
+		"warrior": ["vida", 40.0, 80.0, 140.0],
+		"trojan": ["ataque_pct", 0.06, 0.12, 0.20],
+		"archer": ["critico_pct", 0.06, 0.12, 0.20],
+		"taoist": ["ataque_pct", 0.06, 0.12, 0.20],
+		"ninja": ["velocidade", 10.0, 20.0, 35.0],
+	}
+	for c in esperado:
+		_zerar(hab)
+		hab.set_nivel_conta(20)
+		var chave := str(esperado[c][0])
+		for nv in [1, 2, 3]:
+			hab.upar("passiva", c)
+			var agg := hab.passivas_agregadas(c)
+			check(is_equal_approx(float(agg.get(chave, -1)), float(esperado[c][nv])), "%s passiva nível %d = %s" % [c, nv, str(esperado[c][nv])])
+		var sk := hab.get_skill(c, "passiva")
+		check(sk.get("efeitos_por_nivel", {}).has("1") and sk.get("efeitos_por_nivel", {}).has("3"), "%s expõe efeito da passiva nos níveis 1/2/3" % c)
+	_zerar(hab)
+	hab.set_nivel_conta(20)
+	hab.upar("passiva", "warrior")
+	hab.upar("passiva", "warrior")
+	hab.upar("passiva", "warrior")
 	var stats := hab.aplicar_passivas({"vida": 100.0, "atk": 10.0}, "warrior")
 	check(is_equal_approx(float(stats.get("vida", 0)), 240.0), "aplicar_passivas soma a vida")
 
@@ -273,8 +304,8 @@ func _test_nivel_xp(hab: HabilidadesManager) -> void:
 
 
 func _test_persistencia(hab: HabilidadesManager, save: Node) -> void:
+	_zerar(hab)
 	hab.set_classe("ninja")
-	hab.resetar("", "ninja")
 	hab.set_nivel_conta(8)
 	hab.upar("ofensiva", "ninja")
 	hab.upar("passiva", "ninja")
@@ -314,6 +345,11 @@ func _test_adaptadores(hab: HabilidadesManager) -> void:
 	check(sys != null and sys.has_method("use_skill"), "SkillSystem continua com use_skill")
 	var monk := hab.get_skill("monk", "ofensiva")
 	check(monk.is_empty(), "Consulta de Monk não devolve skill ativa")
+
+
+func _zerar(hab: HabilidadesManager) -> void:
+	for c in hab.classes():
+		hab.resetar("", c)
 
 
 func _finish() -> void:

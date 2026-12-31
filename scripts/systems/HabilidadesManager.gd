@@ -1,7 +1,7 @@
 extends Node
 class_name HabilidadesManager
 # Habilidades v99 — 4 slots por classe (Ofensiva, Defensiva, Mobilidade, Passiva),
-# níveis 0–3, pontos = nível da conta + 2 − soma dos níveis.
+# níveis 0–3, pontos = nível da conta + 2 − soma de todos os níveis de skill.
 # Lê data/habilidades.json. Não é autoload: project.godot fica fora desta área.
 #
 # Registro (sem alterar project.godot):
@@ -173,19 +173,21 @@ func nivel_conta() -> int:
 	return 1
 
 
+## Soma os níveis. Sem classe, soma todos os níveis de todas as classes (seção 1.2).
 func pontos_gastos(hero_class: String = "") -> int:
-	var c := _classe(hero_class)
 	var soma := 0
-	var row: Dictionary = niveis.get(c, {})
-	for slot in SLOTS:
-		soma += int(row.get(slot, 0))
+	var alvos: Array = CLASSES if hero_class.strip_edges() == "" else [_classe(hero_class)]
+	for c in alvos:
+		var row: Dictionary = niveis.get(c, {})
+		for slot in SLOTS:
+			soma += int(row.get(slot, 0))
 	return soma
 
 
-## Skill points = nível_da_conta + 2 − soma dos níveis da classe ativa.
-func pontos_disponiveis(hero_class: String = "") -> int:
+## Skill points = nível_da_conta + 2 − soma de todos os níveis de skill.
+func pontos_disponiveis(_hero_class: String = "") -> int:
 	var bonus := int(data.get("pontos", {}).get("bonus_inicial", 2))
-	return nivel_conta() + bonus - pontos_gastos(hero_class)
+	return nivel_conta() + bonus - pontos_gastos()
 
 
 # ---------------------------------------------------------------- catálogo
@@ -244,7 +246,13 @@ func get_skill(hero_class: String, slot: String) -> Dictionary:
 	row["mana"] = row["energia"]
 	row["cd"] = float(tipo.get("cd", 0))
 	row["efeito"] = efeito
+	row["efeitos_por_nivel"] = {
+		"1": _efeito_no_nivel(c, s, 1),
+		"2": _efeito_no_nivel(c, s, 2),
+		"3": _efeito_no_nivel(c, s, 3),
+	}
 	row["origem"] = str(base.get("origem", "v99 secao 1.2"))
+	row["origem_tipo"] = str(tipo.get("origem", "v99 secao 1.2"))
 	return row
 
 
@@ -291,7 +299,7 @@ func pode_upar(slot: String, hero_class: String = "") -> Dictionary:
 	var max_nv := int(data.get("nivel_max", 3))
 	if atual_nv >= max_nv:
 		return {"ok": false, "motivo": "max", "nivel": atual_nv}
-	var pts := pontos_disponiveis(c)
+	var pts := pontos_disponiveis()
 	if pts < 1:
 		return {"ok": false, "motivo": "pontos", "disponiveis": pts}
 	return {"ok": true, "nivel": atual_nv, "disponiveis": pts}

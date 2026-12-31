@@ -139,6 +139,12 @@ func _build() -> void:
 	_balance = Label.new()
 	ThemeKit.style_label(_balance, false)
 	titles.add_child(_balance)
+	var transmog := Button.new()
+	transmog.name = "OpenTransmog"
+	transmog.text = "Transmogrificação"
+	transmog.pressed.connect(_open_transmog)
+	ThemeKit.style_button(transmog, false)
+	head.add_child(transmog)
 	var back := Button.new()
 	back.text = "Voltar"
 	back.pressed.connect(_go_back)
@@ -215,6 +221,18 @@ func _pulse_combo(active: bool) -> void:
 		return
 	var tw := create_tween()
 	tw.tween_property(_combo, "modulate", Color.WHITE, 0.35)
+
+
+func _open_transmog() -> void:
+	var factory := load("res://ui/transmog/transmog_factory.gd")
+	var host := _overlay_host if _overlay_host != null else get_parent()
+	if factory != null and host != null:
+		visible = false
+		var panel: Variant = factory.open_overlay(host)
+		if panel is Control and (panel as Control).has_signal("closed"):
+			(panel as Control).closed.connect(func() -> void:
+				visible = true
+			)
 
 
 func _go_back() -> void:

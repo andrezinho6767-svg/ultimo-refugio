@@ -2,6 +2,7 @@ extends Control
 ## Mochila — grid com filtros, tooltip e persistência via InventorySys/SaveManager.
 
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
+const SlotFactory := preload("res://ui/item_slot_factory.gd")
 const TIP_SCENE := preload("res://scenes/ui/ItemTooltip.tscn")
 
 const FILTERS := [
@@ -281,9 +282,12 @@ func _rebuild_grid() -> void:
 			shown += 1
 		var min_slots := 24
 		while shown < min_slots:
-			var empty := SLOT_SCENE.instantiate() as ItemSlotButton
+			var empty := SlotFactory.create()
+			if empty == null:
+				shown += 1
+				continue
 			empty.name = "Empty_%d" % shown
-			empty.setup_empty()
+			empty.call("setup_empty")
 			_grid.add_child(empty)
 			shown += 1
 	if _scroll != null:
@@ -291,17 +295,22 @@ func _rebuild_grid() -> void:
 
 
 func _add_slot(item: ItemData, index: int, kind: String, selected: bool) -> void:
-	var slot := SLOT_SCENE.instantiate() as ItemSlotButton
+	var slot := SlotFactory.create()
+	if slot == null:
+		return
 	if kind == "inv":
 		slot.name = "Item_%d" % index
 	else:
 		slot.name = "Virt_%s_%s" % [kind, item.mat_id if item.mat_id != "" else item.gem_id]
-	slot.setup_item(item, index, kind, selected)
+	slot.call("setup_item", item, index, kind, selected)
 	slot.pressed.connect(_on_slot_pressed.bind(slot))
-	slot.hovered.connect(_on_slot_hovered)
-	slot.unhovered.connect(_on_slot_unhovered)
+	if slot.has_signal("hovered"):
+		slot.connect("hovered", _on_slot_hovered)
+	if slot.has_signal("unhovered"):
+		slot.connect("unhovered", _on_slot_unhovered)
 	_grid.add_child(slot)
-	_slots.append(slot)
+	if slot is ItemSlotButton:
+		_slots.append(slot as ItemSlotButton)
 
 
 func _on_slot_pressed(slot: ItemSlotButton) -> void:

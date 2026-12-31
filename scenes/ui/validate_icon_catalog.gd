@@ -100,6 +100,10 @@ func _run() -> void:
 	check(IconCatalog.texture_for_class("classe_inexistente_xyz") == null, "Fallback: classe sem ícone devolve null")
 	check(IconCatalog.texture_for_material("material_inexistente_xyz") == null, "Fallback: material sem ícone devolve null")
 	check(IconCatalog.load_texture("res://ui/icons/i/nao_existe.webp") == null, "Fallback: caminho ausente não carrega textura")
+	check(FileAccess.file_exists("res://assets/icons/i/arma-warrior-n1.webp"), "assets/icons/i tem a arte da arma")
+	check(IconCatalog.path_for_item(samples[0], "warrior").begins_with("res://assets/icons/"), "Catálogo resolve pelo caminho assets/icons")
+	var sword := IconCatalog.texture_for_item(samples[0], "warrior")
+	check(sword != null and sword.get_width() >= 64 and sword.get_height() >= 64, "Textura real da arma tem pelo menos 64px")
 
 	# Confirma que r/ é recurso, não moldura: pedra1 existe e não há moldura de raridade.
 	check(IconCatalog.path_for_material("pedra").ends_with("pedra1.webp") or IconCatalog.path_for_material("pedra").ends_with("pedra1.png"),
@@ -121,12 +125,24 @@ func _run() -> void:
 		await process_frame
 		var arts := _count_art(bag_node)
 		check(arts > 0, "Mochila recebeu ícones reais via adaptador (%d)" % arts)
+		var art := _first_art(bag_node)
+		check(art != null and art.size.x >= 48.0 and art.size.y >= 48.0, "Ícone do slot tem pelo menos 48x48 (%.0fx%.0f)" % [art.size.x if art != null else 0.0, art.size.y if art != null else 0.0])
 		bag_node.queue_free()
 		await process_frame
 
 	print("COVERAGE: icons=%d fallback=%d missing=%s" % [found_items, fallback_items, ", ".join(missing)])
 	print("RESULT: %d pass, %d fail" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _first_art(node: Node) -> TextureRect:
+	if node is TextureRect and node.name == "IconArt" and (node as TextureRect).texture != null:
+		return node as TextureRect
+	for child in node.get_children():
+		var found := _first_art(child)
+		if found != null:
+			return found
+	return null
 
 
 func _count_art(node: Node) -> int:

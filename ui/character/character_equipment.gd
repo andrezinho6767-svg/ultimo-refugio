@@ -8,6 +8,7 @@ const PortraitScript := preload("res://ui/character/class_portrait.gd")
 const SlotScript := preload("res://ui/character/equip_slot_view.gd")
 const TIP_SCENE := preload("res://scenes/ui/ItemTooltip.tscn")
 const SLOT_SCENE := preload("res://scenes/ui/ItemSlot.tscn")
+const SlotFactory := preload("res://ui/item_slot_factory.gd")
 
 const LEFT_SLOTS := ["capacete", "armadura", "cinto", "luvas", "botas"]
 const RIGHT_SLOTS := ["arma", "secundaria", "colar", "anel", "pulseira"]
@@ -676,12 +677,16 @@ func _fill_picker() -> void:
 		var idx := int(entry.get("inv_index", -1))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var slot_btn := SLOT_SCENE.instantiate() as ItemSlotButton
-		slot_btn.custom_minimum_size = Vector2(56, 56)
-		slot_btn.setup_item(item, idx, "inv", idx == _selected_inv)
+		var slot_btn := SlotFactory.create()
+		if slot_btn == null:
+			continue
+		slot_btn.custom_minimum_size = Vector2(80, 80)
+		slot_btn.call("setup_item", item, idx, "inv", idx == _selected_inv)
 		slot_btn.pressed.connect(_select_candidate.bind(idx))
-		slot_btn.hovered.connect(_on_bag_hover)
-		slot_btn.unhovered.connect(_on_slot_unhover)
+		if slot_btn.has_signal("hovered"):
+			slot_btn.connect("hovered", _on_bag_hover)
+		if slot_btn.has_signal("unhovered"):
+			slot_btn.connect("unhovered", _on_slot_unhover)
 		row.add_child(slot_btn)
 		var lbl := Label.new()
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

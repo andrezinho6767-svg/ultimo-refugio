@@ -7,8 +7,7 @@ extends RefCounted
 ## - r/: ícones de recursos (pedras, gemas, materiais, modos) — não são molduras de raridade
 ## - classes/: retrato/ícone de classe
 ##
-## Procura primeiro res://assets/icons/ (caminho pedido pelo projeto) e depois
-## res://ui/icons/ (cópia usada enquanto o pacote não estiver em assets/).
+## Procura primeiro res://assets/icons/ e, se faltar, res://ui/icons/.
 ## Se o arquivo não existir, devolve null e a UI mantém o placeholder.
 
 const ROOTS: PackedStringArray = ["res://assets/icons", "res://ui/icons"]

@@ -2,6 +2,8 @@ extends Node
 ## Adaptador visual: aplica ícones reais nos painéis já existentes
 ## sem editar os scripts dos PRs de Mochila, Forja e Personagem.
 
+const Catalog := preload("res://ui/icons/IconCatalog.gd")
+const Scale := preload("res://ui/theme/ui_scale.gd")
 const SLOT_ART := "IconArt"
 const TIP_ART := "IconTipArt"
 const FORGE_STRIP := "IconForgeStrip"
@@ -9,6 +11,7 @@ const PORTRAIT_ART := "IconClassArt"
 
 var _accum: float = 0.0
 var _forge_sig: String = ""
+var _placeholder: Texture2D
 
 
 func _ready() -> void:
@@ -25,23 +28,30 @@ func _process(delta: float) -> void:
 	if tree == null:
 		return
 	_bind_tree(tree.root)
+	Scale.apply_fonts(tree.root)
 
 
 func bind_now() -> void:
 	var tree := get_tree()
 	if tree != null:
 		_bind_tree(tree.root)
+		Scale.apply_fonts(tree.root)
+
+
+func _script_ends(node: Node, suffix: String) -> bool:
+	var script: Variant = node.get_script()
+	return script != null and str(script.resource_path).ends_with(suffix)
 
 
 func _bind_tree(node: Node) -> void:
 	if node == null:
 		return
-	if node is ItemSlotButton:
-		_bind_item_slot(node as ItemSlotButton)
-	elif node.get_script() != null and str(node.get_script().resource_path).ends_with("equip_slot_view.gd"):
+	if _script_ends(node, "ItemSlotButton.gd"):
+		_bind_item_slot(node)
+	elif _script_ends(node, "equip_slot_view.gd"):
 		_bind_equip_slot(node)
-	elif node is ItemTooltip:
-		_bind_tooltip(node as ItemTooltip)
+	elif _script_ends(node, "ItemTooltip.gd"):
+		_bind_tooltip(node)
 	elif node.name == "ClassPortrait":
 		_bind_portrait(node)
 	elif node.name == "Forge" or (node.get_script() != null and str(node.get_script().resource_path).ends_with("ForgePanel.gd")):
@@ -50,29 +60,62 @@ func _bind_tree(node: Node) -> void:
 		_bind_rarity_legend(node)
 	elif node.name.begins_with("Class_") and node is Button:
 		_bind_class_button(node as Button)
+	elif node is GridContainer:
+		(node as GridContainer).add_theme_constant_override("h_separation", 10)
+		(node as GridContainer).add_theme_constant_override("v_separation", 10)
 	for child in node.get_children():
 		_bind_tree(child)
 
 
-func _bind_item_slot(slot: ItemSlotButton) -> void:
-	var art := _ensure_art(slot, SLOT_ART, 6.0)
-	var item := slot.item_data
-	var tex := IconCatalog.texture_for_item(item, _class_hint(item)) if item != null else null
+func _bind_item_slot(slot: Node) -> void:
+	var host := slot as Control
+	if host == null:
+		return
+	host.custom_minimum_size = Vector2(maxf(host.custom_minimum_size.x, 80.0), maxf(host.custom_minimum_size.y, 80.0))
+	var item: ItemData = slot.get("item_data") as ItemData
+	var selected := false
+	var border := Color(0.45, 0.42, 0.36)
+	if item != null:
+		border = item.rarity_color()
+	_apply_slot_style(host, border, selected)
+	var art := _ensure_art(host, SLOT_ART, 8.0)
+	var tex: Texture2D = null
+	if item != null:
+		tex = Catalog.texture_for_item(item, _class_hint(item))
+		if tex == null:
+			tex = _placeholder_tex()
 	_show_art(art, tex)
 	var glyph := slot.get_node_or_null("Glyph") as CanvasItem
 	if glyph != null:
-		glyph.visible = tex == null
+		var missing := item != null and tex == _placeholder
+		glyph.visible = item == null or missing
+		if missing:
+			host.move_child(glyph, host.get_child_count() - 1)
+			if glyph is Label:
+				(glyph as Label).add_theme_font_size_override("font_size", 28)
 
 
 func _bind_equip_slot(slot: Node) -> void:
-	var art := _ensure_art(slot as Control, SLOT_ART, 8.0)
+	var host_slot := slot as Control
+	if host_slot != null:
+		host_slot.custom_minimum_size = Vector2(maxf(host_slot.custom_minimum_size.x, 96.0), maxf(host_slot.custom_minimum_size.y, 108.0))
+		var border := Color(0.46, 0.86, 0.96, 0.80)
+		var equipped: ItemData = slot.get("item_data") as ItemData
+		if equipped != null:
+			border = equipped.rarity_color()
+		_apply_slot_style(host_slot, border, false)
+	var art := _ensure_art(slot as Control, SLOT_ART, 10.0)
+	if art != null:
+		art.offset_bottom = -36
 	var item: ItemData = slot.get("item_data") as ItemData
 	var tex: Texture2D = null
 	if item != null:
-		tex = IconCatalog.texture_for_item(item, _class_hint(item))
+		tex = Catalog.texture_for_item(item, _class_hint(item))
+		if tex == null:
+			tex = _placeholder_tex()
 	else:
 		var slot_id := str(slot.get("slot_id"))
-		tex = IconCatalog.texture_for_item(_empty_slot_item(slot_id), _current_class())
+		tex = Catalog.texture_for_item(_empty_slot_item(slot_id), _current_class())
 	_show_art(art, tex)
 	if art != null and item == null and tex != null:
 		art.modulate = Color(1, 1, 1, 0.45)
@@ -81,7 +124,7 @@ func _bind_equip_slot(slot: Node) -> void:
 		glyph.visible = tex == null
 
 
-func _bind_tooltip(tip: ItemTooltip) -> void:
+func _bind_tooltip(tip: Node) -> void:
 	# PanelContainer estica qualquer filho; o ícone fica no pai, ao lado do tooltip.
 	var host := tip.get_parent() as Control
 	if host == null:
@@ -93,9 +136,10 @@ func _bind_tooltip(tip: ItemTooltip) -> void:
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.custom_minimum_size = Vector2(44, 44)
-		art.size = Vector2(44, 44)
-		art.z_index = 80
+		art.custom_minimum_size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
+		art.size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
+		art.z_index = 120
+		art.z_as_relative = false
 		host.add_child(art)
 	if not tip.visible:
 		art.visible = false
@@ -103,14 +147,25 @@ func _bind_tooltip(tip: ItemTooltip) -> void:
 	var item := _item_under_mouse()
 	if item == null:
 		item = _selected_item()
-	var tex := IconCatalog.texture_for_item(item, _class_hint(item)) if item != null else null
+	var tex: Texture2D = null
+	if item != null:
+		tex = Catalog.texture_for_item(item, _class_hint(item))
+		if tex == null:
+			tex = _placeholder_tex()
 	_show_art(art, tex)
 	if tex != null:
-		var pos := tip.global_position + Vector2(-48, 0)
+		var tip_ctrl := tip as Control
+		var tip_pos := tip_ctrl.global_position if tip_ctrl != null else Vector2.ZERO
+		var tip_size := tip_ctrl.size if tip_ctrl != null else Vector2(280, 160)
+		var pos := tip_pos + Vector2(-(Scale.ICON_DETAIL + 10), 8)
 		if pos.x < 4.0:
-			pos = tip.global_position + Vector2(tip.size.x + 4.0, 0)
+			pos = tip_pos + Vector2(tip_size.x + 10.0, 8)
 		art.global_position = pos
-		art.size = Vector2(44, 44)
+		art.z_index = 120
+		if art.get_parent() != null:
+			art.get_parent().move_child(art, art.get_parent().get_child_count() - 1)
+		art.size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
+		art.custom_minimum_size = Vector2(Scale.ICON_DETAIL, Scale.ICON_DETAIL)
 
 
 func _bind_portrait(portrait: Node) -> void:
@@ -127,15 +182,18 @@ func _bind_portrait(portrait: Node) -> void:
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		host.add_child(art)
 	var key := str(portrait.get("class_key"))
-	var tex := IconCatalog.texture_for_class(key)
+	var tex := Catalog.texture_for_class(key)
+	if tex == null:
+		tex = _placeholder_tex()
 	_show_art(art, tex)
 
 
 func _bind_class_button(btn: Button) -> void:
 	var key := btn.name.trim_prefix("Class_")
-	var tex := IconCatalog.texture_for_class(key)
+	var tex := Catalog.texture_for_class(key)
 	if tex == null:
-		return
+		tex = _placeholder_tex()
+	btn.custom_minimum_size = Vector2(48, 48)
 	btn.icon = tex
 	btn.expand_icon = true
 	btn.text = ""
@@ -159,13 +217,13 @@ func _bind_rarity_legend(legend: Node) -> void:
 		sample.slot = "armadura"
 		sample.categoria = ItemData.CATEGORIA_EQUIPAMENTO
 		sample.raridade = keys[i]
-		var tex := IconCatalog.texture_for_item(sample)
+		var tex := Catalog.texture_for_item(sample)
 		if tex == null:
 			continue
 		var art := TextureRect.new()
 		art.name = "IconRarityArt"
 		art.texture = tex
-		art.custom_minimum_size = Vector2(18, 18)
+		art.custom_minimum_size = Vector2(32, 32)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -195,6 +253,7 @@ func _bind_forge_list(forge: Node) -> void:
 	var list := forge.get_node_or_null("Panel/List") as ItemList
 	if list == null:
 		return
+	list.fixed_icon_size = Vector2i(Scale.ICON_SLOT, Scale.ICON_SLOT)
 	var inv := forge.get_node_or_null("/root/InventorySys")
 	if inv == null:
 		return
@@ -203,7 +262,9 @@ func _bind_forge_list(forge: Node) -> void:
 		if i >= raw.size() or not (raw[i] is Dictionary):
 			continue
 		var item := ItemData.from_dict(raw[i], i)
-		var tex := IconCatalog.texture_for_item(item, _class_hint(item))
+		var tex := Catalog.texture_for_item(item, _class_hint(item))
+		if tex == null and item.is_equipment():
+			tex = _placeholder_tex()
 		if tex != null:
 			list.set_item_icon(i, tex)
 
@@ -230,11 +291,11 @@ func _fill_forge_strip(strip: HBoxContainer, forge: Node) -> void:
 	_forge_sig = sig
 	for child in strip.get_children():
 		child.queue_free()
-	_add_strip_icon(strip, IconCatalog.texture_for_item(item, _class_hint(item)) if item != null else null, "Item")
+	_add_strip_icon(strip, Catalog.texture_for_item(item, _class_hint(item)) if item != null else null, "Item")
 	var next_level := 1
 	if item != null:
 		next_level = clampi(item.forge + 1, 1, 12)
-	_add_strip_icon(strip, IconCatalog.texture_for_stone_level(next_level), "Pedra")
+	_add_strip_icon(strip, Catalog.texture_for_stone_level(next_level), "Pedra")
 	if forge_sys != null and item != null and forge_sys.has_method("materials_for"):
 		var raw_item := item.to_dict()
 		raw_item["slot"] = item.slot
@@ -242,23 +303,23 @@ func _fill_forge_strip(strip: HBoxContainer, forge: Node) -> void:
 		var mats: Variant = forge_sys.materials_for(raw_item)
 		if mats is Dictionary:
 			for key in mats:
-				_add_strip_icon(strip, IconCatalog.texture_for_material(str(key)), str(key))
+				_add_strip_icon(strip, Catalog.texture_for_material(str(key)), str(key))
 	if item != null:
 		for gid in item.gems:
-			_add_strip_icon(strip, IconCatalog.texture_for_gem(str(gid)), str(gid))
+			_add_strip_icon(strip, Catalog.texture_for_gem(str(gid)), str(gid))
 	var fuse_level := 1
 	var fuse_opt := forge.get_node_or_null("Panel/FuseLevel") as OptionButton
 	if fuse_opt != null and fuse_opt.item_count > 0:
 		fuse_level = fuse_opt.get_selected_id()
 		if fuse_level <= 0:
 			fuse_level = fuse_opt.selected + 1
-	_add_strip_icon(strip, IconCatalog.texture_for_stone_level(fuse_level), "FusaoDe")
-	_add_strip_icon(strip, IconCatalog.texture_for_stone_level(mini(fuse_level + 1, 12)), "FusaoPara")
+	_add_strip_icon(strip, Catalog.texture_for_stone_level(fuse_level), "FusaoDe")
+	_add_strip_icon(strip, Catalog.texture_for_stone_level(mini(fuse_level + 1, 12)), "FusaoPara")
 	var gem_opt := forge.get_node_or_null("Panel/GemOption") as OptionButton
 	if gem_opt != null and gem_opt.item_count > 0:
 		var gid := str(gem_opt.get_item_metadata(gem_opt.selected))
 		if gid != "":
-			_add_strip_icon(strip, IconCatalog.texture_for_gem(gid), "GemaSel")
+			_add_strip_icon(strip, Catalog.texture_for_gem(gid), "GemaSel")
 
 
 func _bind_socket_icons(forge: Node) -> void:
@@ -281,12 +342,12 @@ func _bind_socket_icons(forge: Node) -> void:
 		if row.get_node_or_null("IconGemArt") != null:
 			gem_i += 1
 			continue
-		var tex := IconCatalog.texture_for_gem(str(item.gems[gem_i]))
+		var tex := Catalog.texture_for_gem(str(item.gems[gem_i]))
 		if tex != null:
 			var art := TextureRect.new()
 			art.name = "IconGemArt"
 			art.texture = tex
-			art.custom_minimum_size = Vector2(28, 28)
+			art.custom_minimum_size = Vector2(Scale.ICON_SLOT, Scale.ICON_SLOT)
 			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -301,8 +362,8 @@ func _add_strip_icon(strip: HBoxContainer, tex: Texture2D, tip: String) -> void:
 	var art := TextureRect.new()
 	art.texture = tex
 	art.tooltip_text = tip
-	art.custom_minimum_size = Vector2(28, 28)
-	art.size = Vector2(28, 28)
+	art.custom_minimum_size = Vector2(Scale.ICON_SLOT, Scale.ICON_SLOT)
+	art.size = Vector2(Scale.ICON_SLOT, Scale.ICON_SLOT)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -335,6 +396,31 @@ func _ensure_art(host: Control, art_name: String, inset: float) -> TextureRect:
 	return art
 
 
+func _apply_slot_style(host: Control, border: Color, selected: bool) -> void:
+	var sb := Scale.slot_style(border, selected)
+	if host is Button:
+		var btn := host as Button
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+		btn.add_theme_stylebox_override("disabled", sb)
+		btn.add_theme_stylebox_override("focus", sb)
+
+
+func _placeholder_tex() -> Texture2D:
+	if _placeholder != null:
+		return _placeholder
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.16, 0.14, 0.20, 0.95))
+	for x in 64:
+		img.set_pixel(x, 0, Color(0.95, 0.82, 0.42, 1))
+		img.set_pixel(x, 63, Color(0.95, 0.82, 0.42, 1))
+		img.set_pixel(0, x, Color(0.95, 0.82, 0.42, 1))
+		img.set_pixel(63, x, Color(0.95, 0.82, 0.42, 1))
+	_placeholder = ImageTexture.create_from_image(img)
+	return _placeholder
+
+
 func _show_art(art: TextureRect, tex: Texture2D) -> void:
 	if art == null:
 		return
@@ -352,10 +438,11 @@ func _item_under_mouse() -> ItemData:
 
 
 func _find_item_at(node: Node, mouse: Vector2) -> ItemData:
-	if node is ItemSlotButton:
-		var slot := node as ItemSlotButton
-		if slot.item_data != null and slot.get_global_rect().has_point(mouse):
-			return slot.item_data
+	if _script_ends(node, "ItemSlotButton.gd"):
+		var slot := node as Control
+		var data: ItemData = node.get("item_data") as ItemData
+		if slot != null and data != null and slot.get_global_rect().has_point(mouse):
+			return data
 	elif node.get_script() != null and str(node.get_script().resource_path).ends_with("equip_slot_view.gd"):
 		var host := node as Control
 		var item: ItemData = node.get("item_data") as ItemData

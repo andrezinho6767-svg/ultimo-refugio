@@ -1,7 +1,5 @@
 extends SceneTree
-## Captura Mochila, Forja e Equipamentos com os ícones reais aplicados pelo adaptador.
-
-const Boot := preload("res://ui/icons/icon_binder_boot.gd")
+## Captura Mochila, tooltip, Forja e Equipamentos pelo caminho do Lobby.
 
 var out_dir: String = "/opt/cursor/artifacts"
 
@@ -29,12 +27,6 @@ func _snap(fname: String) -> void:
 		print("SNAP_FAIL: " + fname)
 
 
-func _bind() -> void:
-	var binder := Boot.ensure(self)
-	if binder != null and binder.has_method("bind_now"):
-		binder.call("bind_now")
-
-
 func _run() -> void:
 	var save := root.get_node_or_null("SaveManager")
 	var inv := root.get_node_or_null("InventorySys")
@@ -44,59 +36,39 @@ func _run() -> void:
 		save.save_data["tutorial_visto"] = true
 		save.save_data["nome"] = "Herói"
 		save.save_data["classe"] = "warrior"
-		save.save_data["nivel"] = 8
 		save.save_data["ouro"] = 1850
 	if inv != null:
 		inv.ensure_ready()
-		# Deixa um equipamento com gema para a Forja mostrar o ícone do soquete.
-		var raw: Array = inv.get_raw_inventory()
-		for i in raw.size():
-			if raw[i] is Dictionary and str(raw[i].get("slot", "")) == "capacete":
-				inv.select(i)
-				break
+		inv.select(0)
 
-	_bind()
-	change_scene_to_file("res://scenes/ui/Bag.tscn")
-	await _wait(10)
-	_bind()
-	await _wait(4)
+	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
+	await _wait(16)
+	var tabs := current_scene.get_node_or_null("LobbyTabs") if current_scene != null else null
+	if tabs != null:
+		tabs.call("open_tab", "heroi")
+		await _wait(10)
+		var panel := tabs.find_child("CharacterEquipment", true, false)
+		if panel != null and panel.has_method("select_slot"):
+			panel.call("select_slot", "arma")
+			await _wait(6)
+		await _snap("depois_equipamentos.png")
+		tabs.call("close_tab")
+		await _wait(3)
+		tabs.call("open_tab", "mochila")
+		await _wait(14)
+
 	var bag := current_scene
 	if bag != null:
-		var slot := bag.find_child("Item_0", true, false)
-		if slot != null and slot.has_method("setup_item") and inv != null:
-			var first: ItemData = inv.get_item(0)
-			if first != null:
-				inv.select(0)
 		var tip := bag.find_child("HoverTooltip", true, false)
 		if tip != null and tip.has_method("show_item") and inv != null:
 			var shown: ItemData = inv.get_item(0)
 			if shown != null:
-				tip.call("show_item", shown, Vector2(520, 140))
-	await _wait(4)
-	_bind()
-	await _wait(2)
-	await _snap("mochila_icones.png")
+				tip.call("show_item", shown, Vector2(700, 200))
+	await _wait(8)
+	await _snap("depois_mochila.png")
+	await _snap("depois_tooltip.png")
 
 	change_scene_to_file("res://scenes/forge/Forge.tscn")
-	await _wait(10)
-	_bind()
-	await _wait(4)
-	await _snap("forja_icones.png")
-
-	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
-	await _wait(12)
-	_bind()
-	var tabs := current_scene.get_node_or_null("LobbyTabs") if current_scene != null else null
-	if tabs != null:
-		tabs.call("open_tab", "heroi")
-		await _wait(8)
-		_bind()
-		await _wait(3)
-		var panel := tabs.find_child("CharacterEquipment", true, false)
-		if panel != null and panel.has_method("select_slot"):
-			panel.call("select_slot", "arma")
-			await _wait(4)
-			_bind()
-			await _wait(2)
-		await _snap("equipamentos_icones.png")
+	await _wait(14)
+	await _snap("depois_forja.png")
 	quit(0)

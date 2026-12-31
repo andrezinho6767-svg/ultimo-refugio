@@ -2,25 +2,29 @@
   "dragao": {
     "nome": "Gema do Dragão",
     "tipo": "atk_fisico",
-    "bonus": 0.08,
+    "bonus": 0.05,
+    "bonus_grau": [0.05, 0.10, 0.15],
     "descricao": "Ataque físico"
   },
   "fenix": {
     "nome": "Gema da Fênix",
     "tipo": "atk_magico",
-    "bonus": 0.1,
+    "bonus": 0.05,
+    "bonus_grau": [0.05, 0.10, 0.15],
     "descricao": "Ataque mágico (Taoist)"
   },
   "tartaruga": {
     "nome": "Gema da Tartaruga",
     "tipo": "reducao",
-    "bonus": 0.06,
+    "bonus": 0.02,
+    "bonus_grau": [0.02, 0.04, 0.06],
     "descricao": "Redução de dano"
   },
   "furia": {
     "nome": "Gema da Fúria",
     "tipo": "crit",
     "bonus": 0.05,
+    "bonus_grau": [0.05, 0.10, 0.15],
     "descricao": "Chance crítica"
   }
 }

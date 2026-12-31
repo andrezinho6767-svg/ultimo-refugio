@@ -114,10 +114,10 @@ func load_data() -> void:
 
 func _load_fallback_gems() -> void:
 	gem_defs = {
-		"dragao": {"nome": "Gema do Dragão", "bonus": 0.08, "stat": "atk"},
-		"fenix": {"nome": "Gema da Fênix", "bonus": 0.10, "stat": "atk"},
-		"tartaruga": {"nome": "Gema da Tartaruga", "bonus": 0.06, "stat": "def"},
-		"furia": {"nome": "Gema da Fúria", "bonus": 0.05, "stat": "crit"},
+		"dragao": {"nome": "Gema do Dragão", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk"},
+		"fenix": {"nome": "Gema da Fênix", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk"},
+		"tartaruga": {"nome": "Gema da Tartaruga", "bonus": 0.02, "bonus_grau": [0.02, 0.04, 0.06], "stat": "def"},
+		"furia": {"nome": "Gema da Fúria", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "crit"},
 	}
 
 
@@ -177,7 +177,7 @@ func normalize_item(item: Dictionary) -> Dictionary:
 	if raw_gems is Array:
 		for g in raw_gems:
 			var gid := str(g)
-			if GEM_IDS.has(gid) or gem_defs.has(gid):
+			if _gema_conhecida(gid):
 				gems.append(gid)
 	while gems.size() > int(item["sockets"]):
 		gems.pop_back()
@@ -266,9 +266,10 @@ func effective_stats(item: Dictionary) -> Dictionary:
 		stats = (item["stats"] as Dictionary).duplicate(true)
 	var gems: Array = item.get("gems", []) if item.get("gems", []) is Array else []
 	for g in gems:
-		var def: Dictionary = gem_defs.get(str(g), {})
+		var parsed := _parse_gema(str(g))
+		var def: Dictionary = gem_defs.get(str(parsed.get("tipo", "")), {})
 		var stat := str(def.get("stat", ""))
-		var bonus := float(def.get("bonus", 0.0))
+		var bonus := bonus_gema(str(g))
 		if stat == "" or bonus == 0.0:
 			continue
 		var cur := float(stats.get(stat, 0))
@@ -546,7 +547,7 @@ func insert_gem(item_index: int, gem_id: String) -> Dictionary:
 		return _fail("save", "Sem save")
 	_ensure_save_state()
 	var gid := gem_id.strip_edges().to_lower()
-	if not GEM_IDS.has(gid) and not gem_defs.has(gid):
+	if not _gema_conhecida(gid):
 		return _fail("gema", "Gema inválida")
 	var item := _equipment_at(save, item_index)
 	if item.is_empty():
@@ -560,7 +561,8 @@ func insert_gem(item_index: int, gem_id: String) -> Dictionary:
 		return _fail("recursos", "Material insuficiente: %s" % str(MAT_NAMES.get(gid, gid)))
 	var bag: Dictionary = save.save_data["gem"]
 	bag[gid] = int(bag.get(gid, 0)) - 1
-	_ajustar_gema_grau(gid, 0, -1)
+	var parsed_ins := _parse_gema(gid)
+	_ajustar_gema_grau(str(parsed_ins.get("tipo", gid)), int(parsed_ins.get("grau", 0)), -1)
 	gems.append(gid)
 	item["gems"] = gems
 	save.save_data["inv"][item_index] = item
@@ -590,7 +592,8 @@ func remove_gem(item_index: int, socket_index: int = -1) -> Dictionary:
 	item["gems"] = gems
 	var bag: Dictionary = save.save_data["gem"]
 	bag[gid] = int(bag.get(gid, 0)) + 1
-	_ajustar_gema_grau(gid, 0, 1)
+	var parsed_rm := _parse_gema(gid)
+	_ajustar_gema_grau(str(parsed_rm.get("tipo", gid)), int(parsed_rm.get("grau", 0)), 1)
 	save.save_data["inv"][item_index] = item
 	save.store()
 	gem_removed.emit(item, gid)
@@ -1265,3 +1268,41 @@ func _espelhar_gemas_legado() -> void:
 			gems["%s_%d" % [gid, g]] = q
 			soma += q
 		gems[gid] = soma
+
+
+func _parse_gema(gem_id: String) -> Dictionary:
+	var gid := gem_id.strip_edges().to_lower()
+	for tipo in GEM_IDS:
+		if gid == tipo or gid == "%s_0" % tipo:
+			return {"tipo": tipo, "grau": 0}
+		if gid == "%s_1" % tipo:
+			return {"tipo": tipo, "grau": 1}
+		if gid == "%s_2" % tipo:
+			return {"tipo": tipo, "grau": 2}
+	return {"tipo": gid, "grau": 0}
+
+
+func _gema_conhecida(gem_id: String) -> bool:
+	var parsed := _parse_gema(gem_id)
+	var tipo := str(parsed.get("tipo", ""))
+	return GEM_IDS.has(tipo) or gem_defs.has(tipo)
+
+
+func bonus_gema(gem_id: String) -> float:
+	var parsed := _parse_gema(gem_id)
+	var tipo := str(parsed.get("tipo", ""))
+	var grau := clampi(int(parsed.get("grau", 0)), 0, 2)
+	var def: Dictionary = gem_defs.get(tipo, {})
+	var tabela: Variant = def.get("bonus_grau", [])
+	if tabela is Array and (tabela as Array).size() > grau:
+		return float((tabela as Array)[grau])
+	# Mapa 3.3: Normal/Refinada/Super.
+	const MAPA := {
+		"dragao": [0.05, 0.10, 0.15],
+		"fenix": [0.05, 0.10, 0.15],
+		"tartaruga": [0.02, 0.04, 0.06],
+		"furia": [0.05, 0.10, 0.15],
+	}
+	if MAPA.has(tipo):
+		return float(MAPA[tipo][grau])
+	return float(def.get("bonus", 0.0))

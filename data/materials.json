@@ -22,10 +22,10 @@
     "+12": {"id": "pedra_12", "nome": "Pedra +12", "nivel": 12, "fusao": 0, "ouro_upgrade": 720, "custo_refino": 1}
   },
   "gemas": {
-    "dragao": {"id": "dragao", "nome": "Gema do Dragão", "tipo": "atk_fisico", "bonus": 0.08, "stat": "atk", "descricao": "Ataque físico"},
-    "fenix": {"id": "fenix", "nome": "Gema da Fênix", "tipo": "atk_magico", "bonus": 0.1, "stat": "atk", "descricao": "Ataque mágico"},
-    "tartaruga": {"id": "tartaruga", "nome": "Gema da Tartaruga", "tipo": "reducao", "bonus": 0.06, "stat": "def", "descricao": "Redução de dano"},
-    "furia": {"id": "furia", "nome": "Gema da Fúria", "tipo": "crit", "bonus": 0.05, "stat": "crit", "descricao": "Chance crítica"}
+    "dragao": {"id": "dragao", "nome": "Gema do Dragão", "tipo": "atk_fisico", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk", "descricao": "Ataque físico"},
+    "fenix": {"id": "fenix", "nome": "Gema da Fênix", "tipo": "atk_magico", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "atk", "descricao": "Ataque mágico"},
+    "tartaruga": {"id": "tartaruga", "nome": "Gema da Tartaruga", "tipo": "reducao", "bonus": 0.02, "bonus_grau": [0.02, 0.04, 0.06], "stat": "def", "descricao": "Redução de dano"},
+    "furia": {"id": "furia", "nome": "Gema da Fúria", "tipo": "crit", "bonus": 0.05, "bonus_grau": [0.05, 0.10, 0.15], "stat": "crit", "descricao": "Chance crítica"}
   },
   "materiais": {
     "broca": {"id": "broca", "nome": "Broca Estelar", "uso": "Abrir soquete (máx 2 por item)", "custo_por_soquete": 1},

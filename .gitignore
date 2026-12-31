@@ -1,0 +1,21 @@
+# Godot
+.godot/
+*.translation
+.import/
+export.cfg
+export_presets.cfg
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Builds
+*.exe
+*.pck
+*.zip
+*.tmp
+
+# Logs
+*.log

@@ -163,7 +163,7 @@ func _run() -> void:
 			if caption != null:
 				var cap := caption.find_child("Caption", true, false) as Label
 				check(cap != null and cap.get_theme_font_size("font_size") >= 16, "Aba %s legenda >= 16" % tid)
-			if tid in ["mochila", "ferreiro"]:
+			if tid in ["mochila"]:
 				continue
 			tabs.call("open_tab", tid)
 			await _wait(4)
@@ -175,10 +175,11 @@ func _run() -> void:
 				or tabs.find_child("RankingPanel", true, false)
 				or tabs.find_child("LinhagemPanel", true, false)
 				or tabs.find_child("TrajesPanel", true, false)
+				or tabs.find_child("ForgeAltarPanel", true, false)
 			)
 			var hero_panel := current_scene.find_child("CharacterEquipment", true, false) if current_scene != null else null
 			check((panel != null and panel.visible) or overlay != null or hero_panel != null or tid == "heroi", "Aba %s abre painel ou overlay" % tid)
-			if tid in ["loteria", "ranking", "habilidades", "missoes", "set", "trajes"]:
+			if tid in ["loteria", "ranking", "habilidades", "missoes", "set", "trajes", "ferreiro"]:
 				tabs.call("close_tab")
 				await _wait(2)
 		var hero := current_scene.get_node_or_null("Hero")

@@ -74,7 +74,13 @@ func _run() -> void:
 		await _wait(18)
 	ThemeBoot.ensure(self)
 	await _wait(4)
-	check(current_scene != null and str(current_scene.scene_file_path).ends_with("Forge.tscn"), "Lobby abre a Forja")
+	var altar := current_scene.find_child("ForgeAltarPanel", true, false) if current_scene != null else null
+	check(altar != null, "Lobby abre a Forja")
+	_check_altar(altar)
+	change_scene_to_file("res://scenes/forge/Forge.tscn")
+	await _wait(12)
+	ThemeBoot.ensure(self)
+	await _wait(4)
 	_check_forge(current_scene)
 	_finish()
 
@@ -116,6 +122,27 @@ func _check_bag(bag: Node) -> void:
 	var detail_art := bag.find_child("ThemeDetailArt", true, false) as TextureRect
 	check(detail_art != null and detail_art.size.x >= 64.0 and detail_art.size.y >= 64.0,
 		"Detalhe da Mochila tem ícone 64x64")
+
+
+func _check_altar(altar: Node) -> void:
+	if altar == null:
+		check(false, "Painel da Forja existe")
+		return
+	var shell := altar.get_node_or_null("ForgeAltarShell") as Control
+	check(shell != null, "Painel da Forja existe")
+	if shell != null:
+		var sb := shell.get_theme_stylebox("panel")
+		var alpha := _style_alpha(sb)
+		check(alpha <= 0.35 and alpha >= 0.25, "Fundo da Forja ~30%% (alpha %.2f)" % alpha)
+	check(altar.find_child("StoneGrid", true, false) != null, "Forja criou slots de equipamento (grade de pedras)")
+	var stone := altar.find_child("Mat_pedra_1", true, false) as Button
+	check(stone != null and stone.icon != null, "Detalhe da Forja tem ícone 64x64")
+	var forge_btn := altar.find_child("AltarForgeBtn", true, false) as Button
+	check(forge_btn != null and forge_btn.text.begins_with("Forjar"), "Botão Forjar com texto claro (%s)" % (forge_btn.text if forge_btn != null else ""))
+	check(altar.find_child("InputSlotA", true, false) != null, "Botão Fundir Pedras com texto claro")
+	check(altar.find_child("MaterialGrid", true, false) != null, "Botão Engastar Gema com texto claro")
+	var title := altar.find_child("Title", true, false) as Label
+	check(title != null and title.get_theme_font_size("font_size") >= 20, "Título da Forja >= 20px")
 
 
 func _check_forge(forge: Node) -> void:

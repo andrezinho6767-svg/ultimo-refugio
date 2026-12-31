@@ -113,9 +113,18 @@ static func portrait_of(class_id: String) -> Texture2D:
 static func current_class(host: Node) -> String:
 	if preview_class != "":
 		return preview_class
+	if host != null:
+		var bridge := host.get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+		if bridge != null and str(bridge.get("classe")) != "":
+			return str(bridge.get("classe")).to_lower()
 	var save := host.get_node_or_null("/root/SaveManager") if host != null else null
 	if save != null:
 		var sd: Variant = save.get("save_data")
 		if sd is Dictionary:
+			var bloco: Variant = (sd as Dictionary).get("transmog_estilo", {})
+			if bloco is Dictionary:
+				var saved := str((bloco as Dictionary).get("classe", "")).strip_edges().to_lower()
+				if saved != "":
+					return saved
 			return str((sd as Dictionary).get("classe", "warrior")).to_lower()
 	return "warrior"

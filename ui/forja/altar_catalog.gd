@@ -39,8 +39,41 @@ const GEMS: Array[Dictionary] = [
 ]
 
 
+static func gem_grade_rows(host: Node) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var forge := host.get_node_or_null("/root/ForgeSys") if host != null else null
+	for gem in GEMS:
+		var gem_id := str(gem.get("id", ""))
+		for grau in [0, 1, 2]:
+			var count := 0
+			if forge != null and forge.has_method("get_gema_por_grau"):
+				count = int(forge.call("get_gema_por_grau", gem_id, grau))
+			else:
+				var save := _save(host)
+				var bloco: Variant = save.get("gemas_por_grau", {})
+				if bloco is Dictionary:
+					var por_tipo: Variant = (bloco as Dictionary).get(gem_id, {})
+					if por_tipo is Dictionary:
+						count = int((por_tipo as Dictionary).get(str(grau), 0))
+			rows.append({
+				"id": "%s_g%d" % [gem_id, grau],
+				"gem_id": gem_id,
+				"grau": grau,
+				"nome": "%s %s" % [str(gem.get("nome", gem_id)), ["I", "II", "III"][grau]],
+				"icon": "gema-%s-%d" % [gem_id, grau],
+				"qty": count,
+			})
+	return rows
+
+
 static func qty(host: Node, id: String) -> int:
 	var save := _save(host)
+	if id.contains("_g"):
+		var parts := id.split("_g")
+		if parts.size() == 2 and parts[0] in ["dragao", "fenix", "tartaruga", "furia"]:
+			var forge := host.get_node_or_null("/root/ForgeSys") if host != null else null
+			if forge != null and forge.has_method("get_gema_por_grau"):
+				return int(forge.call("get_gema_por_grau", parts[0], int(parts[1])))
 	if id in ["dragao", "fenix", "tartaruga", "furia"]:
 		var gems: Variant = save.get("gem", {})
 		if gems is Dictionary:

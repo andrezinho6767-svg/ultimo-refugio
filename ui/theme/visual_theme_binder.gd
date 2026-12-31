@@ -66,6 +66,7 @@ func bind_now() -> void:
 		return
 	_bind_tree(tree.root)
 	_polish_lobby_chrome(tree.root)
+	_refresh_gem_grades(tree.root)
 	Scale.apply_fonts(tree.root)
 
 
@@ -227,6 +228,16 @@ func _bind_shop(shop: Node) -> void:
 	_style_buttons(shop, {"Buy": "Comprar Item", "Back": "Voltar ao Lobby", "RotateBtn": "Novas ofertas"})
 	var title := shop.get_node_or_null("Panel/Title") as Label
 	ThemeKit.style_label(title, true)
+
+
+func _refresh_gem_grades(root: Node) -> void:
+	var bag := root.find_child("BagOverlay", true, false)
+	if bag == null:
+		bag = root.find_child("Bag", true, false)
+	if bag != null:
+		var Strip := load("res://ui/bag/gem_grade_strip.gd")
+		if Strip != null:
+			Strip.refresh(bag)
 
 
 func _polish_lobby_chrome(root: Node) -> void:

@@ -7,6 +7,7 @@ const QTY_SCRIPT := preload("res://ui/quantity/quantity_host.gd")
 const META_SCRIPT := preload("res://ui/hud/metamorfose_boot.gd")
 const TINT_SCRIPT := preload("res://ui/visual/hero_tint_boot.gd")
 const TRANSMOG_SCRIPT := preload("res://ui/transmog/transmog_bridge.gd")
+const COMBAT_SCRIPT := preload("res://ui/hud/combat_polish_boot.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
@@ -55,6 +56,22 @@ func _ensure_binder() -> void:
 		var transmog: Node = TRANSMOG_SCRIPT.new()
 		transmog.name = "TransmogBridge"
 		add_child(transmog)
+	if get_node_or_null("CombatPolishBoot") == null:
+		var combat: Node = COMBAT_SCRIPT.new()
+		combat.name = "CombatPolishBoot"
+		add_child(combat)
+	_restore_transmog()
+
+
+func _restore_transmog() -> void:
+	if not ResourceLoader.exists("res://scripts/systems/TransmogManager.gd"):
+		return
+	var script: Variant = load("res://scripts/systems/TransmogManager.gd")
+	if script == null or not (script is GDScript) or not (script as GDScript).can_instantiate():
+		return
+	var mgr: Variant = (script as GDScript).call("obter")
+	if mgr is Node and (mgr as Node).has_method("aplicar_no_visual"):
+		(mgr as Node).call("aplicar_no_visual")
 
 
 static func ensure(tree: SceneTree) -> Node:

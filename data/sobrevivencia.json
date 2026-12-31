@@ -1,0 +1,5 @@
+{
+  "inimigos_por_onda": 5,
+  "incremento_por_onda": 2,
+  "recompensa_por_onda": {"ouro": 20, "xp": 10}
+}

@@ -1,0 +1,79 @@
+{
+  "versao": "v99",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seções 7.1, 7.2, 7.3, 7.4 e 11",
+  "reset": {
+    "hora": 0,
+    "fuso": "utc",
+    "origem": "escolhido",
+    "nota": "O mapa não define a hora do reset diário. Semanais não existem na seção 7; este catálogo não sorteia missões semanais."
+  },
+  "diarias": [
+    {"id": "kills", "texto": "Derrotar 100 inimigos", "tipo": "kills", "meta": 100, "premio": {"ouro": 150}, "origem": "v99 secao 7.1"},
+    {"id": "fase", "texto": "Chegar à fase 3", "tipo": "fase", "meta": 3, "modo": "alcance", "premio": {"ouro": 100}, "origem": "v99 secao 7.1"},
+    {"id": "terr", "texto": "Conquistar 3 territórios", "tipo": "terr", "meta": 3, "premio": {"ouro": 120}, "origem": "v99 secao 7.1"},
+    {"id": "ads", "texto": "Assistir 1 anúncio simulado", "tipo": "ads", "meta": 1, "premio": {"ouro": 60}, "origem": "v99 secao 7.1"},
+    {"id": "boss", "texto": "Vencer 1 chefe", "tipo": "boss", "meta": 1, "premio": {"cristais": 10}, "origem": "v99 secao 7.1"},
+    {"id": "arena", "texto": "Vencer a arena", "tipo": "arena", "meta": 1, "premio": {"cristais": 10}, "origem": "v99 secao 7.1"}
+  ],
+  "extras": [
+    {"id": "kills500", "texto": "Derrotar 500 inimigos", "tipo": "kills", "meta": 500, "premio": {"ouro": 500}, "origem": "v99 secao 7.1"},
+    {"id": "boss3", "texto": "Vencer 3 chefes", "tipo": "boss", "meta": 3, "premio": {"cristais": 30}, "origem": "v99 secao 7.1"},
+    {"id": "terr10", "texto": "Conquistar 10 territórios", "tipo": "terr", "meta": 10, "premio": {"ouro": 400}, "origem": "v99 secao 7.1"},
+    {"id": "fase8", "texto": "Chegar à fase 8", "tipo": "fase", "meta": 8, "modo": "alcance", "premio": {"cristais": 15}, "origem": "v99 secao 7.1"},
+    {"id": "vende", "texto": "Vender 3 itens ou gemas", "tipo": "vende", "meta": 3, "premio": {"ouro": 200}, "origem": "v99 secao 7.1"}
+  ],
+  "escudos": {
+    "origem": "v99 secao 7.2",
+    "ouro_por_nivel": 150,
+    "cristais_por_nivel": 5,
+    "formula_meta": "base * n * (n + 1) / 2",
+    "lista": [
+      {"id": "kills", "nome": "Caçador", "tipo": "kills", "base": 100},
+      {"id": "boss", "nome": "Matador de Chefes", "tipo": "boss", "base": 2},
+      {"id": "arena", "nome": "Campeão da Arena", "tipo": "arena", "base": 1},
+      {"id": "terr", "nome": "Conquistador", "tipo": "terr", "base": 5},
+      {"id": "forja", "nome": "Mestre da Forja", "tipo": "forja", "base": 3},
+      {"id": "vende", "nome": "Mercador", "tipo": "vende", "base": 3}
+    ]
+  },
+  "cronicas": [
+    {"id": "cronica_1", "n": 1, "titulo": "O Chamado das Cidades Gêmeas", "nivel": 1, "tipo": "kills", "meta": 50, "premio": {"pedra": 4, "perola": 1}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_2", "n": 2, "titulo": "A Primeira Forja", "nivel": 1, "tipo": "forja", "meta": 1, "premio": {"pedra": 5, "gema_dragao": 1, "gema_grau": 0}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_3", "n": 3, "titulo": "O Ogro das Montanhas", "nivel": 2, "tipo": "boss", "meta": 1, "premio": {"perola": 1, "selo": 2}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_4", "n": 4, "titulo": "O Torneio do Pátio", "nivel": 3, "tipo": "arena", "meta": 1, "premio": {"gema_furia": 1, "gema_grau": 0, "pedra": 8}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_5", "n": 5, "titulo": "A Praga dos Campos", "nivel": 4, "tipo": "kills", "meta": 600, "premio": {"broca": 2, "gema_fenix": 1, "gema_grau": 0}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_6", "n": 6, "titulo": "Os Selos Rompidos", "nivel": 6, "tipo": "boss", "meta": 4, "premio": {"gema_tartaruga": 1, "gema_grau": 1, "selo": 3}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_7", "n": 7, "titulo": "O Caminho do Mestre", "nivel": 8, "tipo": "forja", "meta": 15, "premio": {"perola": 4, "gema_dragao": 1, "gema_grau": 1}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_8", "n": 8, "titulo": "O Portal do Submundo", "nivel": 10, "tipo": "boss", "meta": 10, "premio": {"gema_dragao": 1, "gema_grau": 2, "selo": 5, "cristais": 50}, "origem": "v99 secao 7.3"},
+    {"id": "cronica_9", "n": 9, "titulo": "Lenda do Último Refúgio", "nivel": 14, "tipo": "kills", "meta": 5000, "premio": {"gema_tartaruga": 2, "gema_grau": 2, "pedra": 40, "cristais": 100}, "origem": "v99 secao 7.3"}
+  ],
+  "marcos": {
+    "origem": "v99 secao 7.4",
+    "formula_pb": "10 * (i + 1)",
+    "trilhas": [
+      {"id": "vitorias", "nome": "Vitórias", "tipo": "vitoria", "metas": [1, 5, 10, 25, 50, 100, 200, 350, 500, 750, 1000]},
+      {"id": "arvore", "nome": "Níveis da árvore", "tipo": "arvore", "metas": [1, 5, 10, 20, 35, 50, 70, 90]},
+      {"id": "qualidade", "nome": "Qualidade de itens", "tipo": "qualidade", "metas": [1, 3, 5, 10, 15, 25]},
+      {"id": "nivel", "nome": "Nível do herói", "tipo": "nivel", "metas": [5, 10, 15, 20, 30, 40, 50]}
+    ]
+  },
+  "aliases_evento": {
+    "kill": "kills",
+    "inimigo": "kills",
+    "matar": "kills",
+    "chefe": "boss",
+    "bosses": "boss",
+    "fase_alcancada": "fase",
+    "territorio": "terr",
+    "territorios": "terr",
+    "anuncio": "ads",
+    "forjar": "forja",
+    "refinar": "forja",
+    "refino": "forja",
+    "vender": "vende",
+    "venda": "vende",
+    "vitorias": "vitoria",
+    "vitoria_arena": "arena"
+  },
+  "nota_gemas": "O mapa cita gema com grau (dragão-0, tartaruga-1, dragão-2). O save desta base guarda gemas por tipo (dragao, fenix, tartaruga, furia). A entrega usa o tipo; o grau fica registrado no prêmio."
+}

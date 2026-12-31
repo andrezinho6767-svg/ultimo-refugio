@@ -1,0 +1,3 @@
+{
+  "shaders": ["bloom", "vignette", "chromatic_aberration", "outline"]
+}

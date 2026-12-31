@@ -59,6 +59,7 @@ MetamorfoseManager="*res://scripts/systems/MetamorfoseManager.gd"
 ArvoreLinhagem="*res://scripts/systems/ArvoreLinhagem.gd"
 PoderBatalha="*res://scripts/systems/PoderBatalha.gd"
 SistemasIntegracao="*res://scripts/systems/SistemasIntegracao.gd"
+IntegracaoSilenciosa="*res://scripts/systems/IntegracaoSilenciosa.gd"
 
 [display]
 

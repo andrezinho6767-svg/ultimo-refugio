@@ -46,12 +46,12 @@ func _run() -> void:
 				bare_refs += 1
 	check(bare_refs == 0, "Zero referências globais a class_name em scripts de combate (preload explícito)")
 
-	# 2. DiagnosticService cria user://diagnostico.txt e valida 33/33 autoloads + cenas + dados
+	# 2. DiagnosticService cria user://diagnostico.txt e valida 34/34 autoloads + cenas + dados
 	var diag := _Diag.run_and_save(self, "Teste automatizado Rodada 13")
 	check(bool(diag.get("ok", false)), "DiagnosticService reporta ok=true")
 	check(FileAccess.file_exists("user://diagnostico.txt"), "user://diagnostico.txt gerado no disco")
 	var dtxt := FileAccess.get_file_as_string("user://diagnostico.txt")
-	check(dtxt.contains("33/33 OK") and dtxt.contains("13/13 OK") and dtxt.contains("6/6 OK"), "Diagnóstico confirma 33/33 autoloads, 13/13 cenas e 6/6 dados")
+	check(dtxt.contains("34/34 OK") and dtxt.contains("13/13 OK") and dtxt.contains("6/6 OK"), "Diagnóstico confirma 34/34 autoloads, 13/13 cenas e 6/6 dados")
 
 	# 3. VisualCharacterSkins.can_load_glb() rejeita caminhos ausentes sem erro C++
 	check(not _Skins.can_load_glb(""), "can_load_glb rejeita caminho vazio")

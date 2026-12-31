@@ -84,6 +84,7 @@ const SUBMENU_SCENES := [
 	"res://scenes/ui/Shop.tscn",
 	"res://scenes/forge/Forge.tscn",
 	"res://scenes/ui/Bag.tscn",
+	"res://scenes/ui/MochilaForja.tscn",
 	"res://scenes/ui/Equipment.tscn",
 	"res://scenes/ui/Daily.tscn",
 	"res://scenes/ui/Achievements.tscn",

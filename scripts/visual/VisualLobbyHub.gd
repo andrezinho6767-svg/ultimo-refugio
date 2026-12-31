@@ -350,7 +350,7 @@ func _build_floating_ar_medallions(parent: Control) -> void:
 	# 6 Medalhões AR Primários em arco ao redor do Herói + 5 Medalhões AR Secundários no rodapé lateral (ZERO colisão!)
 	var specs := [
 		# Arco Esquerdo (Primários)
-		{"id": "bag",          "label": "Bolsa",            "icon": "menu_bag",          "pos": Vector2(  24, 134), "sz": 76.0, "phase": 0.0, "accent": Color(0.56, 0.92, 0.98), "gold": Color(0.98, 0.84, 0.42), "tip": "Abrir Bolsa / Inventário"},
+		{"id": "bag",          "label": "Mochila",          "icon": "menu_bag",          "pos": Vector2(  24, 134), "sz": 76.0, "phase": 0.0, "accent": Color(0.56, 0.92, 0.98), "gold": Color(0.98, 0.84, 0.42), "tip": "Abrir Mochila / Inventário"},
 		{"id": "equipment",    "label": "Equipamentos",     "icon": "menu_equip",        "pos": Vector2(  16, 268), "sz": 76.0, "phase": 1.1, "accent": Color(0.46, 0.84, 1.00), "gold": Color(0.98, 0.84, 0.42), "tip": "Boneco de Equipamentos & Poder"},
 		{"id": "shop",         "label": "Loja",             "icon": "menu_shop",         "pos": Vector2(  24, 402), "sz": 76.0, "phase": 2.2, "accent": Color(0.96, 0.82, 0.40), "gold": Color(0.54, 0.92, 0.98), "tip": "Mercador do Refúgio"},
 		# Arco Direito (Primários)
@@ -545,6 +545,14 @@ func toggle_window(window_id: String) -> void:
 
 func open_window(window_id: String) -> void:
 	_Sfx.play(self, "open")
+	# Mochila e Forja usam as cenas dedicadas (grid, tooltip, fusão e soquetes).
+	if window_id == "bag" or window_id == "forge":
+		var flow := get_node_or_null("/root/GameFlow")
+		if flow != null and flow.has_method("open_daily_from"):
+			flow.open_daily_from("res://scenes/lobby/Lobby.tscn")
+		var path := "res://scenes/ui/Bag.tscn" if window_id == "bag" else "res://scenes/forge/Forge.tscn"
+		_transition(path, "Mochila" if window_id == "bag" else "Forja")
+		return
 	_active_window_id = window_id
 	if _windows_controller != null and _windows_controller.has_method("open_window"):
 		_windows_controller.call("open_window", window_id)

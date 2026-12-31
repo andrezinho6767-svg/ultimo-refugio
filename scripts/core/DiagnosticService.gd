@@ -8,7 +8,7 @@ const DIAG_PATH := "user://diagnostico.txt"
 
 const EXPECTED_AUTOLOADS := [
 	"FeedbackService", "VisualAutoBoot", "GameData", "SaveManager", "EconomyManager", "GameFlow",
-	"ForgeSys", "EquipSys", "ItemEquip", "Rewards", "Starters", "Shop",
+	"ForgeSys", "EquipSys", "ItemEquip", "Rewards", "Starters", "InventorySys", "Shop",
 	"Consumables", "Daily", "Audio", "Settings", "Talents", "Achievements",
 	"Quests", "BossSpawner", "Difficulty", "Loot", "Combo", "Buffs",
 	"MapEnhancer", "Progression", "DailyMissions", "EnemyVariety", "SkillSystem",

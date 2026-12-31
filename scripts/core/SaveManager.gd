@@ -70,6 +70,8 @@ const DEFAULTS := {
 	"lot": [],
 	"ranking_v99": {},
 	"sets_ativos": {},
+	"trajes_desbloqueados": [],
+	"traje_equipado": "",
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,

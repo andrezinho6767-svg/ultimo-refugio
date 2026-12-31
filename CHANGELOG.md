@@ -1,5 +1,14 @@
 # Changelog - Último Refúgio 3D
 
+## Combate avançado v99
+- Integra projéteis, fúria, esquiva passiva, crítico, roubo de vida, mana, penetração de armadura e redução de dano num pipeline único em `scripts/systems/CombatPipeline.gd`. A ordem está em `data/combate.json`: invulnerabilidade → esquiva → dano base → crítico → penetração → mitigação por armadura → redução % → escudo → vida → roubo de vida → fúria.
+- Tabelas em `data/combate.json`, reaproveitando `critical.json`, `dodge.json`, `fury.json`, `fury_levels.json`, `mana.json`, `lifesteal.json`, `penetration.json`, `reduction.json`, `projectiles.json` e os críticos/mana já usados pelas 5 classes.
+- `CombatSys` (nó no grupo `combat_sys`, sem autoload novo) expõe RNG semeável, pool de mana/fúria, projéteis com pooling/perfuração e os sinais `critico`, `esquiva`, `lifesteal`, `furia_cheia` e `sem_mana`.
+- Ataque básico passa pelo `CombatSys` (projétil ou melee conforme a classe). Habilidades continuam no `SkillSystem`; `Enemy.take_damage` aplica a parte defensiva do pipeline sem rolar crítico de novo. Dano de contato usa `kind=tick` e pula esquiva/crítico.
+- `EquipSys.get_character_stats` ganha o bloco `combate`. Gemas e atributos extras de item (`esquiva`, `roubo_vida`, `penetracao_*`, `reducao`, `mana`, `furia`) entram no coletor sem mudar a fórmula da forja.
+- `ForgeManager`, `ItemStats` e a UI (`scenes/ui/`, `ui/`) não foram alterados. `SkillSystem` em `scripts/skills/` também ficou intacto: o `PlayerController` sincroniza mana e cobra fúria nas habilidades configuradas.
+- Teste headless em `tests/test_combate_v99.gd`.
+
 ## Itens avançados v99
 - Estende `ForgeSys` e `EquipSys` com Pedra Encaixada (`pd` 0–5, chance de falha e RNG semeável), Bênção com Selo Sagrado (0–4), polimento/qualidade com Jade + Fragmentos Espirituais, refino espiritual (atk/def/vida/vel até 20), fragmentos de item (Menor/Médio/Maior), grau do item (0–5) e fusão de 3 gemas iguais para o grau seguinte.
 - Tabelas em `data/itens_avancados.json`. `data/blessing.json` passa a máximo 4; grau 2 das gemas reusa os bônus de `data/gem_variants.json`. Gemas grau 1 continuam nas chaves antigas (`dragao`, `fenix`, `tartaruga`, `furia`).

@@ -1,0 +1,207 @@
+{
+  "versao": "v99",
+  "descricao": "Sistemas avançados de combate. Valores reaproveitados de JSON já existentes no repositório estão marcados; o restante foi escolhido para o dono validar.",
+  "pipeline": {
+    "ordem": [
+      "1. Invulnerabilidade (i-frames da esquiva ativa / rolamento)",
+      "2. Esquiva passiva: chance = clamp(esquiva - precisao + precisao_base, min, max); ticks contínuos pulam esta etapa",
+      "3. Dano base já inclui multiplicador de habilidade, combo e estado de fúria",
+      "4. Crítico: chance efetiva = clamp(crit - resist_crit, 0, max); se acertar, dano *= mult_crit",
+      "5. Penetração de armadura: def_efetiva = max(0, armadura * (1 - pen_pct) - pen_flat)",
+      "6. Mitigação por armadura: def_efetiva / (def_efetiva + k), com teto",
+      "7. Redução percentual adicional, com teto próprio; mitigação e redução combinam de forma multiplicativa",
+      "8. Escudo absorve o dano restante",
+      "9. Aplica vida",
+      "10. Roubo de vida sobre o dano efetivamente causado à vida (não ao escudo)",
+      "11. Fúria: atacante ganha ao causar dano; defensor ganha ao receber dano"
+    ],
+    "dano_minimo_golpe": 1.0,
+    "ticks_pulam_esquiva_e_critico": true
+  },
+  "rng": {
+    "semente_padrao": 99,
+    "injetavel": true
+  },
+  "critico": {
+    "fonte": "data/critical.json + data/classes.json",
+    "base": 0.05,
+    "mult_dano": 1.5,
+    "max": 0.75,
+    "resist_max": 0.5,
+    "por_classe": {
+      "warrior": 0.0,
+      "trojan": 0.05,
+      "archer": 0.08,
+      "taoist": 0.03,
+      "ninja": 0.1
+    },
+    "mult_dano_por_classe": {
+      "warrior": 1.5,
+      "trojan": 1.55,
+      "archer": 1.6,
+      "taoist": 1.5,
+      "ninja": 1.7
+    }
+  },
+  "esquiva": {
+    "fonte_rolamento": "data/dodge.json (cooldown/invulnerabilidade da esquiva ativa; o rolamento do PlayerController permanece)",
+    "chance_base": 0.03,
+    "max": 0.45,
+    "min": 0.0,
+    "precisao_base": 0.92,
+    "por_classe": {
+      "warrior": 0.02,
+      "trojan": 0.04,
+      "archer": 0.06,
+      "taoist": 0.04,
+      "ninja": 0.12
+    },
+    "precisao_por_classe": {
+      "warrior": 0.9,
+      "trojan": 0.92,
+      "archer": 0.97,
+      "taoist": 0.94,
+      "ninja": 0.95
+    }
+  },
+  "mana": {
+    "fonte": "SkillSystem.CLASS_MANA (valores já usados no combate) e data/mana.json como fallback",
+    "fallback_max": 100,
+    "fallback_regen": 5.0,
+    "por_classe": {
+      "warrior": {"max": 110.0, "regen": 4.5},
+      "trojan": {"max": 100.0, "regen": 6.0},
+      "archer": {"max": 100.0, "regen": 5.0},
+      "ninja": {"max": 100.0, "regen": 5.5},
+      "taoist": {"max": 130.0, "regen": 5.0}
+    }
+  },
+  "furia": {
+    "fonte": "data/fury.json + data/fury_levels.json",
+    "max": 100,
+    "ganho_por_golpe": 5,
+    "ganho_por_dano_causado": 0.08,
+    "ganho_por_dano_recebido": 0.12,
+    "ganho_por_esquiva": 10,
+    "decaimento_por_segundo": 4.0,
+    "atraso_decaimento": 3.0,
+    "duracao_estado": 15,
+    "limiar_estado": 100,
+    "niveis": {
+      "1": {"min": 34, "mult": 1.2},
+      "2": {"min": 67, "mult": 1.5},
+      "3": {"min": 100, "mult": 2.0}
+    },
+    "consumo_estado_por_segundo": 6.0,
+    "por_classe": {
+      "warrior": {"max": 100, "ganho_mult": 1.0},
+      "trojan": {"max": 120, "ganho_mult": 1.25},
+      "archer": {"max": 90, "ganho_mult": 0.9},
+      "ninja": {"max": 100, "ganho_mult": 1.1},
+      "taoist": {"max": 80, "ganho_mult": 0.85}
+    },
+    "custo_habilidade": {
+      "furia_laminas": 40,
+      "execucao": 25,
+      "provocar": 15
+    }
+  },
+  "roubo_vida": {
+    "fonte": "data/lifesteal.json",
+    "base": 0.0,
+    "max": 0.25,
+    "por_classe": {
+      "warrior": 0.0,
+      "trojan": 0.04,
+      "archer": 0.0,
+      "taoist": 0.02,
+      "ninja": 0.06
+    }
+  },
+  "penetracao": {
+    "fonte": "data/penetration.json",
+    "flat_base": 0.0,
+    "pct_base": 0.0,
+    "pct_max": 0.5,
+    "por_classe": {
+      "warrior": {"flat": 2.0, "pct": 0.04},
+      "trojan": {"flat": 3.0, "pct": 0.06},
+      "archer": {"flat": 1.0, "pct": 0.08},
+      "taoist": {"flat": 4.0, "pct": 0.1},
+      "ninja": {"flat": 2.0, "pct": 0.12}
+    }
+  },
+  "reducao": {
+    "fonte": "data/reduction.json",
+    "k_armadura": 100.0,
+    "max_armadura": 0.75,
+    "max_reducao_pct": 0.75,
+    "def_equip_para_armadura": 1.0,
+    "por_classe": {
+      "warrior": {"armadura": 18.0, "reducao": 0.04},
+      "trojan": {"armadura": 12.0, "reducao": 0.02},
+      "archer": {"armadura": 6.0, "reducao": 0.0},
+      "taoist": {"armadura": 10.0, "reducao": 0.05},
+      "ninja": {"armadura": 7.0, "reducao": 0.0}
+    }
+  },
+  "inimigos": {
+    "armadura_base": 8.0,
+    "armadura_por_onda": 1.2,
+    "armadura_elite": 10.0,
+    "armadura_chefe": 22.0,
+    "reducao": 0.0,
+    "esquiva": 0.02,
+    "precisao": 0.88,
+    "crit": 0.04,
+    "resist_crit": 0.0,
+    "resist_crit_elite": 0.05,
+    "resist_crit_chefe": 0.1
+  },
+  "projeteis": {
+    "fonte": "data/projectiles.json + data/classes.json (tiro) + SkillSystem.BASIC_RANGE",
+    "pool_inicial": 16,
+    "raio_colisao": 0.55,
+    "altura": 0.9,
+    "por_tipo": {
+      "onda": {"velocidade": 15.0, "alcance": 10.0, "pierce": 2, "raio": 0.7, "modo": "projetil"},
+      "corte": {"velocidade": 0.0, "alcance": 2.8, "pierce": 8, "raio": 1.1, "modo": "melee"},
+      "flecha": {"velocidade": 20.0, "alcance": 15.0, "pierce": 1, "raio": 0.4, "modo": "projetil"},
+      "talisma": {"velocidade": 12.0, "alcance": 12.0, "pierce": 0, "raio": 0.5, "modo": "projetil"},
+      "shuriken": {"velocidade": 18.0, "alcance": 8.0, "pierce": 2, "raio": 0.38, "modo": "projetil"},
+      "inimigo": {"velocidade": 9.2, "alcance": 12.0, "pierce": 0, "raio": 0.45, "modo": "projetil"}
+    },
+    "por_classe": {
+      "warrior": "onda",
+      "trojan": "corte",
+      "archer": "flecha",
+      "taoist": "talisma",
+      "ninja": "shuriken"
+    }
+  },
+  "gemas_combate": {
+    "descricao": "Bônus extras de combate por gema encaixada. Dragão/Fúria/Tartaruga continuam aplicando atk/crit/def pela forja; estes valores somam no coletor de combate.",
+    "dragao": {"penetracao_flat": 2.0, "penetracao_pct": 0.03},
+    "fenix": {"mana": 10.0, "penetracao_pct": 0.02},
+    "tartaruga": {"reducao": 0.03, "armadura": 4.0},
+    "furia": {"crit": 0.02, "furia_ganho": 0.08}
+  },
+  "itens_stats": {
+    "chaves": ["crit", "esquiva", "precisao", "roubo_vida", "penetracao_flat", "penetracao_pct", "reducao", "armadura", "resist_crit", "mana", "furia"],
+    "aliases": {
+      "dodge": "esquiva",
+      "lifesteal": "roubo_vida",
+      "vamp": "roubo_vida",
+      "pen": "penetracao_pct",
+      "armor_pen": "penetracao_pct",
+      "dr": "reducao",
+      "damage_reduction": "reducao",
+      "armor": "armadura",
+      "accuracy": "precisao",
+      "crit_resist": "resist_crit",
+      "mp": "mana",
+      "rage": "furia"
+    },
+    "percentuais": ["crit", "esquiva", "precisao", "roubo_vida", "penetracao_pct", "reducao", "resist_crit"]
+  }
+}

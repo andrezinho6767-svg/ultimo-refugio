@@ -350,3 +350,8 @@ func _recover_player() -> void:
 	if has_node("/root/SkillSystem"):
 		var sys = get_node("/root/SkillSystem")
 		sys.restore_mana(sys.max_mana * 0.20)
+		var combat_script := load("res://scripts/systems/CombatSys.gd")
+		if combat_script != null:
+			var combat = combat_script.atual(p)
+			if combat != null and combat.has_method("restaurar_mana"):
+				combat.restaurar_mana(combat.mana.max_mana * 0.20)

@@ -250,6 +250,7 @@ func get_character_stats() -> Dictionary:
 		"def": int(eq.get("def", 0)),
 		"crit": crit_base + float(eq.get("crit", 0)) * 0.01,
 		"equipamento": eq,
+		"combate": _combate_exposto(eq),
 		"multiplicadores": {
 			"dano": dano_mult,
 			"vida": vida_mult,
@@ -257,6 +258,13 @@ func get_character_stats() -> Dictionary:
 			"crit": crit_base,
 		},
 	}
+
+
+func _combate_exposto(eq: Dictionary) -> Dictionary:
+	var stats_script := load("res://scripts/systems/CombatStats.gd")
+	if stats_script == null:
+		return {}
+	return stats_script.coletar(classe, eq)
 
 
 func reload_from_save() -> void:

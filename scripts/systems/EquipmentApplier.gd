@@ -29,3 +29,10 @@ func apply_to_player() -> void:
 	# CRIT do equipamento: +1% por ponto, somado à classe/passiva (teto 75%)
 	if "crit_chance" in player:
 		player.crit_chance = clampf(player.crit_chance + float(stats.get("crit", 0)) * 0.01, 0.0, 0.75)
+	var combat_script := load("res://scripts/systems/CombatSys.gd")
+	if combat_script != null and player.has_method("get_tree"):
+		var combat = combat_script.atual(player)
+		if combat == null:
+			combat = combat_script.garantir(player)
+		if combat != null and combat.has_method("vincular_jogador"):
+			combat.vincular_jogador(player)

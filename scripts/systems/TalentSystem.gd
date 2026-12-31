@@ -149,3 +149,14 @@ func apply_to_player(player: Node) -> void:
 	if sys and b.mana_max > 0.0:
 		sys.max_mana += b.mana_max
 		sys.mana = sys.max_mana
+	var combat_script := load("res://scripts/systems/CombatSys.gd")
+	if combat_script != null:
+		var combat = combat_script.atual(player)
+		if combat != null and combat.has_method("recalcular_stats"):
+			combat.recalcular_stats()
+			if combat.mana != null:
+				combat.mana.max_mana = float(combat.stats_jogador.get("mana_max", combat.mana.max_mana))
+				combat.mana.mana = combat.mana.max_mana
+				if sys:
+					sys.max_mana = combat.mana.max_mana
+					sys.mana = combat.mana.mana

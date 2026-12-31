@@ -3,6 +3,7 @@ class_name Enemy
 const _ProcChars := preload("res://scripts/systems/ProceduralCharacters.gd")
 const _KayKit := preload("res://scripts/visual/KayKitPainterlyApplier.gd")
 const _VisualBridge := preload("res://scripts/systems/VisualBridge.gd")
+const _CombatSys := preload("res://scripts/systems/CombatSys.gd")
 
 signal boss_enraged(boss: Node)
 signal boss_special(kind: String)
@@ -93,6 +94,7 @@ func apply_variety_type(t: Dictionary) -> void:
 func _ready() -> void:
 	health = max_health
 	add_to_group("enemies")
+	_CombatSys.garantir(self)
 	if is_boss:
 		add_to_group("bosses")
 		get_tree().call_group("combat_director", "_update_boss_bar")
@@ -203,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_to(target.global_position) < CONTACT_RANGE:
 		if target.has_method("take_damage"):
 			var dealt := damage * CONTACT_DPS_FACTOR * delta
-			target.take_damage(dealt)
+			target.take_damage(dealt, {"kind": "tick"})
 			_elite_lifesteal(dealt)
 
 
@@ -263,6 +265,10 @@ func _process_ranged_ai(delta: float, target: Node3D) -> void:
 func _fire_projectile(target_pos: Vector3) -> void:
 	if not is_inside_tree() or get_tree().current_scene == null:
 		return
+	var combat := _CombatSys.atual(self)
+	if combat != null and combat.has_method("disparar_inimigo"):
+		combat.disparar_inimigo(self, target_pos, damage * 1.1)
+		return
 	var proj := Node3D.new()
 	proj.name = "EnemyProjectile"
 	var orb := _ProcChars._sph(0.18, Vector3.ZERO, Color(0.95, 0.3, 1.0), Color(0.9, 0.2, 1.0))
@@ -302,7 +308,7 @@ func _process_charger_ai(delta: float, target: Node3D) -> bool:
 		move_and_slide()
 		if global_position.distance_to(target.global_position) < CONTACT_RANGE + 0.3:
 			if target.has_method("take_damage"):
-				target.take_damage(damage * 1.35)
+				target.take_damage(damage * 1.35, {"kind": "hit"})
 				_elite_lifesteal(damage * 1.35)
 			_charge_timer = 0.0
 		return true
@@ -405,7 +411,7 @@ func _process_boss_ai(delta: float, target: Node3D) -> void:
 					if has_node("/root/Buffs") and get_node("/root/Buffs").has_method("add_buff"):
 						get_node("/root/Buffs").add_buff("Esquiva Perfeita", 3.0, {"crit": 0.15, "speed": 0.25})
 				elif target.has_method("take_damage"):
-					target.take_damage(damage * 2.0)
+					target.take_damage(damage * 2.0, {"kind": "hit"})
 			boss_special.emit("aoe")
 	else:
 		_aoe_cd -= delta
@@ -545,7 +551,7 @@ func _elite_arcane_burst() -> void:
 			if fb and fb.has_method("show_perfect_dodge"):
 				fb.show_perfect_dodge(t)
 		else:
-			t.take_damage(damage * 1.2)
+			t.take_damage(damage * 1.2, {"kind": "hit"})
 
 
 func _add_emperor_aura() -> void:
@@ -726,10 +732,42 @@ func is_stunned() -> bool:
 	return stun_timer > 0.0
 
 
-func take_damage(amount: float, is_crit: bool = false, knockback_from: Vector3 = Vector3.ZERO, from_skill: bool = false, is_aoe: bool = false) -> void:
+func receber_golpe_combate(amount: float, opts: Dictionary = {}) -> void:
+	var kb: Vector3 = opts.get("knockback_from", Vector3.ZERO) if opts.get("knockback_from", Vector3.ZERO) is Vector3 else Vector3.ZERO
+	take_damage(amount, bool(opts.get("is_crit", false)), kb, bool(opts.get("from_skill", false)), bool(opts.get("is_aoe", false)), opts)
+
+
+func take_damage(amount: float, is_crit: bool = false, knockback_from: Vector3 = Vector3.ZERO, from_skill: bool = false, is_aoe: bool = false, opts: Dictionary = {}) -> void:
 	if _dead:
 		return
-	health -= amount
+	var combat := _CombatSys.atual(self)
+	var dano := amount
+	if combat != null and combat.has_method("resolver_contra_inimigo"):
+		var hit_opts := opts.duplicate(true)
+		if not hit_opts.has("kind"):
+			hit_opts["kind"] = "hit"
+		# SkillSystem já rolou crítico e aplicou o multiplicador antigo (2x).
+		if from_skill or is_crit or bool(opts.get("crit_resolvido", false)):
+			hit_opts["crit_resolvido"] = true
+			hit_opts["is_crit"] = is_crit
+			hit_opts["crit_ja_aplicado"] = is_crit
+		elif not hit_opts.has("crit_resolvido"):
+			hit_opts["crit_resolvido"] = false
+		var res: Dictionary = combat.resolver_contra_inimigo(self, amount, hit_opts)
+		if bool(res.get("esquivou", false)):
+			show_banner("ESQUIVA", Color(0.7, 0.9, 1.0))
+			return
+		dano = float(res.get("dano_vida", amount))
+		is_crit = bool(res.get("critico", is_crit))
+		var jogador: Node = opts.get("atacante", null)
+		if jogador == null and is_inside_tree():
+			var players := get_tree().get_nodes_in_group("player")
+			if not players.is_empty():
+				jogador = players[0]
+		if combat.has_method("apos_dano_em_inimigo"):
+			combat.apos_dano_em_inimigo(jogador, dano)
+	health -= dano
+	amount = dano
 	_flash_timer = 0.12
 	if knockback_from != Vector3.ZERO:
 		var push := global_position - knockback_from

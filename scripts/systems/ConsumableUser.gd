@@ -139,6 +139,11 @@ func _use_mana(report_fail: bool) -> bool:
 			var valor := float(inv[i].get("valor", 30))
 			inv.remove_at(i)
 			sys.restore_mana(valor)
+			var combat_script := load("res://scripts/systems/CombatSys.gd")
+			if combat_script != null and p != null:
+				var combat = combat_script.atual(p)
+				if combat != null and combat.has_method("restaurar_mana"):
+					combat.restaurar_mana(valor)
 			var fb := get_node_or_null("/root/FeedbackService")
 			if fb and fb.has_method("show_mana") and p is Node3D:
 				fb.show_mana(p as Node3D, valor)

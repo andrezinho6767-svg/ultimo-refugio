@@ -4,6 +4,7 @@ const _KayKit := preload("res://scripts/visual/KayKitPainterlyApplier.gd")
 const _ProcChars := preload("res://scripts/systems/ProceduralCharacters.gd")
 const _VisualBridge := preload("res://scripts/systems/VisualBridge.gd")
 const _Skins := preload("res://scripts/visual/VisualCharacterSkins.gd")
+const _CombatSys := preload("res://scripts/systems/CombatSys.gd")
 
 signal dodged_hit
 
@@ -14,6 +15,7 @@ var atk: float = 18.0
 var speed: float = 5.0
 var crit_chance: float = 0.0
 var defense: float = 0.0          # redução de dano da passiva + equipamento (0..1)
+var combat_stats: Dictionary = {}
 
 # Estados temporários aplicados pelas habilidades
 var shield: float = 0.0
@@ -100,6 +102,9 @@ func _ready() -> void:
 	apply_class_passive()
 	if has_node("/root/Talents") and get_node("/root/Talents").has_method("apply_to_player"):
 		get_node("/root/Talents").apply_to_player(self)
+	var combat := _CombatSys.garantir(self)
+	if combat != null and combat.has_method("vincular_jogador"):
+		combat.vincular_jogador(self)
 	if has_node("/root/SkillSystem"):
 		get_node("/root/SkillSystem").reset()
 	# Buffs e combo são autoloads: não carregar estado de um combate anterior
@@ -298,7 +303,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func basic_attack() -> void:
 	_play_attack_anim()
-	if has_node("/root/SkillSystem"):
+	var combat := _CombatSys.atual(self)
+	if combat != null and combat.has_method("ataque_basico"):
+		combat.ataque_basico(self)
+	elif has_node("/root/SkillSystem"):
 		get_node("/root/SkillSystem").basic_attack(self)
 	else:
 		deal_damage(atk, 2.5)
@@ -336,6 +344,7 @@ func _play_attack_anim() -> void:
 func dodge() -> bool:
 	if is_dead or dodge_cooldown > 0.0:
 		return false
+	var combat := _CombatSys.atual(self)
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
 	if dir.length() < 0.1:
@@ -355,6 +364,8 @@ func dodge() -> bool:
 		get_node("/root/Audio").play_sfx("dodge")
 	if has_node("/root/GameFlow") and get_node("/root/GameFlow").has_method("report_dodge"):
 		get_node("/root/GameFlow").report_dodge()
+	if combat != null and combat.furia != null:
+		combat.furia.ganhar_esquiva()
 	return true
 
 
@@ -362,8 +373,17 @@ func dodge() -> bool:
 func use_class_skill(index: int) -> bool:
 	if is_dead or not has_node("/root/SkillSystem"):
 		return false
-	var ok: bool = get_node("/root/SkillSystem").use_skill(index, self)
+	var sys = get_node("/root/SkillSystem")
+	var skill: Dictionary = sys.get_skill(classe, index) if sys.has_method("get_skill") else {}
+	var combat := _CombatSys.atual(self)
+	if combat != null and combat.has_method("pagar_habilidade") and not skill.is_empty():
+		if not combat.pagar_habilidade(skill):
+			return false
+	var mana_antes := float(sys.mana) if "mana" in sys else 0.0
+	var ok: bool = sys.use_skill(index, self)
 	if ok:
+		if combat != null and combat.has_method("confirmar_gasto_habilidade"):
+			combat.confirmar_gasto_habilidade(skill, mana_antes)
 		_play_attack_anim()
 	return ok
 
@@ -426,7 +446,7 @@ func show_floating_text(txt: String, color: Color = Color.WHITE) -> void:
 		fb.spawn_floating(self, txt, color, 46, 2.3, 0.65, 1.15)
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, opts: Dictionary = {}) -> void:
 	if is_dead:
 		return
 	var fb := get_node_or_null("/root/FeedbackService")
@@ -436,18 +456,36 @@ func take_damage(amount: float) -> void:
 			fb.show_dodge(self)
 		dodged_hit.emit()
 		return
-	# Redução multiplicativa: passiva/equipamento e Muralha não somam linearmente
-	var reduction := 1.0 - (1.0 - clampf(defense, 0.0, 0.9)) * (1.0 - clampf(defense_buff, 0.0, 0.9))
-	var dmg := amount * (1.0 - reduction)
-	if shield > 0.0:
-		var absorbed: float = min(shield, dmg)
-		shield -= absorbed
-		dmg -= absorbed
-		if absorbed >= 1.0:
-			if fb and fb.has_method("show_shield_absorb"):
-				fb.show_shield_absorb(self, absorbed)
-			if has_node("/root/Audio"):
-				get_node("/root/Audio").play_sfx("shield_block")
+	var dmg := amount
+	var absorbed := 0.0
+	var combat := _CombatSys.atual(self)
+	if combat != null and combat.has_method("resolver_contra_jogador"):
+		var res: Dictionary = combat.resolver_contra_jogador(self, amount, opts)
+		if bool(res.get("esquivou", false)):
+			damage_prevented_total += amount
+			if fb and fb.has_method("show_dodge"):
+				fb.show_dodge(self)
+			dodged_hit.emit()
+			return
+		absorbed = float(res.get("absorvido_escudo", 0.0))
+		if absorbed > 0.0:
+			shield = maxf(0.0, shield - absorbed)
+		dmg = float(res.get("dano_vida", amount))
+		if combat.has_method("apos_dano_no_jogador"):
+			combat.apos_dano_no_jogador(dmg)
+	else:
+		# Redução multiplicativa: passiva/equipamento e Muralha não somam linearmente
+		var reduction := 1.0 - (1.0 - clampf(defense, 0.0, 0.9)) * (1.0 - clampf(defense_buff, 0.0, 0.9))
+		dmg = amount * (1.0 - reduction)
+		if shield > 0.0:
+			absorbed = min(shield, dmg)
+			shield -= absorbed
+			dmg -= absorbed
+	if absorbed >= 1.0:
+		if fb and fb.has_method("show_shield_absorb"):
+			fb.show_shield_absorb(self, absorbed)
+		if has_node("/root/Audio"):
+			get_node("/root/Audio").play_sfx("shield_block")
 	if dmg >= 1.0:
 		_VisualBridge.play_hit(self)
 		if fb and fb.has_method("flash_entity"):

@@ -59,8 +59,8 @@ func _run() -> void:
 		await _snap("retrato_transmog_reaberto.png")
 		if again != null:
 			again.queue_free()
-	_snap_icon("res://ui/icons/classes/monk.png", "icone_monk.png")
-	_snap_icon("res://ui/icons/r/pedra-encaixada.png", "icone_pedra_encaixada.png")
+	_snap_icon("res://assets/icons/classes/monk.png", "icone_monk.png")
+	_snap_icon("res://assets/icons/r/pedra-encaixada.png", "icone_pedra_encaixada.png")
 	quit()
 
 

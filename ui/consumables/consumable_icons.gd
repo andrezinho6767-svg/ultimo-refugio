@@ -1,6 +1,6 @@
 extends RefCounted
 ## Adaptador de ícones do painel de Consumíveis.
-## Ordem: IconCatalog (quando existir) → assets/icons/ → ui/icons/ → placeholder 64x64.
+## Ordem: IconCatalog (quando existir) → assets/icons/ (canônica) → ui/icons/ → placeholder 64x64.
 ## Não cria assets e não altera IconCatalog nem ui/icons/.
 
 const CATALOG_PATHS: PackedStringArray = [

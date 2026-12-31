@@ -7,6 +7,7 @@ const ThemeKit := preload("res://ui/theme/panel_theme.gd")
 const Scale := preload("res://ui/theme/ui_scale.gd")
 const ThemeBoot := preload("res://ui/theme/visual_theme_boot.gd")
 const Palette := preload("res://ui/theme/class_palette.gd")
+const Bridge := preload("res://ui/transmog/transmog_bridge.gd")
 
 var _overlay_host: Node = null
 var _standalone: bool = true
@@ -27,7 +28,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = ThemeKit.shared_theme()
 	ThemeBoot.ensure(get_tree())
-	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	var bridge := Bridge.find(self)
 	if bridge != null and str(bridge.get("classe")) != "":
 		_selected = str(bridge.get("classe"))
 	else:
@@ -54,7 +55,7 @@ func select_class(class_id: String) -> void:
 
 
 func apply_selected() -> void:
-	var bridge := get_node_or_null("/root/VisualThemeBoot/TransmogBridge")
+	var bridge := Bridge.find(self)
 	if bridge != null and bridge.has_method("aplicar"):
 		bridge.call("aplicar", _selected)
 	else:

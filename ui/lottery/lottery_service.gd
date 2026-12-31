@@ -265,7 +265,7 @@ static func _ensure_in_tree(mgr: Node) -> void:
 		return
 	if tree.root.get_node_or_null("LoteriaManager") == null:
 		mgr.name = "LoteriaManager"
-		tree.root.add_child(mgr)
+		tree.root.add_child.call_deferred(mgr)
 
 
 static func _save_lot(host: Node) -> Array:

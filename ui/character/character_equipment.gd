@@ -517,10 +517,14 @@ func _rebuild_classes(live_class: String) -> void:
 	for key in Data.class_ids():
 		var b := Button.new()
 		b.name = "Class_" + key
-		b.text = Data.class_glyph(key)
-		b.tooltip_text = Data.class_name_pt(key)
-		b.custom_minimum_size = Vector2(40, 32)
+		var Palette := preload("res://ui/theme/class_palette.gd")
+		b.text = Data.class_name_pt(key)
+		b.icon = Palette.icon_of(key)
+		b.expand_icon = true
+		b.tooltip_text = str(Palette.style_of(key).get("titulo", Data.class_name_pt(key)))
+		b.custom_minimum_size = Vector2(92, 40)
 		Style.style_button(b)
+		b.add_theme_color_override("font_color", Palette.frame_of(key))
 		if key == _class_preview:
 			b.modulate = Color(1.08, 1.04, 0.92, 1.0)
 		var ck := key

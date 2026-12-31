@@ -11,10 +11,10 @@ const TEXT := Color(0.92, 0.95, 1.0, 1.0)
 const MUTED := Color(0.70, 0.80, 0.90, 1.0)
 const GAIN := Color(0.38, 0.92, 0.52, 1.0)
 const LOSS := Color(0.96, 0.38, 0.42, 1.0)
-const PANEL_BG := Color(0.05, 0.08, 0.16, 0.80)
+const PANEL_BG := Color(0.05, 0.08, 0.16, 0.30)
 
 
-static func panel_box(alpha: float = 0.80) -> StyleBoxFlat:
+static func panel_box(alpha: float = 0.30) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.08, 0.16, alpha)
 	sb.border_color = CYAN
@@ -29,7 +29,7 @@ static func panel_box(alpha: float = 0.80) -> StyleBoxFlat:
 	return sb
 
 
-static func inner_box(alpha: float = 0.72) -> StyleBoxFlat:
+static func inner_box(alpha: float = 0.30) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.10, 0.18, alpha)
 	sb.border_color = Color(0.46, 0.90, 0.98, 0.55)
@@ -43,28 +43,10 @@ static func inner_box(alpha: float = 0.72) -> StyleBoxFlat:
 
 
 static func style_button(btn: Button) -> void:
-	var n := StyleBoxFlat.new()
-	n.bg_color = Color(0.08, 0.16, 0.26, 0.72)
-	n.border_color = Color(0.46, 0.90, 0.98, 0.82)
-	n.set_border_width_all(1)
-	n.set_corner_radius_all(8)
-	n.content_margin_left = 10
-	n.content_margin_right = 10
-	var h := n.duplicate() as StyleBoxFlat
-	h.bg_color = Color(0.16, 0.28, 0.40, 0.92)
-	h.border_color = Color(1.0, 0.88, 0.46, 0.96)
-	var d := n.duplicate() as StyleBoxFlat
-	d.bg_color = Color(0.08, 0.10, 0.14, 0.45)
-	d.border_color = Color(0.40, 0.46, 0.52, 0.50)
-	btn.add_theme_stylebox_override("normal", n)
-	btn.add_theme_stylebox_override("hover", h)
-	btn.add_theme_stylebox_override("pressed", h)
-	btn.add_theme_stylebox_override("disabled", d)
-	btn.add_theme_stylebox_override("focus", h)
-	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	btn.add_theme_color_override("font_disabled_color", Color(0.62, 0.66, 0.72))
-	btn.add_theme_font_size_override("font_size", 13)
-	btn.modulate = Color(1, 1, 1, IDLE_ALPHA)
+	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
+	ThemeKit.style_button(btn, false)
+	if btn == null:
+		return
 	if not btn.mouse_entered.is_connected(_on_btn_hover.bind(btn, true)):
 		btn.mouse_entered.connect(_on_btn_hover.bind(btn, true))
 		btn.mouse_exited.connect(_on_btn_hover.bind(btn, false))

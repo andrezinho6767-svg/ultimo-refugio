@@ -20,8 +20,8 @@ func setup(id: String, label: String, glyph: String, accent: Color, gold: Color,
 	_accent = accent
 	_gold = gold
 	tooltip_text = tip
-	custom_minimum_size = Vector2(86, 74)
-	pivot_offset = Vector2(43, 29)
+	custom_minimum_size = Vector2(112, 70)
+	pivot_offset = Vector2(56, 28)
 	clip_contents = false
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_ALL
@@ -69,9 +69,10 @@ func setup(id: String, label: String, glyph: String, accent: Color, gold: Color,
 	_caption.text = label
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_caption.offset_top = -18.0
+	_caption.offset_top = -20.0
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption.add_theme_font_size_override("font_size", 9 if label.length() > 10 else 10)
+	_caption.clip_text = false
+	_caption.add_theme_font_size_override("font_size", 16)
 	_caption.clip_text = false
 	_caption.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
 	_caption.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.10, 0.94))

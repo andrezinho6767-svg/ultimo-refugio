@@ -88,6 +88,10 @@ func _bind_tree(node: Node) -> void:
 		_bind_equipment(node)
 	elif node.name == "Shop" or _script_ends(node, "ShopUI.gd"):
 		_bind_shop(node)
+	elif node.name == "LobbyTabs" or _script_ends(node, "lobby_tabs.gd"):
+		_bind_lobby_tabs(node)
+	elif node.name in ["LotteryPanel", "SkillsPanel", "MissionsPanel", "RankingPanel", "LinhagemPanel", "TrajesPanel"]:
+		_bind_overlay_panel(node)
 	elif _is_pending_panel(node):
 		_bind_generic_panel(node)
 	elif _script_ends(node, "equip_slot_view.gd"):
@@ -187,6 +191,28 @@ func _bind_generic_panel(panel: Node) -> void:
 		var bg := rect as ColorRect
 		if bg != null and bg.anchor_right >= 0.99 and bg.anchor_bottom >= 0.99 and bg.color.a > 0.5:
 			bg.color = ThemeKit.SCENE_DIM
+
+
+func _bind_lobby_tabs(tabs: Node) -> void:
+	var panel := tabs.find_child("TabPanel", true, false) as Control
+	if panel != null:
+		ThemeKit.apply_lobby_chrome(panel)
+	var body := tabs.find_child("TabBody", true, false) as RichTextLabel
+	if body != null:
+		body.add_theme_font_size_override("normal_font_size", Scale.FONT_BODY)
+		body.add_theme_font_size_override("bold_font_size", Scale.FONT_BODY + 1)
+	Scale.apply_fonts(tabs)
+
+
+func _bind_overlay_panel(panel: Node) -> void:
+	var host := panel as Control
+	if host != null:
+		host.theme = ThemeKit.shared_theme()
+	for shell_name in ["LotteryShell", "Shell", "RankingShell"]:
+		var shell := panel.get_node_or_null(shell_name) as Control
+		if shell != null:
+			ThemeKit.style_panel(shell)
+	Scale.apply_fonts(panel)
 
 
 func _bind_shop(shop: Node) -> void:

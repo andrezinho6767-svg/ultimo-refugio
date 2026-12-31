@@ -2,7 +2,7 @@ extends RefCounted
 ## Árvore da Linhagem — mapa v99 §8.2. Só dados visuais e preview.
 
 const Bridge := preload("res://ui/bridge/system_bridge.gd")
-const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Glyphs := preload("res://ui/icons/glyph_icons.gd")
 
 const PB_CUSTO_BASE := 5
 const NOS: Array[Dictionary] = [
@@ -60,7 +60,13 @@ static func try_upgrade(host: Node, id: String) -> Dictionary:
 	if mgr != null and mgr.has_method("upar"):
 		var result: Variant = mgr.call("upar", id)
 		if result is Dictionary:
-			return result
+			var packed: Dictionary = (result as Dictionary).duplicate(true)
+			if str(packed.get("msg", "")) == "":
+				if bool(packed.get("ok", false)):
+					packed["msg"] = "%s nível %d." % [str(node_by_id(id).get("nome", id)), int(packed.get("nivel", 0))]
+				else:
+					packed["msg"] = "ArvoreLinhagem recusou: %s." % str(packed.get("motivo", "sem motivo"))
+			return packed
 		return {"ok": false, "msg": "ArvoreLinhagem.upar devolveu um resultado inválido."}
 	var state := state_of(host, id)
 	if state == "bloqueado":
@@ -90,14 +96,8 @@ static func bonus_text(host: Node) -> String:
 
 
 static func icon_for(id: String) -> Texture2D:
-	match id:
-		"raiz", "vigor", "pele", "cura":
-			return Icons.texture_for_material("qualidade")
-		"forca", "mira", "furia":
-			return Icons.texture_for_material("aprimorar")
-		"agil", "passo":
-			return Icons.texture_for_material("pular")
-		"olho":
-			return Icons.texture_for_material("pb")
-		_:
-			return Icons.texture_for_material("pontos")
+	return Glyphs.node_icon(id)
+
+
+static func manager_ready() -> bool:
+	return Bridge.arvore() != null

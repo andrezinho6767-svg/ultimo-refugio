@@ -72,20 +72,22 @@ func refresh() -> void:
 	var owned := Catalog.is_owned(self, _selected)
 	var equipped := Catalog.equipped(self) == _selected
 	var combo := Catalog.combo_active(self, _selected)
+	var detail := Catalog.combo_detail(self, _selected)
 	if _detail != null:
 		_detail.text = "%s\nPreço: %d cristais\nCombo: %s\nBônus: %s" % [
 			str(row.get("nome", "")), int(row.get("preco", 0)), str(row.get("combo", "")), str(row.get("bonus", ""))
 		]
 	if _combo != null:
 		if equipped and combo:
-			_combo.text = "Combo ativo: %s" % str(row.get("bonus", ""))
+			_combo.text = "Combo ativo: %s\n%s" % [str(row.get("bonus", "")), detail]
 			_combo.add_theme_color_override("font_color", ThemeKit.GOLD_BRIGHT)
 		elif equipped:
-			_combo.text = "Traje equipado, combo ainda não satisfeito."
+			_combo.text = "Traje equipado, combo ainda não satisfeito.\n%s" % detail
 			_combo.add_theme_color_override("font_color", Color(0.98, 0.72, 0.42))
 		else:
-			_combo.text = "Nenhum combo ativo neste traje."
+			_combo.text = "Nenhum combo ativo neste traje.\n%s" % detail
 			_combo.add_theme_color_override("font_color", ThemeKit.TEXT_DIM)
+		_pulse_combo(equipped and combo)
 	if _buy != null:
 		_buy.text = "Comprar — %d cristais" % int(row.get("preco", 0))
 		_buy.disabled = owned
@@ -198,9 +200,21 @@ func _fill_list() -> void:
 		var owned := Catalog.is_owned(self, id)
 		var equipped := Catalog.equipped(self) == id
 		card.text = "%s\n%d cristais · %s" % [str(row.get("nome", id)), int(row.get("preco", 0)), "equipado" if equipped else ("comprado" if owned else "à venda")]
+		card.icon = Catalog.icon_for(id)
+		card.expand_icon = true
 		card.pressed.connect(select_traje.bind(id))
 		ThemeKit.style_button(card, id == _selected)
 		_list.add_child(card)
+
+
+func _pulse_combo(active: bool) -> void:
+	if _combo == null:
+		return
+	_combo.modulate = Color(1.15, 1.08, 0.72, 1.0) if active else Color.WHITE
+	if not active:
+		return
+	var tw := create_tween()
+	tw.tween_property(_combo, "modulate", Color.WHITE, 0.35)
 
 
 func _go_back() -> void:

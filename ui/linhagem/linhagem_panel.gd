@@ -180,8 +180,15 @@ func _layout_nodes() -> void:
 		var state := Catalog.state_of(self, id)
 		var lv := Catalog.level_of(self, id)
 		btn.text = "%s\n%d/%d" % [str(row.get("nome", id)), lv, int(row.get("max", 10))]
+		btn.icon = Catalog.icon_for(id)
+		btn.expand_icon = true
 		var selected := id == _selected
 		ThemeKit.style_button(btn, selected)
+		if selected:
+			btn.pivot_offset = btn.size * 0.5
+			var tw := create_tween()
+			tw.tween_property(btn, "scale", Vector2(1.04, 1.04), 0.08)
+			tw.tween_property(btn, "scale", Vector2.ONE, 0.10)
 		if state == "bloqueado":
 			btn.modulate = Color(0.62, 0.62, 0.66, 0.85)
 		elif state == "disponivel":

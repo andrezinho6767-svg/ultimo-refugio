@@ -7,6 +7,8 @@ const Bridge := preload("res://ui/bridge/system_bridge.gd")
 
 var preview_furia: float = 0.0
 var preview_ativa: bool = false
+var preview_restante: float = 0.0
+var preview_evo: int = 0
 var _bar: ProgressBar
 var _label: Label
 var _banner: Label
@@ -17,6 +19,7 @@ var _mgr: Node = null
 
 func _ready() -> void:
 	name = "BarraFuria"
+	set_process(true)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	offset_left = -220
@@ -31,6 +34,16 @@ func _ready() -> void:
 func set_preview_furia(value: float) -> void:
 	preview_furia = clampf(value, 0.0, 100.0)
 	refresh()
+
+
+func _process(delta: float) -> void:
+	if _mgr != null or not preview_ativa:
+		return
+	preview_restante -= delta
+	if preview_restante <= 0.0:
+		preview_ativa = false
+		preview_restante = 0.0
+		refresh()
 
 
 func refresh() -> void:
@@ -49,7 +62,7 @@ func refresh() -> void:
 		ThemeKit.style_button(_btn, furia >= 100.0 and not ativa)
 	if _banner != null:
 		if ativa:
-			_banner.text = "Metamorfose ativa"
+			_banner.text = "Metamorfose ativa · %s" % _form_label()
 			_banner.visible = true
 		else:
 			_banner.visible = false
@@ -68,9 +81,11 @@ func try_activate() -> Dictionary:
 		return {"ok": false, "preview": true, "msg": "Fúria insuficiente no preview."}
 	preview_ativa = true
 	preview_furia = 0.0
+	preview_restante = 10.0
+	preview_evo = _weapon_evo()
 	_play_activate()
 	refresh()
-	return {"ok": true, "preview": true, "msg": "Preview: Metamorfose ativa por 10 s."}
+	return {"ok": true, "preview": true, "forma": {"nome": _form_label(), "evo": preview_evo}, "msg": "Preview: Metamorfose ativa por 10 s."}
 
 
 func _build() -> void:
@@ -143,6 +158,44 @@ func _ativa() -> bool:
 	if _mgr != null and "ativa" in _mgr:
 		return bool(_mgr.get("ativa"))
 	return preview_ativa
+
+
+func is_meta_active() -> bool:
+	return _ativa()
+
+
+func form_evo() -> int:
+	if _mgr != null and _mgr.has_method("_evo_arma_classe"):
+		return int(_mgr.call("_evo_arma_classe"))
+	return preview_evo if preview_ativa else _weapon_evo()
+
+
+func _form_label() -> String:
+	match form_evo():
+		1:
+			return "Dragão Celestial"
+		2:
+			return "Fênix Ancestral"
+		3:
+			return "Divindade Primordial"
+		_:
+			return "Espírito do Tigre"
+
+
+func _weapon_evo() -> int:
+	var save := get_node_or_null("/root/SaveManager")
+	if save == null:
+		return 0
+	var sd: Variant = save.get("save_data")
+	if not (sd is Dictionary):
+		return 0
+	var eq: Variant = (sd as Dictionary).get("eq", {})
+	if not (eq is Dictionary):
+		return 0
+	var arma: Variant = (eq as Dictionary).get("arma", {})
+	if arma is Dictionary:
+		return int((arma as Dictionary).get("evo", 0))
+	return 0
 
 
 func _on_furia(_atual: float, _maximo: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/PlayerController.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/systems/Enemy.gd" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/SkillBar.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/ui/DailyMissionsPanel.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/systems/CombatDirector.gd" id="11"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="12"]
 
 [node name="Combat" type="Node3D"]
 
@@ -50,3 +51,6 @@ script = ExtResource("10")
 
 [node name="CombatDirector" type="CanvasLayer" parent="."]
 script = ExtResource("11")
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("12")

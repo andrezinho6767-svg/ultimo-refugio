@@ -3,6 +3,7 @@ extends RefCounted
 
 const Bridge := preload("res://ui/bridge/system_bridge.gd")
 const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Glyphs := preload("res://ui/icons/glyph_icons.gd")
 
 const TRAJES: Array[Dictionary] = [
 	{"id": "dragao", "nome": "Traje do Dragão Escarlate", "preco": 150, "combo": "Warrior ou Trojan", "bonus": "+12% atk", "icon": "aprimorar"},
@@ -55,7 +56,7 @@ static func buy(host: Node, id: String) -> Dictionary:
 	if mgr != null and mgr.has_method("comprar"):
 		var result: Variant = mgr.call("comprar", id)
 		if result is Dictionary:
-			return result
+			return _with_msg(result, "Compra de %s." % str(row_name(id)))
 		return {"ok": false, "msg": "TrajesManager.comprar devolveu um resultado inválido."}
 	var row := by_id(id)
 	if is_owned(host, id):
@@ -71,34 +72,95 @@ static func equip(host: Node, id: String) -> Dictionary:
 	if mgr != null and mgr.has_method("equipar"):
 		var result: Variant = mgr.call("equipar", id)
 		if result is Dictionary:
-			return result
+			var packed := _with_msg(result, "Traje %s equipado." % row_name(id))
+			packed["combo"] = combo_active(host, id)
+			packed["combo_detail"] = combo_detail(host, id)
+			return packed
 		return {"ok": false, "msg": "TrajesManager.equipar devolveu um resultado inválido."}
 	if id != "" and not is_owned(host, id):
 		return {"ok": false, "preview": true, "msg": "Compre o traje antes de equipar."}
 	preview_equipped = id
 	var combo := combo_active(host, id)
-	return {"ok": true, "preview": true, "combo": combo, "msg": "Preview: %s equipado.%s" % [str(by_id(id).get("nome", id)), " Combo ativo." if combo else " Combo ainda não satisfeito."]}
+	var detail := combo_detail(host, id)
+	return {"ok": true, "preview": true, "combo": combo, "combo_detail": detail, "msg": "Preview: %s equipado. %s" % [str(by_id(id).get("nome", id)), detail]}
 
 
 static func icon_for(id: String) -> Texture2D:
-	var row := by_id(id)
-	var tex := Icons.texture_for_material(str(row.get("icon", "pontos")))
-	if tex != null:
-		return tex
-	return Icons.texture_for_material("pontos")
+	return Glyphs.traje_icon(id)
+
+
+static func combo_detail(host: Node, id: String) -> String:
+	var state := combo_state(host, id)
+	return str(state.get("texto", ""))
+
+
+static func combo_state(host: Node, id: String) -> Dictionary:
+	var save := _save_data(host)
+	var classe := str(save.get("classe", "warrior")).to_lower()
+	var arma := _equipped_weapon(save)
+	var plus := int(arma.get("plus", arma.get("forge", 0)))
+	var evolved := _evolved_count(save)
+	match id:
+		"dragao":
+			var ok := classe in ["warrior", "trojan"]
+			return {"ok": ok, "texto": "Combo Dragão: classe %s. Precisa Warrior ou Trojan." % classe}
+		"jade":
+			var ok_j := classe in ["monk", "taoist"]
+			return {"ok": ok_j, "texto": "Combo Jade: classe %s. Precisa Monk ou Taoist." % classe}
+		"lua":
+			var ok_l := classe in ["ninja", "archer"]
+			return {"ok": ok_l, "texto": "Combo Lua: classe %s. Precisa Ninja ou Archer." % classe}
+		"fenix":
+			var ok_f := plus >= 9
+			return {"ok": ok_f, "plus": plus, "texto": "Combo Fênix: arma equipada +%d. Precisa +9 ou mais." % plus}
+		"celeste":
+			var ok_c := evolved >= 3
+			return {"ok": ok_c, "evoluidos": evolved, "texto": "Combo Celeste: %d itens evoluídos equipados. Precisa 3 ou mais." % evolved}
+		_:
+			return {"ok": false, "texto": "Combo desconhecido."}
+
+
+static func row_name(id: String) -> String:
+	return str(by_id(id).get("nome", id))
 
 
 static func _preview_combo(host: Node, id: String) -> bool:
+	return bool(combo_state(host, id).get("ok", false))
+
+
+static func _save_data(host: Node) -> Dictionary:
 	var save := host.get_node_or_null("/root/SaveManager") if host != null else null
-	var classe := "warrior"
-	if save != null:
-		classe = str(save.save_data.get("classe", "warrior")).to_lower()
-	match id:
-		"dragao":
-			return classe in ["warrior", "trojan"]
-		"jade":
-			return classe in ["monk", "taoist"]
-		"lua":
-			return classe in ["ninja", "archer"]
-		_:
-			return false
+	if save == null:
+		return {}
+	var sd: Variant = save.get("save_data")
+	return sd if sd is Dictionary else {}
+
+
+static func _equipped_weapon(save: Dictionary) -> Dictionary:
+	var eq: Variant = save.get("eq", {})
+	if not (eq is Dictionary):
+		return {}
+	var arma: Variant = (eq as Dictionary).get("arma", {})
+	return arma if arma is Dictionary else {}
+
+
+static func _evolved_count(save: Dictionary) -> int:
+	var eq: Variant = save.get("eq", {})
+	if not (eq is Dictionary):
+		return 0
+	var count := 0
+	for slot in eq:
+		var item: Variant = eq[slot]
+		if item is Dictionary and int((item as Dictionary).get("evo", 0)) > 0:
+			count += 1
+	return count
+
+
+static func _with_msg(result: Dictionary, fallback: String) -> Dictionary:
+	var packed := result.duplicate(true)
+	if str(packed.get("msg", "")) == "":
+		if bool(packed.get("ok", false)):
+			packed["msg"] = fallback
+		else:
+			packed["msg"] = "TrajesManager recusou: %s." % str(packed.get("motivo", "sem motivo"))
+	return packed

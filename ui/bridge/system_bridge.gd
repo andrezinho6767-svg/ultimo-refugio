@@ -48,6 +48,38 @@ static func error_of(node_name: String) -> String:
 	return str(last_error.get(node_name, ""))
 
 
+static func linhagem_api() -> Dictionary:
+	var mgr := arvore()
+	return {
+		"ready": mgr != null,
+		"nivel": mgr != null and mgr.has_method("nivel"),
+		"upar": mgr != null and mgr.has_method("upar"),
+		"bonus": mgr != null and mgr.has_method("bonus_total"),
+		"erro": error_of("ArvoreLinhagem"),
+	}
+
+
+static func trajes_api() -> Dictionary:
+	var mgr := trajes()
+	return {
+		"ready": mgr != null,
+		"comprar": mgr != null and mgr.has_method("comprar"),
+		"equipar": mgr != null and mgr.has_method("equipar"),
+		"combo": mgr != null and mgr.has_method("bonus_ativo"),
+		"erro": error_of("TrajesManager"),
+	}
+
+
+static func metamorfose_api() -> Dictionary:
+	var mgr := metamorfose()
+	return {
+		"ready": mgr != null,
+		"ativar": mgr != null and mgr.has_method("ativar"),
+		"furia": mgr != null and "furia" in mgr,
+		"erro": error_of("MetamorfoseManager"),
+	}
+
+
 static func pb_balance(host: Node) -> int:
 	var eco := _node(host, "EconomyManager")
 	if eco != null and eco.has_method("get_balance"):

@@ -7,6 +7,17 @@ const Catalog := preload("res://ui/lobby/lobby_tab_catalog.gd")
 const IconScript := preload("res://ui/lobby/ar_tab_icon.gd")
 const HERO_SCENE := preload("res://scenes/ui/CharacterEquipment.tscn")
 const HOLO_SHADER := "res://shaders/ar_holo_panel.gdshader"
+## Caminhos dos PRs #26 e #28. Sem preload: os arquivos ainda não estão nesta base.
+const LOTTERY_FACTORY_PATH := "res://ui/lottery/lottery_factory.gd"
+const RANKING_FACTORY_PATH := "res://ui/ranking/ranking_factory.gd"
+const SKILLS_FACTORY_PATH := "res://ui/skills/skills_factory.gd"
+const MISSIONS_FACTORY_PATH := "res://ui/missions/missions_factory.gd"
+const ROUTED_OVERLAYS := {
+	"loteria": LOTTERY_FACTORY_PATH,
+	"ranking": RANKING_FACTORY_PATH,
+	"habilidades": SKILLS_FACTORY_PATH,
+	"missoes": MISSIONS_FACTORY_PATH,
+}
 
 var _root: Control
 var _icon_layer: Control
@@ -62,6 +73,9 @@ func open_tab(tab_id: String) -> void:
 	if _active_id == tab_id:
 		close_tab()
 		return
+	_close_routed_overlays()
+	if _try_open_routed_overlay(tab_id):
+		return
 	_active_id = tab_id
 	_refresh_icon_states()
 	_show_panel(tab_id)
@@ -75,10 +89,49 @@ func close_tab() -> void:
 	_active_id = ""
 	_refresh_icon_states()
 	_hide_hero_panel()
+	_close_routed_overlays()
 	if _panel_host != null:
 		_panel_host.visible = false
 	if _panel != null:
 		_panel.visible = false
+
+
+func _try_open_routed_overlay(tab_id: String) -> bool:
+	if not ROUTED_OVERLAYS.has(tab_id):
+		return false
+	var path := String(ROUTED_OVERLAYS[tab_id])
+	if not ResourceLoader.exists(path):
+		return false
+	var factory: Variant = load(path)
+	if factory == null or not factory.has_method("open_overlay"):
+		return false
+	_hide_hero_panel()
+	if _panel_host != null:
+		_panel_host.visible = false
+	if _panel != null:
+		_panel.visible = false
+	_active_id = tab_id
+	_refresh_icon_states()
+	var overlay: Variant = factory.open_overlay(self)
+	if overlay == null:
+		_active_id = ""
+		_refresh_icon_states()
+		return false
+	if overlay is Object and (overlay as Object).has_signal("closed"):
+		var cb := Callable(self, "close_tab")
+		if not (overlay as Object).is_connected("closed", cb):
+			(overlay as Object).connect("closed", cb)
+	return true
+
+
+func _close_routed_overlays() -> void:
+	for tab_id in ROUTED_OVERLAYS.keys():
+		var path := String(ROUTED_OVERLAYS[tab_id])
+		if not ResourceLoader.exists(path):
+			continue
+		var factory: Variant = load(path)
+		if factory != null and factory.has_method("close_overlay"):
+			factory.close_overlay(self)
 
 
 func _show_hero_panel() -> void:

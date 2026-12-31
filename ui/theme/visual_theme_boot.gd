@@ -8,11 +8,18 @@ const META_SCRIPT := preload("res://ui/hud/metamorfose_boot.gd")
 const TINT_SCRIPT := preload("res://ui/visual/hero_tint_boot.gd")
 const TRANSMOG_SCRIPT := preload("res://ui/transmog/transmog_bridge.gd")
 const COMBAT_SCRIPT := preload("res://ui/hud/combat_polish_boot.gd")
+const TELAS_SCRIPT := preload("res://ui/telas/telas_boot.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Configurações apaga os filhos no _ready. Sobe uma cópia para /root antes disso.
+	var tree := get_tree()
+	if tree != null and get_parent() != tree.root and tree.root.get_node_or_null(BOOT_NAME) == null:
+		var boot: Node = get_script().new()
+		boot.name = BOOT_NAME
+		tree.root.add_child(boot)
 	call_deferred("_promote")
 
 
@@ -60,6 +67,10 @@ func _ensure_binder() -> void:
 		var combat: Node = COMBAT_SCRIPT.new()
 		combat.name = "CombatPolishBoot"
 		add_child(combat)
+	if get_node_or_null("TelasBoot") == null:
+		var telas: Node = TELAS_SCRIPT.new()
+		telas.name = "TelasBoot"
+		add_child(telas)
 	_restore_transmog()
 
 

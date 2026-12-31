@@ -98,6 +98,7 @@ func _run() -> void:
 
 func _aba_aberta(tabs: Node, id: String) -> bool:
 	var overlays := {
+		"jogar": "ModosPanel",
 		"loteria": "LotteryPanel",
 		"ranking": "RankingPanel",
 		"habilidades": "SkillsPanel",

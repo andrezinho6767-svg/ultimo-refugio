@@ -25,8 +25,12 @@ const DEFAULTS := {
 	"eq": {},
 	"inv": [],
 	"up": {},
-	"mat": {"pedra": 3, "perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0},
-	"gem": {},
+	"mat": {
+		"pedra": 3, "pedra_1": 3, "pedra_2": 0, "pedra_3": 0, "pedra_4": 0, "pedra_5": 0,
+		"pedra_6": 0, "pedra_7": 0, "pedra_8": 0, "pedra_9": 0, "pedra_10": 0, "pedra_11": 0, "pedra_12": 0,
+		"perola": 1, "broca": 1, "selo": 0, "frag": 10, "essencia": 0,
+	},
+	"gem": {"dragao": 0, "fenix": 0, "tartaruga": 0, "furia": 0},
 	"torre": 0,
 	"fase": 1,
 	"pb": 0,
@@ -210,11 +214,24 @@ func _sanitize() -> void:
 		if it is Dictionary:
 			inv.append(it)
 	save_data["inv"] = inv
+	if not (save_data.get("mat", null) is Dictionary):
+		save_data["mat"] = DEFAULTS["mat"].duplicate(true)
 	for k in DEFAULTS["mat"]:
 		if not save_data["mat"].has(k):
 			save_data["mat"][k] = DEFAULTS["mat"][k]
 		else:
 			save_data["mat"][k] = maxi(0, int(save_data["mat"][k]))
+	# "pedra" histórico = Pedra +1; mantém o espelho pedra_1.
+	var plus1 := int(save_data["mat"].get("pedra", save_data["mat"].get("pedra_1", 0)))
+	save_data["mat"]["pedra"] = maxi(0, plus1)
+	save_data["mat"]["pedra_1"] = save_data["mat"]["pedra"]
+	if not (save_data.get("gem", null) is Dictionary):
+		save_data["gem"] = DEFAULTS["gem"].duplicate(true)
+	for gk in DEFAULTS["gem"]:
+		if not save_data["gem"].has(gk):
+			save_data["gem"][gk] = DEFAULTS["gem"][gk]
+		else:
+			save_data["gem"][gk] = maxi(0, int(save_data["gem"][gk]))
 	var unlocked: Array = []
 	for st in save_data["fases_desbloqueadas"]:
 		var n := int(st)

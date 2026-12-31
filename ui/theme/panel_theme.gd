@@ -147,9 +147,11 @@ static func apply_scene_dim(host: Node, dim_name: String) -> void:
 	var bg := host.get_node_or_null(dim_name) as ColorRect
 	if bg == null:
 		for child in host.get_children():
-			if child is ColorRect and (child as ColorRect).get_anchors_preset() == Control.PRESET_FULL_RECT:
-				bg = child as ColorRect
-				break
+			if child is ColorRect:
+				var rect := child as ColorRect
+				if is_equal_approx(rect.anchor_left, 0.0) and is_equal_approx(rect.anchor_top, 0.0) and is_equal_approx(rect.anchor_right, 1.0) and is_equal_approx(rect.anchor_bottom, 1.0):
+					bg = rect
+					break
 	if bg != null:
 		bg.color = SCENE_DIM
 

@@ -118,8 +118,8 @@ func _build() -> void:
 	panel.offset_top = -180
 	panel.offset_right = 260
 	panel.offset_bottom = 180
-	var box := ThemeKit.panel_box(0.88)
-	box.bg_color = Color(0.08, 0.08, 0.11, 0.88)
+	var box := ThemeKit.panel_box(0.30)
+	box.bg_color = Color(0.08, 0.08, 0.11, 0.30)
 	panel.add_theme_stylebox_override("panel", box)
 	add_child(panel)
 

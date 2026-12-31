@@ -839,22 +839,22 @@ func _layout_icons() -> void:
 	var left_ids := ["jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades"]
 	var right_ids := ["trajes", "ferreiro", "forja_espiritual", "cronicas", "missoes", "ranking", "contas"]
 	_place_column(left_ids, 8.0, vp)
-	_place_column(right_ids, vp.x - 94.0, vp)
+	_place_column(right_ids, vp.x - 120.0, vp)
 
 
 func _place_column(ids: Array, x: float, vp: Vector2) -> void:
-	var top := 64.0
-	var bottom := vp.y - 168.0
+	var top := 52.0
+	var bottom := vp.y - 78.0
 	var n := ids.size()
-	var step := 58.0
+	var step := 72.0
 	if n > 1:
-		step = minf(62.0, (bottom - top) / float(n - 1))
+		step = (bottom - top - 70.0) / float(n - 1)
 	for i in n:
 		var icon: Control = _icons.get(ids[i]) as Control
 		if icon == null:
 			continue
 		icon.position = Vector2(x, top + step * float(i))
-		icon.size = Vector2(86, 74)
+		icon.size = Vector2(112, 70)
 
 
 func _layout_panel() -> void:
@@ -898,18 +898,5 @@ func _style_panel(panel: PanelContainer) -> void:
 
 
 func _style_button(btn: Button) -> void:
-	var n := StyleBoxFlat.new()
-	n.bg_color = Color(0.08, 0.16, 0.26, 0.72)
-	n.border_color = Color(0.46, 0.90, 0.98, 0.82)
-	n.set_border_width_all(1)
-	n.set_corner_radius_all(8)
-	n.content_margin_left = 10
-	n.content_margin_right = 10
-	var h := n.duplicate() as StyleBoxFlat
-	h.bg_color = Color(0.16, 0.28, 0.40, 0.88)
-	h.border_color = Color(1.0, 0.88, 0.46, 0.96)
-	btn.add_theme_stylebox_override("normal", n)
-	btn.add_theme_stylebox_override("hover", h)
-	btn.add_theme_stylebox_override("pressed", h)
-	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	btn.add_theme_font_size_override("font_size", 16)
+	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
+	ThemeKit.style_button(btn, false)

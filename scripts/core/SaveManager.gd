@@ -67,6 +67,9 @@ const DEFAULTS := {
 	"talentos": {},
 	"endless_ranking": [],
 	"tutorial_visto": false,
+	"lot": [],
+	"ranking_v99": {},
+	"sets_ativos": {},
 	"config": {
 		"master": 1.0,
 		"sfx": 0.9,
@@ -80,7 +83,10 @@ const DEFAULTS := {
 
 const VALID_CLASSES := ["warrior", "trojan", "archer", "taoist", "ninja"]
 
+signal sistemas_restaurados
+
 var save_data: Dictionary = DEFAULTS.duplicate(true)
+var _restaurando_sistemas: bool = false
 var loaded_from_disk: bool = false
 var recovered_from_backup: bool = false
 var corrupt_detected: bool = false
@@ -113,6 +119,14 @@ func _read_json(path: String) -> Variant:
 
 
 func load_save() -> void:
+	_restaurando_sistemas = true
+	_carregar_arquivo()
+	_atualizar_sistemas(false)
+	_restaurando_sistemas = false
+	sistemas_restaurados.emit()
+
+
+func _carregar_arquivo() -> void:
 	save_data = DEFAULTS.duplicate(true)
 	loaded_from_disk = false
 	recovered_from_backup = false
@@ -132,7 +146,8 @@ func load_save() -> void:
 		else:
 			push_warning("SaveManager: save corrompido e sem backup; usando padrões")
 			return
-	var orig_ver := int(data.get("versao", 0))
+	var _p = load("res://scripts/systems/PersistenciaUtils.gd")
+	var orig_ver: int = _p.inteiro(data.get("versao", 0), 0)
 	save_data.merge(data, true)
 	loaded_from_disk = true
 	_migrate(orig_ver)
@@ -404,7 +419,10 @@ func spend_ouro(amount: int) -> bool:
 
 
 func store() -> void:
+	if _restaurando_sistemas:
+		return
 	_flush_economy_before_store()
+	_atualizar_sistemas(true)
 	save_data["versao"] = SAVE_VERSION
 	if FileAccess.file_exists(SAVE_PATH):
 		var prev: Variant = _read_json(SAVE_PATH)
@@ -425,6 +443,53 @@ func store() -> void:
 		return
 	file.store_string(payload)
 	file.close()
+
+
+func _atualizar_sistemas(gravando: bool) -> void:
+	var ranking_script = load("res://scripts/systems/RankingManager.gd")
+	var set_script = load("res://scripts/systems/SetManager.gd")
+	var lot_script = load("res://scripts/systems/LoteriaManager.gd")
+	var t := Engine.get_main_loop() as SceneTree
+	var principal: bool = t != null and t.root != null and t.root.get_node_or_null("SaveManager") == self
+	var rank: Node = null
+	var sets: Node = null
+	var lot_mgr: Node = null
+	var anterior_override: Node = null
+
+	if principal:
+		# Cria a mesma instância usada pela UI, adiando sua entrada na árvore
+		# se o root ainda estiver inicializando os autoloads.
+		rank = ranking_script.obter()
+		sets = set_script.obter()
+		lot_mgr = lot_script.obter()
+		anterior_override = rank._save_override
+		rank._save_override = self
+	else:
+		rank = ranking_script.new()
+		sets = set_script.new()
+		lot_mgr = lot_script.new()
+		rank.configurar(self)
+
+	if gravando:
+		save_data["lot"] = lot_mgr.serialize(self)
+		save_data["ranking_v99"] = rank.serialize()
+		save_data["sets_ativos"] = sets.serialize(self)
+	else:
+		lot_mgr.deserialize(save_data.get("lot", []), self)
+		rank.deserialize(save_data.get("ranking_v99", {}), false)
+		var sets_salvos: Variant = save_data.get("sets_ativos", {})
+		sets.deserialize(sets_salvos)
+		# Saves antigos ou inválidos recalculam os bônus a partir dos equipamentos.
+		if not (sets_salvos is Dictionary) or (sets_salvos as Dictionary).is_empty():
+			sets.serialize(self)
+		save_data["sets_ativos"] = sets.get_estado_ativo()
+
+	if principal:
+		rank._save_override = anterior_override
+	else:
+		rank.free()
+		sets.free()
+		lot_mgr.free()
 
 
 func _notification(what: int) -> void:
@@ -458,6 +523,9 @@ func reset_progress() -> void:
 		{"nome": "Poção de Mana", "tipo": "consumivel", "efeito": "energia", "valor": 30, "forge": 0},
 	]
 	_sanitize()
+	_restaurando_sistemas = true
+	_atualizar_sistemas(false)
+	_restaurando_sistemas = false
 	var eco := _economy()
 	if eco != null and eco.has_method("reset_economy"):
 		eco.reset_economy()
@@ -479,3 +547,4 @@ func reset_progress() -> void:
 	var tal := get_node_or_null("/root/Talents")
 	if tal != null and tal.has_signal("talents_changed"):
 		tal.talents_changed.emit()
+	sistemas_restaurados.emit()

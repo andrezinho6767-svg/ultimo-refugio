@@ -52,7 +52,7 @@ static func obter():
 		_instancia.name = "RankingManager"
 		_instancia.load_data()
 		if arvore != null and arvore.root != null:
-			if arvore.root.is_inside_tree():
+			if arvore.root.is_inside_tree() and arvore.root.is_node_ready():
 				arvore.root.add_child(_instancia)
 			else:
 				arvore.root.add_child.call_deferred(_instancia)
@@ -682,20 +682,112 @@ func sincronizar() -> void:
 
 func serialize() -> Dictionary:
 	ensure_save_fields()
-	return _bloco().duplicate(true)
+	return _normalizar_bloco(_bloco())
 
 
-func deserialize(blob: Dictionary) -> Dictionary:
-	if blob.is_empty():
+# SaveManager usa persistir=false para restaurar durante a leitura,
+# sem gravar o disco nem alterar o conteúdo salvo.
+func deserialize(blob: Variant, persistir: bool = true) -> Dictionary:
+	if persistir and blob is Dictionary and (blob as Dictionary).is_empty():
 		return _fail("Snapshot vazio")
 	var s := _save()
 	if s == null:
 		return _fail("SaveManager ausente")
-	s.save_data[SAVE_KEY] = blob.duplicate(true)
+	var valido: bool = blob is Dictionary
+	s.save_data[SAVE_KEY] = _normalizar_bloco(blob if valido else {})
 	ensure_save_fields()
-	sincronizar()
-	_persist()
+	if persistir:
+		sincronizar()
+		_persist()
+	if not valido:
+		return _fail("Snapshot de ranking inválido; usando padrões")
 	return _ok("Snapshot restaurado", {"ranking": serialize()})
+
+
+func _normalizar_bloco(blob: Variant) -> Dictionary:
+	const _P := preload("res://scripts/systems/PersistenciaUtils.gd")
+	var vazio := _bloco_vazio()
+	var out: Dictionary = _P.json_seguro(blob) if blob is Dictionary else {}
+	for k in vazio:
+		var padrao: Variant = vazio[k]
+		if not out.has(k):
+			out[k] = vazio[k]
+			continue
+		var v: Variant = out[k]
+		match typeof(padrao):
+			TYPE_DICTIONARY:
+				if not (v is Dictionary):
+					out[k] = padrao
+			TYPE_ARRAY:
+				if not (v is Array):
+					out[k] = padrao
+			TYPE_INT:
+				out[k] = _P.inteiro(v, int(padrao))
+			TYPE_STRING:
+				if not (v is String):
+					out[k] = padrao
+	out["versao"] = 1
+
+	var tabelas: Dictionary = {}
+	for id in out["tabelas"]:
+		var rows: Variant = out["tabelas"][id]
+		var clean: Array = []
+		if rows is Array:
+			for row in rows:
+				if not (row is Dictionary):
+					continue
+				var entry: Dictionary = row.duplicate(true)
+				for key in ["poder", "pontuacao", "torre", "nivel", "onda", "fase", "mortes", "estrelas", "tempo", "ciclo", "vitorias", "pb", "dano_causado", "BP"]:
+					if entry.has(key) and not _P.numero(entry[key]):
+						entry.erase(key)
+				for key in ["id", "nome", "classe", "timestamp"]:
+					if entry.has(key) and not (entry[key] is String or entry[key] is StringName or _P.numero(entry[key])):
+						entry.erase(key)
+				if entry.has("jogador") and not (entry["jogador"] is bool):
+					entry["jogador"] = false
+				if (entry["id"] if entry.has("id") else null) is int:
+					entry["id"] = str(entry["id"])
+				clean.append(entry)
+		tabelas[str(id)] = clean
+	out["tabelas"] = tabelas
+
+	var arv: Dictionary = {}
+	for k in out["arvore"]:
+		if _P.numero(out["arvore"][k]):
+			arv[str(k)] = _P.inteiro(out["arvore"][k])
+	out["arvore"] = arv
+
+	var marcos: Dictionary = {}
+	for k in out["marcos"]:
+		if out["marcos"][k] is Array:
+			var feitos: Array = []
+			for meta in out["marcos"][k]:
+				if _P.numero(meta):
+					feitos.append(int(meta))
+			marcos[str(k)] = feitos
+	out["marcos"] = marcos
+
+	var resgates: Dictionary = {}
+	for k in out["resgates"]:
+		if out["resgates"][k] is bool:
+			resgates[str(k)] = out["resgates"][k]
+	out["resgates"] = resgates
+
+	for k in ["diario", "semanal", "temporada"]:
+		if not (out["periodos"].get(k, null) is String):
+			out["periodos"][k] = ""
+	for par in [["caixa_dia", "usadas"], ["arena_dia", "lutas"]]:
+		var d: Dictionary = out[par[0]]
+		if not (d.get("id", null) is String):
+			d["id"] = ""
+		d[par[1]] = _P.inteiro(d.get(par[1], 0))
+
+	var hist: Array = []
+	for h in out["historico_periodos"]:
+		if h is Dictionary:
+			hist.append(h)
+	out["historico_periodos"] = hist
+	return out
 
 
 func reload_from_save() -> void:

@@ -14,6 +14,7 @@ signal sucesso(resultado: Dictionary)
 signal falha(motivo: String, msg: String, resultado: Dictionary)
 signal sem_recurso(custos: Dictionary, faltando: Dictionary)
 signal bonus_mudou(bonus: Dictionary)
+signal estado_restaurado(estado: Dictionary)
 
 const Pay := preload("res://scripts/systems/ItemUpgradePay.gd")
 const DATA_PATH := "res://data/sets.json"
@@ -26,7 +27,9 @@ const MULT_RARIDADE := {
 
 static var _instancia = null
 
+const Persist := preload("res://scripts/systems/PersistenciaUtils.gd")
 var data: Dictionary = {}
+var _estado_ativo: Dictionary = {}
 
 
 static func obter():
@@ -300,10 +303,113 @@ func aplicar(equipados: Dictionary = {}) -> Dictionary:
 	res["success"] = true
 	res["ok"] = true
 	res["msg"] = "Bônus de set recalculados"
+	var cache := res.duplicate(true)
+	cache.erase("success")
+	cache.erase("ok")
+	cache.erase("msg")
+	_estado_ativo = cache
 	sucesso.emit(res)
 	bonus_mudou.emit(res.get("bonus", {}))
 	return res
 
+
+func estado_padrao() -> Dictionary:
+	return {
+		"regra": "v99 seção 2.4",
+		"combinacao": {"quantidade": 0, "raridade": 0, "produto": 0, "pecas": 0, "ativo": false},
+		"quantidade": 0,
+		"raridade": 0,
+		"produto": 0,
+		"sets": [],
+		"bonus": {"quantidade": 0, "raridade": 0, "produto": 0},
+	}
+
+
+# O equipamento salvo é a fonte de verdade dos bônus de set.
+func serialize(save_override: Node = null) -> Dictionary:
+	var s: Node = save_override if save_override != null else Pay.save_node()
+	var eq: Variant = {}
+	if s != null:
+		eq = s.save_data.get("eq", {})
+		if not (eq is Dictionary) or (eq as Dictionary).is_empty():
+			eq = s.save_data.get("equip", {})
+	if not (eq is Dictionary) or (eq as Dictionary).is_empty():
+		_estado_ativo = estado_padrao()
+		return _estado_ativo.duplicate(true)
+
+	var seguro: Dictionary = {}
+	for slot in eq:
+		var item: Variant = eq[slot]
+		if not (item is Dictionary):
+			continue
+		var c: Dictionary = Persist.json_seguro(item)
+		if not (c.get("slot", null) is String) or str(c["slot"]).strip_edges() == "":
+			continue
+		for k in ["set_id", "conjunto", "nome", "id", "raridade"]:
+			if c.has(k) and not (c[k] is String):
+				if k == "raridade":
+					c[k] = "comum"
+				else:
+					c[k] = ""
+		if c.has("r"):
+			c["r"] = Persist.inteiro(c["r"])
+		if c.has("evo"):
+			c["evo"] = Persist.inteiro(c["evo"])
+		if c.has("evoluido") and not (c["evoluido"] is bool):
+			c["evoluido"] = false
+		seguro[str(slot)] = c
+	if seguro.is_empty():
+		_estado_ativo = estado_padrao()
+	else:
+		_estado_ativo = avaliar(seguro).duplicate(true)
+	return _estado_ativo.duplicate(true)
+
+
+func deserialize(blob: Variant) -> Dictionary:
+	var out := estado_padrao()
+	if not (blob is Dictionary):
+		_estado_ativo = out
+		estado_restaurado.emit(_estado_ativo.duplicate(true))
+		return {"ok": false, "success": false, "msg": "Estado de sets inválido; usando padrões"}
+	var d: Dictionary = blob
+	if not d.is_empty():
+		var qtd := Persist.inteiro(d.get("quantidade", 0))
+		var rar := Persist.inteiro(d.get("raridade", 0))
+		if qtd not in LIMIARES_PADRAO:
+			qtd = 0
+			rar = 0
+		rar = clampi(rar, 0, 8)
+		var produto := qtd * rar
+		var combo: Dictionary = d["combinacao"] if d.get("combinacao", null) is Dictionary else {}
+		var ativo: bool = qtd > 0 and (combo.get("ativo", true) is bool and bool(combo.get("ativo", true)))
+		if not ativo:
+			qtd = 0
+			rar = 0
+			produto = 0
+		out["quantidade"] = qtd
+		out["raridade"] = rar
+		out["produto"] = produto
+		out["bonus"] = {"quantidade": qtd, "raridade": rar, "produto": produto}
+		out["combinacao"] = {
+			"quantidade": qtd, "raridade": rar, "produto": produto,
+			"pecas": Persist.inteiro(combo.get("pecas", 0)) if ativo else 0,
+			"ativo": ativo,
+		}
+		if d.get("sets", null) is Array:
+			for row in d["sets"]:
+				if row is Dictionary and row.get("set_id", null) is String:
+					out["sets"].append({
+						"set_id": str(row["set_id"]),
+						"nome": str(row["nome"]) if row.get("nome", null) is String else str(row["set_id"]),
+						"pecas": Persist.inteiro(row.get("pecas", 0)),
+					})
+	_estado_ativo = out
+	estado_restaurado.emit(_estado_ativo.duplicate(true))
+	return {"ok": true, "success": true, "msg": "Sets restaurados", "sets_ativos": _estado_ativo.duplicate(true)}
+
+
+func get_estado_ativo() -> Dictionary:
+	return _estado_ativo.duplicate(true)
 
 func _emit_falha(motivo: String, msg: String, extra: Dictionary) -> Dictionary:
 	var res := {"success": false, "ok": false, "motivo": motivo, "msg": msg}

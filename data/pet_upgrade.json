@@ -1,0 +1,7 @@
+{
+  "max_nivel": 20,
+  "bonus_dano_impar": 0.02,
+  "bonus_vida_par": 0.03,
+  "custo_jade_base": 10,
+  "custo_jade_por_nivel": 5
+}

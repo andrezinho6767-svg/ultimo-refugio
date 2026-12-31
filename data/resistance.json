@@ -1,0 +1,9 @@
+{
+  "fogo": 0.0,
+  "gelo": 0.0,
+  "raio": 0.0,
+  "veneno": 0.0,
+  "fisico": 0.0,
+  "magico": 0.0,
+  "max": 0.75
+}

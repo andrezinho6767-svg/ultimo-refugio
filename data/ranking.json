@@ -1,0 +1,260 @@
+{
+  "versao": "v99",
+  "descricao": "Ranking de Poder e moeda PB. Fonte: docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md. Cada bloco traz origem no formato 'v99 secao X', 'repo' ou 'escolhido'.",
+  "nomenclatura": {
+    "poder": {
+      "id": "poder",
+      "nome": "Poder de Batalha",
+      "sigla_mapa": "PB",
+      "papel": "forca_do_heroi",
+      "teto": 50000000,
+      "origem": "v99 secao 8.1",
+      "nota": "No mapa, PB na ficha do herói e no Ranking de Poder é poderHeroi, não a moeda."
+    },
+    "moeda_pb": {
+      "id": "pb",
+      "nome": "PB",
+      "papel": "moeda",
+      "ganha": ["vitorias", "arena", "chefes", "caixas", "marcos"],
+      "gasta": ["arvore"],
+      "origem": "v99 secao 11",
+      "nota": "A seção 11 lista PB como recurso gasto na árvore. A seção 8.1 chama o ganho de PB_VITORIA/PB_ARENA/PB_CHEFE. EconomyManager já persiste essa moeda em save.pb."
+    },
+    "ranking_v99": {
+      "nome": "Ranking de Poder",
+      "campos": ["heroi", "classe", "nivel", "BP", "torre", "set"],
+      "origem": "v99 secao 14"
+    }
+  },
+  "poder_batalha": {
+    "formula": "round(1 + 49999999 * soma(peso_i * valor_i) / soma(pesos))",
+    "formula_legado_repo": "atk * 2 + def * 1.5 + hp * 0.1 + crit * 100",
+    "ranking": [],
+    "teto": 50000000,
+    "pesos": {
+      "mais": 65,
+      "qualidade": 10,
+      "grau_gema": 7,
+      "nivel": 6,
+      "arvore": 4,
+      "bonus": 8
+    },
+    "PB_PESO_MAIS": 65,
+    "PB_PESO_QUALIDADE": 10,
+    "PB_PESO_GRAU_GEMA": 7,
+    "PB_PESO_NIVEL": 6,
+    "PB_PESO_ARVORE": 4,
+    "PB_PESO_BONUS": 8,
+    "PB_NIVEL_MAX": 100,
+    "PB_ARVORE_MAX": 90,
+    "PB_BONUS_REFERENCIA": 2000,
+    "plus_max_compose": 20,
+    "raridade_efetiva_max": 8,
+    "gema_grau_max": 2,
+    "pd_max": 5,
+    "sockets_max": 2,
+    "bencao_max": 4,
+    "refino_max": 20,
+    "polimento_max": 5,
+    "estrelas_max": 10,
+    "evo_max": 3,
+    "origem": "v99 secao 8.1",
+    "origem_tetos_item": "v99 secoes 2.2, 3.2, 3.3, 3.6, 3.7, 3.8, 3.9, 3.11",
+    "nota_normalizacao": "O mapa descreve cada valor_i como média normalizada e não publica o código interno. plus usa (plus/20)^1.5. Os demais eixos dividem pelo teto da seção correspondente. A fórmula antiga do repo fica em formula_legado_repo."
+  },
+  "pontos_batalha": {
+    "PB_VITORIA": 2,
+    "PB_ARENA": 5,
+    "PB_CHEFE_MIN": 100,
+    "PB_CHEFE_MAX": 2000,
+    "SUPER_PB_A_CADA_DANO": 300,
+    "ganho_por_vitoria": 2,
+    "ganho_por_derrota": 0,
+    "uso": "arvore",
+    "moeda": "pb",
+    "caixa_batalha": {
+      "pb": 10,
+      "cristais": 20,
+      "limite_diario": 3,
+      "origem": "v99 secao 8.1"
+    },
+    "origem": "v99 secao 8.1",
+    "origem_tita": "v99 secao 5.7",
+    "origem_derrota": "v99 secao 8.1",
+    "nota_derrota": "O mapa só lista ganho em vitória, arena, chefe, caixa e marco. Derrota não concede PB.",
+    "nota_curva_chefe": "A curva usa o poder do herói: t = clamp(poder / 50000000, 0, 1); PB = round(lerp(100, 2000, t)). O mapa diz 'conforme poder' sem publicar a interpolação.",
+    "conversao_ouro_repo": {
+      "precisa": 10,
+      "produz": 50,
+      "origem": "repo",
+      "nota": "Conversão do EconomyManager. O mapa gasta PB na árvore, não em ouro."
+    }
+  },
+  "arena": {
+    "ARENA_RIVAIS": 4,
+    "ARENA_DANO_POR_NIVEL_PCT": 1,
+    "ARENA_NIVEL_MAX": 999,
+    "ARENA_VIDA_POR_NIVEL": 0.04,
+    "ARENA_OURO_POR_NIVEL": 20,
+    "ARENA_LIMITE_PASSE": [5, 10, 15, 20],
+    "PB_ARENA": 5,
+    "premio_classico": {"ouro": 350, "cristais": 8},
+    "espiritual": {
+      "rivais_mult": 3,
+      "drops": ["orbe", "tomo", "totem"]
+    },
+    "CUSTO_ARENA": 10,
+    "origem": "v99 secao 5.6",
+    "origem_custo": "v99 secao 5.1",
+    "nota_ligas": "A seção 5.6 não define 10 ligas de ranking. As 10 Ligas Metálicas da v47 são qualidade de item (seção 14) e saíram da UI na v80."
+  },
+  "passe": {
+    "niveis": [
+      {"nivel": 0, "id": "gratuito", "nome": "Gratuito", "preco_jade": 0, "limite_arena_dia": 5, "pulo": 0.5, "pb_diario": 0, "recuperacao_calendario": 2},
+      {"nivel": 1, "id": "basico", "nome": "Básico", "preco_jade": 100, "limite_arena_dia": 10, "pulo": 0.6, "pb_diario": 5, "recuperacao_calendario": 4},
+      {"nivel": 2, "id": "prata", "nome": "Pago / Prata", "preco_jade": 500, "limite_arena_dia": 15, "pulo": 0.75, "pb_diario": 8, "recuperacao_calendario": 7},
+      {"nivel": 3, "id": "maximo", "nome": "Super / Máximo", "preco_jade": 1200, "limite_arena_dia": 20, "pulo": 1.0, "pb_diario": 10, "recuperacao_calendario": 12}
+    ],
+    "PASSE_BASICO_JADE": 100,
+    "CAL_OURO_POR_DIA": 200,
+    "CAL_CRISTAIS_A_CADA_5": 10,
+    "moeda_pb_diario": true,
+    "origem": "v99 secao 9",
+    "nota": "PB diário do passe é a moeda PB da seção 11, não o Poder de Batalha."
+  },
+  "marcos": {
+    "premio": "10×(i+1) PB",
+    "trilhas": {
+      "vitorias": {"metas": [1, 5, 10, 25, 50, 100, 200, 350, 500, 750, 1000]},
+      "niveis_arvore": {"metas": [1, 5, 10, 20, 35, 50, 70, 90]},
+      "qualidade_itens": {"metas": [1, 3, 5, 10, 15, 25]},
+      "nivel_heroi": {"metas": [5, 10, 15, 20, 30, 40, 50]}
+    },
+    "origem": "v99 secao 7.4"
+  },
+  "arvore": {
+    "PB_CUSTO_BASE": 5,
+    "custo": "PB_CUSTO_BASE * (L+1)",
+    "pai_minimo": 1,
+    "PB_ARVORE_MAX": 90,
+    "nos": [
+      {"id": "raiz", "nome": "Sobrevivente", "pai": "", "nivel_max": 10, "ganho": 0.02, "atributo": "hp"},
+      {"id": "forca", "nome": "Força", "pai": "raiz", "nivel_max": 10, "ganho": 0.03, "atributo": "dmg"},
+      {"id": "vigor", "nome": "Vigor", "pai": "raiz", "nivel_max": 10, "ganho": 0.04, "atributo": "hp"},
+      {"id": "agil", "nome": "Agilidade", "pai": "raiz", "nivel_max": 10, "ganho": 0.02, "atributo": "v"},
+      {"id": "olho", "nome": "Precisão", "pai": "forca", "nivel_max": 10, "ganho": 0.01, "atributo": "crit"},
+      {"id": "furia", "nome": "Fúria", "pai": "forca", "nivel_max": 10, "ganho": 0.05, "atributo": "critx"},
+      {"id": "cura", "nome": "Cura", "pai": "vigor", "nivel_max": 5, "ganho": 0.4, "atributo": "regen"},
+      {"id": "pele", "nome": "Fortaleza", "pai": "vigor", "nivel_max": 10, "ganho": 0.03, "atributo": "hp"},
+      {"id": "passo", "nome": "Passo leve", "pai": "agil", "nivel_max": 5, "ganho": 0.02, "atributo": "v"},
+      {"id": "mira", "nome": "Golpe certo", "pai": "agil", "nivel_max": 10, "ganho": 0.02, "atributo": "dmg"}
+    ],
+    "origem": "v99 secao 8.2"
+  },
+  "economia": {
+    "pb": {
+      "ganha": "vitórias, arena, chefes, caixas, marcos",
+      "gasta": "árvore"
+    },
+    "start": {"ouro": 300, "cristais": 20},
+    "origem": "v99 secao 11"
+  },
+  "ranking_top_n": 10,
+  "origem_top_n": "repo",
+  "desempate_ranking": ["pontuacao", "onda", "fase", "mortes", "estrelas", "tempo_menor", "timestamp_mais_antigo"],
+  "origem_desempate": "repo",
+  "desempate_poder": ["poder", "torre", "nivel", "timestamp_mais_antigo"],
+  "origem_desempate_poder": "escolhido",
+  "aliases_modo": {
+    "infinito": "sobrevivencia",
+    "sobrevivencia_infinita": "sobrevivencia",
+    "modo_infinito": "sobrevivencia"
+  },
+  "modos_com_ranking": [
+    "torre",
+    "arena",
+    "sobrevivencia",
+    "chefes",
+    "ascensao",
+    "tita",
+    "torre_infernal",
+    "sobrevivencia_extrema"
+  ],
+  "origem_modos": "repo",
+  "ligas": [
+    {"id": "bronze", "nome": "Bronze", "min_poder": 0, "bonus": 1.0, "origem": "repo"},
+    {"id": "prata", "nome": "Prata", "min_poder": 1000, "bonus": 1.1, "origem": "repo"},
+    {"id": "ouro", "nome": "Ouro", "min_poder": 5000, "bonus": 1.2, "origem": "repo"},
+    {"id": "platina", "nome": "Platina", "min_poder": 10000, "bonus": 1.3, "origem": "repo"},
+    {"id": "diamante", "nome": "Diamante", "min_poder": 25000, "bonus": 1.5, "origem": "repo"}
+  ],
+  "liga_eixo": "poder",
+  "origem_ligas": "repo",
+  "nota_ligas": "Faixas de data/ranking_tiers.json aplicadas ao Poder de Batalha. O mapa v99 não traz escada de ligas de ranking. O bônus da faixa não multiplica o ganho de PB da seção 8.1.",
+  "aplicar_bonus_liga": false,
+  "periodos": {
+    "diario": {"reset": "00:00 horário local", "origem": "repo"},
+    "semanal": {"reset": "segunda-feira 00:00 horário local", "origem": "repo"},
+    "temporada": {"duracao_dias": 28, "epoch_unix": 1767225600, "origem": "escolhido", "nota": "O mapa não define temporada de ranking. epoch = 2026-01-01 00:00:00 UTC."}
+  },
+  "reset_pb_na_temporada": false,
+  "origem_reset_pb": "v99 secao 11",
+  "nota_reset": "PB é moeda persistente. Reset de período limpa tabelas e libera novo resgate. Saldo de PB, árvore e marcos permanecem.",
+  "offline": {
+    "simular_oponentes": true,
+    "origem": "escolhido",
+    "nota": "O protótipo é offline. Ranking de Poder mistura o herói local com oponentes simulados. ARENA_RIVAIS=4 vem da seção 5.6."
+  },
+  "oponentes_simulados": [
+    {"id": "sim_01", "nome": "Lyra", "classe": "archer", "nivel": 12, "poder": 4200, "torre": 8, "pb": 40, "pontuacao": 980},
+    {"id": "sim_02", "nome": "Darius", "classe": "warrior", "nivel": 18, "poder": 16000, "torre": 22, "pb": 90, "pontuacao": 1420},
+    {"id": "sim_03", "nome": "Mei", "classe": "taoist", "nivel": 9, "poder": 2400, "torre": 4, "pb": 18, "pontuacao": 760},
+    {"id": "sim_04", "nome": "Kael", "classe": "ninja", "nivel": 22, "poder": 54000, "torre": 40, "pb": 210, "pontuacao": 2100},
+    {"id": "sim_05", "nome": "Rurik", "classe": "trojan", "nivel": 15, "poder": 8800, "torre": 14, "pb": 55, "pontuacao": 1180},
+    {"id": "sim_06", "nome": "Soren", "classe": "warrior", "nivel": 30, "poder": 112000, "torre": 70, "pb": 400, "pontuacao": 2680},
+    {"id": "sim_07", "nome": "Nia", "classe": "archer", "nivel": 7, "poder": 900, "torre": 2, "pb": 8, "pontuacao": 410},
+    {"id": "sim_08", "nome": "Vesper", "classe": "taoist", "nivel": 26, "poder": 76000, "torre": 55, "pb": 280, "pontuacao": 2330},
+    {"id": "sim_09", "nome": "Holt", "classe": "trojan", "nivel": 11, "poder": 5100, "torre": 9, "pb": 33, "pontuacao": 870},
+    {"id": "sim_10", "nome": "Iria", "classe": "ninja", "nivel": 19, "poder": 30500, "torre": 28, "pb": 120, "pontuacao": 1710},
+    {"id": "sim_11", "nome": "Bram", "classe": "warrior", "nivel": 5, "poder": 400, "torre": 1, "pb": 4, "pontuacao": 220},
+    {"id": "sim_12", "nome": "Quilla", "classe": "archer", "nivel": 34, "poder": 268000, "torre": 96, "pb": 620, "pontuacao": 3120}
+  ],
+  "origem_oponentes": "escolhido",
+  "recompensas_posicao": {
+    "diario": {
+      "1": {"ouro": 80, "origem": "escolhido"},
+      "2": {"ouro": 50, "origem": "escolhido"},
+      "3": {"ouro": 35, "origem": "escolhido"},
+      "4-10": {"ouro": 15, "origem": "escolhido"}
+    },
+    "semanal": {
+      "1": {"ouro": 250, "cristais": 8, "origem": "escolhido"},
+      "2": {"ouro": 160, "cristais": 5, "origem": "escolhido"},
+      "3": {"ouro": 110, "cristais": 3, "origem": "escolhido"},
+      "4-10": {"ouro": 50, "cristais": 1, "origem": "escolhido"}
+    },
+    "temporada": {
+      "1": {"ouro": 800, "cristais": 20, "jade": 10, "origem": "escolhido"},
+      "2": {"ouro": 500, "cristais": 12, "jade": 6, "origem": "escolhido"},
+      "3": {"ouro": 320, "cristais": 8, "jade": 3, "origem": "escolhido"},
+      "4-10": {"ouro": 140, "cristais": 3, "origem": "escolhido"}
+    },
+    "nota": "O mapa não tabela prêmio por posição no Ranking de Poder. Arena clássica usa 350 ouro + 8 cristais (seção 5.6)."
+  },
+  "recompensas_liga": {
+    "bronze": {"ouro": 20, "origem": "escolhido"},
+    "prata": {"ouro": 40, "cristais": 1, "origem": "escolhido"},
+    "ouro": {"ouro": 70, "cristais": 2, "frag": 1, "origem": "escolhido"},
+    "platina": {"ouro": 110, "cristais": 3, "frag": 1, "origem": "escolhido"},
+    "diamante": {"ouro": 160, "cristais": 4, "perola": 1, "origem": "escolhido"}
+  },
+  "periodo_recompensa_liga": "semanal",
+  "nota_recompensas_liga": "Recompensa de faixa é semanal e única. Moedas passam pelo EconomyManager; perola/pedra/broca/selo vão para save.mat.",
+  "persistencia": {
+    "chave_save": "ranking_v99",
+    "chave_poder": "poder",
+    "chave_moeda": "pb",
+    "origem": "escolhido",
+    "nota": "SaveManager.store grava save_data inteiro e load_save faz merge. ranking_v99 e poder sobrevivem sem alterar SaveManager.gd. A moeda PB continua em save.pb via EconomyManager."
+  }
+}

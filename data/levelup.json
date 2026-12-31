@@ -1,0 +1,9 @@
+{
+  "max_nivel": 100,
+  "bonus_por_nivel": {
+    "hp": 10,
+    "atk": 2,
+    "def": 1,
+    "mana": 5
+  }
+}

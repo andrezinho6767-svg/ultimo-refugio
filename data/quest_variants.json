@@ -1,0 +1,14 @@
+{
+  "coletar_10": {
+    "texto": "Colete 10 materiais",
+    "meta": 10
+  },
+  "forjar_5": {
+    "texto": "Forje 5 itens",
+    "meta": 5
+  },
+  "derrotar_20": {
+    "texto": "Derrote 20 inimigos",
+    "meta": 20
+  }
+}

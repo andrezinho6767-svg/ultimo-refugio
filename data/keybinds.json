@@ -1,0 +1,9 @@
+{
+  "customizavel": true,
+  "padrao": {
+    "frente": "W",
+    "tras": "S",
+    "esquerda": "A",
+    "direita": "D"
+  }
+}

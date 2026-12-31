@@ -1,0 +1,14 @@
+{
+  "floresta_norte": {
+    "tipo": "erva",
+    "chance": 0.4
+  },
+  "caverna_profunda": {
+    "tipo": "minerio",
+    "chance": 0.3
+  },
+  "vulcao_cratera": {
+    "tipo": "essencia",
+    "chance": 0.1
+  }
+}

@@ -1,0 +1,152 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ForgePanel.gd" id="1"]
+[ext_resource type="Script" path="res://ui/icons/icon_binder_boot.gd" id="2"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="3"]
+
+[node name="Forge" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="IconBinderBoot" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 32.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 280.0
+offset_bottom = 40.0
+text = "Forja"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.88, 0.52, 1)
+
+[node name="GoldLabel" type="Label" parent="Panel"]
+offset_left = 280.0
+offset_top = 12.0
+offset_right = 1200.0
+offset_bottom = 36.0
+text = ""
+
+[node name="List" type="ItemList" parent="Panel"]
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 280.0
+offset_bottom = 300.0
+
+[node name="ItemStrip" type="HBoxContainer" parent="Panel"]
+offset_left = 16.0
+offset_top = 308.0
+offset_right = 620.0
+offset_bottom = 372.0
+theme_override_constants/separation = 6
+
+[node name="Info" type="RichTextLabel" parent="Panel"]
+offset_left = 296.0
+offset_top = 48.0
+offset_right = 700.0
+offset_bottom = 300.0
+bbcode_enabled = true
+text = "Selecione um equipamento."
+
+[node name="ForgeBtn" type="Button" parent="Panel"]
+offset_left = 716.0
+offset_top = 48.0
+offset_right = 980.0
+offset_bottom = 92.0
+text = "Forjar (+1 a +12)"
+
+[node name="SpiritBtn" type="Button" parent="Panel"]
+offset_left = 716.0
+offset_top = 100.0
+offset_right = 980.0
+offset_bottom = 140.0
+text = "Forja Espiritual"
+
+[node name="Msg" type="Label" parent="Panel"]
+offset_left = 716.0
+offset_top = 148.0
+offset_right = 1220.0
+offset_bottom = 200.0
+autowrap_mode = 3
+text = ""
+
+[node name="FuseTitle" type="Label" parent="Panel"]
+offset_left = 716.0
+offset_top = 208.0
+offset_right = 1100.0
+offset_bottom = 232.0
+text = "Fusão de pedras"
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+
+[node name="FuseLevel" type="OptionButton" parent="Panel"]
+offset_left = 716.0
+offset_top = 236.0
+offset_right = 900.0
+offset_bottom = 268.0
+
+[node name="FuseBtn" type="Button" parent="Panel"]
+offset_left = 912.0
+offset_top = 236.0
+offset_right = 1100.0
+offset_bottom = 268.0
+text = "Fundir Pedras"
+
+[node name="FuseInfo" type="Label" parent="Panel"]
+offset_left = 716.0
+offset_top = 272.0
+offset_right = 1220.0
+offset_bottom = 300.0
+text = ""
+
+[node name="SocketTitle" type="Label" parent="Panel"]
+offset_left = 16.0
+offset_top = 380.0
+offset_right = 400.0
+offset_bottom = 404.0
+text = "Soquetes e gemas"
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+
+[node name="SocketBox" type="VBoxContainer" parent="Panel"]
+offset_left = 16.0
+offset_top = 408.0
+offset_right = 520.0
+offset_bottom = 620.0
+theme_override_constants/separation = 6
+
+[node name="GemOption" type="OptionButton" parent="Panel"]
+offset_left = 540.0
+offset_top = 408.0
+offset_right = 820.0
+offset_bottom = 444.0
+
+[node name="InsertGemBtn" type="Button" parent="Panel"]
+offset_left = 832.0
+offset_top = 408.0
+offset_right = 1040.0
+offset_bottom = 444.0
+text = "Engastar Gema"
+
+[node name="Back" type="Button" parent="Panel"]
+offset_left = 16.0
+offset_top = 628.0
+offset_right = 140.0
+offset_bottom = 664.0
+text = "Voltar ao Lobby"

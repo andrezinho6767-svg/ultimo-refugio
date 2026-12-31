@@ -1,0 +1,20 @@
+{
+  "warrior_2": {
+    "nome": "Resistência",
+    "bonus": {
+      "def": 0.05
+    }
+  },
+  "trojan_2": {
+    "nome": "Fúria",
+    "bonus": {
+      "atk": 0.05
+    }
+  },
+  "archer_2": {
+    "nome": "Precisão",
+    "bonus": {
+      "crit": 0.03
+    }
+  }
+}

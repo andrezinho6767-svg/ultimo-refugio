@@ -1,0 +1,25 @@
+{
+  "tipos": [
+    {
+      "nome": "Capacete de Couro",
+      "bonus": {
+        "def": 0.03,
+        "hp": 0.02
+      }
+    },
+    {
+      "nome": "Capacete de Ferro",
+      "bonus": {
+        "def": 0.05,
+        "hp": 0.03
+      }
+    },
+    {
+      "nome": "Capacete Místico",
+      "bonus": {
+        "def": 0.08,
+        "hp": 0.05
+      }
+    }
+  ]
+}

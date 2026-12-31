@@ -1,0 +1,10 @@
+{
+  "tipos": [
+    "conquista",
+    "nivel",
+    "item",
+    "missao",
+    "erro"
+  ],
+  "duracao": 3.0
+}

@@ -1,0 +1,7 @@
+{
+  "qualidade": "medio",
+  "sombras": true,
+  "particulas": true,
+  "anti_aliasing": true,
+  "vsync": true
+}

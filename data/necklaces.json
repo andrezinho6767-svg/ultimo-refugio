@@ -1,0 +1,25 @@
+{
+  "tipos": [
+    {
+      "nome": "Colar de Couro",
+      "bonus": {
+        "atk": 0.02,
+        "hp": 0.02
+      }
+    },
+    {
+      "nome": "Colar de Ferro",
+      "bonus": {
+        "atk": 0.04,
+        "hp": 0.03
+      }
+    },
+    {
+      "nome": "Colar Místico",
+      "bonus": {
+        "atk": 0.06,
+        "hp": 0.05
+      }
+    }
+  ]
+}

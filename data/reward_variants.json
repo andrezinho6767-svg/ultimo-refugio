@@ -1,0 +1,14 @@
+{
+  "primeira_vitoria": {
+    "ouro": 100,
+    "xp": 50
+  },
+  "sem_dano": {
+    "ouro": 200,
+    "xp": 100
+  },
+  "velocidade": {
+    "ouro": 150,
+    "xp": 75
+  }
+}

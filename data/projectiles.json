@@ -1,0 +1,27 @@
+{
+  "onda": {
+    "velocidade": 15,
+    "alcance": 10,
+    "tipo": "onda"
+  },
+  "corte": {
+    "velocidade": 0,
+    "alcance": 2,
+    "tipo": "melee"
+  },
+  "flecha": {
+    "velocidade": 20,
+    "alcance": 15,
+    "tipo": "projetil"
+  },
+  "talisma": {
+    "velocidade": 12,
+    "alcance": 12,
+    "tipo": "magico"
+  },
+  "shuriken": {
+    "velocidade": 18,
+    "alcance": 8,
+    "tipo": "projetil"
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "dia": 8,
+    "ouro": 200,
+    "pedra": 3
+  },
+  {
+    "dia": 14,
+    "jade": 20,
+    "essencia": 1
+  },
+  {
+    "dia": 30,
+    "jade": 50,
+    "item_raro": 1
+  }
+]

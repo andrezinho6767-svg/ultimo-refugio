@@ -1,0 +1,9 @@
+{
+  "habilitado": false,
+  "eventos": [
+    "inicio",
+    "fim",
+    "morte",
+    "nivel"
+  ]
+}

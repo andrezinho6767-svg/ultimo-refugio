@@ -1,0 +1,14 @@
+{
+  "campanha_dificil": {
+    "nome": "Campanha Difícil",
+    "mult": 1.5
+  },
+  "torre_infernal": {
+    "nome": "Torre Infernal",
+    "mult": 2.0
+  },
+  "sobrevivencia_extrema": {
+    "nome": "Sobrevivência Extrema",
+    "mult": 1.8
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "capacete": {
+    "nome": "Capacete",
+    "stats": {
+      "def": 3,
+      "hp": 6
+    }
+  },
+  "armadura": {
+    "nome": "Armadura",
+    "stats": {
+      "def": 5,
+      "hp": 15
+    }
+  },
+  "arma": {
+    "nome": "Arma Principal",
+    "stats": {
+      "atk": 3
+    }
+  },
+  "secundaria": {
+    "nome": "Arma Secundária",
+    "stats": {
+      "atk": 2,
+      "def": 1
+    }
+  },
+  "colar": {
+    "nome": "Colar",
+    "stats": {
+      "atk": 1,
+      "hp": 8
+    }
+  },
+  "anel": {
+    "nome": "Anel",
+    "stats": {
+      "atk": 2
+    }
+  },
+  "pulseira": {
+    "nome": "Pulseira",
+    "stats": {
+      "def": 2,
+      "hp": 5
+    }
+  },
+  "botas": {
+    "nome": "Botas",
+    "stats": {
+      "vel": 6,
+      "def": 1
+    }
+  },
+  "acessorio": {
+    "nome": "Acessório",
+    "stats": {}
+  },
+  "asas": {
+    "nome": "Asas",
+    "stats": {
+      "atk": 3,
+      "vel": 5
+    }
+  },
+  "montaria": {
+    "nome": "Montaria",
+    "stats": {
+      "vel": 10,
+      "hp": 20
+    }
+  },
+  "reliquia": {
+    "nome": "Relíquia",
+    "stats": {
+      "atk": 4,
+      "def": 2
+    }
+  },
+  "mascote": {
+    "nome": "Mascote",
+    "stats": {
+      "atk": 2,
+      "hp": 15
+    }
+  },
+  "cinto": {
+    "nome": "Cinto",
+    "stats": {
+      "def": 3,
+      "hp": 12
+    }
+  },
+  "luvas": {
+    "nome": "Luvas",
+    "stats": {
+      "atk": 3,
+      "def": 1
+    }
+  }
+}

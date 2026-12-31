@@ -1,0 +1,52 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/PlayerController.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/systems/Enemy.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/systems/WinCondition.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/systems/EquipmentApplier.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/systems/Ground.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/StatsPanel.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/systems/WaveManager.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SkillBar.tscn" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/DailyMissionsPanel.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/systems/CombatDirector.gd" id="11"]
+
+[node name="Combat" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("6")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource("1")
+position = Vector3(0, 0.5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 4, 7)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 10, 3)
+shadow_enabled = true
+light_energy = 1.2
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+
+[node name="StatsPanel" parent="." instance=ExtResource("7")]
+
+[node name="WinCondition" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="EquipmentApplier" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="SkillBar" parent="HUD" instance=ExtResource("9")]
+
+[node name="DailyMissionsPanel" type="CanvasLayer" parent="."]
+script = ExtResource("10")
+
+[node name="CombatDirector" type="CanvasLayer" parent="."]
+script = ExtResource("11")

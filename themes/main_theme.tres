@@ -1,0 +1,21 @@
+[gd_resource type="Theme" format=3]
+
+[resource]
+default_font_size = 20
+Label/font_sizes/font_size = 22
+Button/font_sizes/font_size = 20
+Button/colors/font_color = Color(1, 0.95, 0.85, 1)
+Button/colors/font_hover_color = Color(1, 0.9, 0.6, 1)
+Panel/styles/panel = SubResource("StyleBoxFlat_1")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.08, 0.06, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.65, 0.3, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8

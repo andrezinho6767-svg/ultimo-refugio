@@ -1,0 +1,22 @@
+{
+  "floresta": [
+    "comum",
+    "refinado"
+  ],
+  "caverna": [
+    "refinado",
+    "unico"
+  ],
+  "ruinas": [
+    "unico",
+    "elite"
+  ],
+  "castelo": [
+    "elite",
+    "super"
+  ],
+  "vulcao": [
+    "super",
+    "divino"
+  ]
+}

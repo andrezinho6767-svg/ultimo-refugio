@@ -1,0 +1,18 @@
+{
+  "pedra_rara": {
+    "nome": "Pedra Rara",
+    "preco": 500
+  },
+  "perola_negra": {
+    "nome": "Pérola Negra",
+    "preco": 2000
+  },
+  "broca_diamante": {
+    "nome": "Broca de Diamante",
+    "preco": 1500
+  },
+  "essencia_pura": {
+    "nome": "Essência Pura",
+    "preco": 0
+  }
+}

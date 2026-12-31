@@ -1,0 +1,25 @@
+{
+  "niveis": 50,
+  "xp_por_nivel": 100,
+  "recompensas": {
+    "1": {
+      "ouro": 100
+    },
+    "5": {
+      "pedra": 5
+    },
+    "10": {
+      "frag": 5
+    },
+    "20": {
+      "broca": 2
+    },
+    "30": {
+      "perola": 2
+    },
+    "50": {
+      "essencia": 2,
+      "jade": 50
+    }
+  }
+}

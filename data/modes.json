@@ -1,0 +1,47 @@
+{
+  "campanha": {
+    "nome": "Campanha",
+    "descricao": "Progressão linear (~300 fases)",
+    "energia": 5
+  },
+  "torre": {
+    "nome": "Torre do Abismo",
+    "descricao": "Andares progressivos (~300)",
+    "energia": 8
+  },
+  "arena": {
+    "nome": "Arena",
+    "descricao": "Combate PvP ou ranking",
+    "energia": 3
+  },
+  "sobrevivencia": {
+    "nome": "Sobrevivência",
+    "descricao": "Ondas infinitas",
+    "energia": 10
+  },
+  "chefes": {
+    "nome": "Chefes Clássicos",
+    "descricao": "Encontros especiais de boss",
+    "energia": 6
+  },
+  "ascensao": {
+    "nome": "Ascensão",
+    "descricao": "Modo de ascensão",
+    "energia": 7
+  },
+  "espiritual": {
+    "nome": "Espiritual",
+    "descricao": "Modo espiritual",
+    "energia": 5
+  },
+  "tita": {
+    "nome": "Titã",
+    "descricao": "Super chefe",
+    "energia": 15
+  },
+  "acampamento": {
+    "nome": "Acampamento",
+    "descricao": "Ondas configuráveis",
+    "energia": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "qualidade_bonus": 0.05,
+  "estrela_bonus": 0.2,
+  "compose_bonus": 0.01,
+  "gem_bonuses": {
+    "dragao": {
+      "atk": 0.08
+    },
+    "fenix": {
+      "atk_mag": 0.1
+    },
+    "tartaruga": {
+      "reducao": 0.06
+    },
+    "furia": {
+      "crit": 0.05
+    }
+  }
+}

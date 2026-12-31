@@ -1,0 +1,24 @@
+{
+  "weapons": [
+    {"id": "lanca_basica", "nome": "Lança Básica", "slot": "arma", "classe": "warrior", "stats": {"atk": 8}, "qualidade": "comum"},
+    {"id": "laminas_basicas", "nome": "Lâminas Básicas", "slot": "arma", "classe": "trojan", "stats": {"atk": 9}, "qualidade": "comum"},
+    {"id": "arco_basico", "nome": "Arco Básico", "slot": "arma", "classe": "archer", "stats": {"atk": 7}, "qualidade": "comum"},
+    {"id": "talisma_basico", "nome": "Talismã Básico", "slot": "arma", "classe": "taoist", "stats": {"atk": 7}, "qualidade": "comum"},
+    {"id": "katana_basica", "nome": "Katana Básica", "slot": "arma", "classe": "ninja", "stats": {"atk": 10}, "qualidade": "comum"}
+  ],
+  "armor": [
+    {"id": "cap_ferro", "nome": "Capacete de Ferro", "slot": "capacete", "stats": {"def": 5, "vida": 10}},
+    {"id": "arm_ferro", "nome": "Armadura de Ferro", "slot": "armadura", "stats": {"def": 8, "vida": 25}},
+    {"id": "botas_ferro", "nome": "Botas de Ferro", "slot": "botas", "stats": {"vel": 4, "def": 3}}
+  ],
+  "accessories": [
+    {"id": "colar_ouro", "nome": "Colar de Ouro", "slot": "colar", "stats": {"atk": 3, "vida": 15}},
+    {"id": "anel_rubi", "nome": "Anel de Rubi", "slot": "anel", "stats": {"atk": 5}},
+    {"id": "pulseira", "nome": "Pulseira de Couro", "slot": "pulseira", "stats": {"def": 4, "vida": 10}}
+  ],
+  "special": [
+    {"id": "asas_basicas", "nome": "Asas Básicas", "slot": "asas", "stats": {"atk": 4, "vel": 8}},
+    {"id": "montaria_cavalo", "nome": "Montaria Cavalo", "slot": "montaria", "stats": {"vel": 15, "vida": 30}},
+    {"id": "pet_lobo", "nome": "Mascote Lobo", "slot": "mascote", "stats": {"atk": 6, "vida": 20}}
+  ]
+}

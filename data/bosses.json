@@ -1,0 +1,68 @@
+{
+  "guarda_floresta": {
+    "nome": "Guardião da Floresta",
+    "hp": 800,
+    "dano": 25,
+    "fase": 2
+  },
+  "rei_caverna": {
+    "nome": "Rei da Caverna",
+    "hp": 1500,
+    "dano": 40,
+    "fase": 5
+  },
+  "senhor_ruinas": {
+    "nome": "Senhor das Ruínas",
+    "hp": 2500,
+    "dano": 55,
+    "fase": 8
+  },
+  "imperador": {
+    "nome": "Imperador Sombrio",
+    "hp": 5000,
+    "dano": 80,
+    "fase": 12
+  },
+  "ogro_pedra": {
+    "nome": "Ogro de Pedra",
+    "hp": 500,
+    "dano": 25,
+    "ouro": 200,
+    "especial": "investida"
+  },
+  "serpente_jade": {
+    "nome": "Serpente de Jade",
+    "hp": 450,
+    "dano": 30,
+    "ouro": 180,
+    "especial": "espiral"
+  },
+  "imperador_demonio": {
+    "nome": "Imperador Demônio",
+    "hp": 800,
+    "dano": 40,
+    "ouro": 400,
+    "especial": "invoca"
+  },
+  "rainha_aranha": {
+    "nome": "Rainha Aranha",
+    "hp": 600,
+    "dano": 28,
+    "ouro": 250,
+    "especial": "teia"
+  },
+  "lorde_gelo": {
+    "nome": "Lorde do Gelo",
+    "hp": 700,
+    "dano": 35,
+    "ouro": 300,
+    "especial": "congelar"
+  },
+  "fenix_negra": {
+    "nome": "Fênix Negra",
+    "hp": 900,
+    "dano": 45,
+    "ouro": 500,
+    "especial": "ressurgir"
+  }
+}

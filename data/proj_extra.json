@@ -1,0 +1,17 @@
+{
+  "bola_fogo": {
+    "velocidade": 12,
+    "dano": 1.2,
+    "status": "queimadura"
+  },
+  "gelo": {
+    "velocidade": 10,
+    "dano": 1.0,
+    "status": "congelamento"
+  },
+  "raio": {
+    "velocidade": 20,
+    "dano": 1.3,
+    "status": "eletricidade"
+  }
+}

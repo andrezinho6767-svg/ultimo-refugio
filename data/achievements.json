@@ -1,0 +1,37 @@
+{
+  "primeiro_chefe": {
+    "nome": "Primeiro Chefe",
+    "descricao": "Derrote um chefe",
+    "recompensa": {
+      "ouro": 100
+    }
+  },
+  "forjador": {
+    "nome": "Forjador",
+    "descricao": "Aprimore 10 itens",
+    "recompensa": {
+      "pedra": 5
+    }
+  },
+  "colecionador": {
+    "nome": "Colecionador",
+    "descricao": "Tenha 50 itens",
+    "recompensa": {
+      "jade": 10
+    }
+  },
+  "sobrevivente": {
+    "nome": "Sobrevivente",
+    "descricao": "Complete 10 ondas de sobrevivência",
+    "recompensa": {
+      "essencia": 1
+    }
+  },
+  "torre_mestre": {
+    "nome": "Mestre da Torre",
+    "descricao": "Alcance o andar 50",
+    "recompensa": {
+      "perola": 3
+    }
+  }
+}

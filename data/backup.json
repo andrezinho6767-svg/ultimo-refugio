@@ -1,0 +1,5 @@
+{
+  "auto": true,
+  "max_backups": 5,
+  "intervalo_horas": 24
+}

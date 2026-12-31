@@ -1,0 +1,35 @@
+{
+  "recompensas": [
+    {
+      "dia": 1,
+      "ouro": 100
+    },
+    {
+      "dia": 2,
+      "pedra": 2
+    },
+    {
+      "dia": 3,
+      "ouro": 200,
+      "frag": 1
+    },
+    {
+      "dia": 4,
+      "broca": 1
+    },
+    {
+      "dia": 5,
+      "ouro": 500,
+      "perola": 1
+    },
+    {
+      "dia": 6,
+      "essencia": 1
+    },
+    {
+      "dia": 7,
+      "ouro": 1000,
+      "jade": 10
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "cooldown": 2.0,
+  "invulnerabilidade": 0.5,
+  "esquiva_perfeita": {
+    "janela": 0.2,
+    "bonus_vel": 0.25,
+    "bonus_crit": 0.15,
+    "duracao": 3.0
+  }
+}

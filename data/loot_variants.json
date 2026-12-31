@@ -1,0 +1,17 @@
+{
+  "tesouro": [
+    "ouro",
+    "gema",
+    "material"
+  ],
+  "bau": [
+    "item",
+    "material",
+    "consumivel"
+  ],
+  "chefe": [
+    "item_raro",
+    "essencia",
+    "jade"
+  ]
+}

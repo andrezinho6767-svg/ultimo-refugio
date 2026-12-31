@@ -4,6 +4,7 @@ extends Node
 
 const BINDER_SCRIPT := preload("res://ui/theme/visual_theme_binder.gd")
 const QTY_SCRIPT := preload("res://ui/quantity/quantity_host.gd")
+const META_SCRIPT := preload("res://ui/hud/metamorfose_boot.gd")
 const BOOT_NAME := "VisualThemeBoot"
 
 
@@ -38,6 +39,10 @@ func _ensure_binder() -> void:
 		var host: Node = QTY_SCRIPT.new()
 		host.name = "QuantityHost"
 		add_child(host)
+	if get_node_or_null("MetamorfoseBoot") == null:
+		var meta: Node = META_SCRIPT.new()
+		meta.name = "MetamorfoseBoot"
+		add_child(meta)
 
 
 static func ensure(tree: SceneTree) -> Node:

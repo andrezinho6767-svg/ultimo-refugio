@@ -1,0 +1,13 @@
+{
+  "xp_por_nivel": 100,
+  "recompensas_gratis": {
+    "1": {"ouro": 100},
+    "5": {"frag": 2},
+    "10": {"pedra": 5}
+  },
+  "recompensas_premium": {
+    "1": {"jade": 5},
+    "5": {"essencia": 1},
+    "10": {"pedra_5": 1}
+  }
+}

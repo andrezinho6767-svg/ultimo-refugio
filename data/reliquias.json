@@ -1,0 +1,7 @@
+{
+  "reliquias": {
+    "anel_antigo": {"nome": "Anel Antigo", "bonus": {"atk": 0.05}},
+    "amuleto": {"nome": "Amuleto", "bonus": {"def": 0.05}},
+    "coroa": {"nome": "Coroa", "bonus": {"hp": 0.08}}
+  }
+}

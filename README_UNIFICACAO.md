@@ -4,6 +4,14 @@ Guia curto da consolidação dos painéis. O detalhe, o índice e o checklist es
 
 Esta preparação não altera código do jogo. O mapa oficial continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. A pasta `docs/mapa/` não existe.
 
+## Regra do mapa
+
+Só a branch `cursor/ui-status-unificacao` edita o mapa. As outras frentes não mexem nesse arquivo, para não gerar conflito entre branches.
+
+Cada mudança de UI entra como uma linha curta começando com asterisco, junto ao item correspondente. O texto original do jogo não se reescreve nem se apaga. Exemplo: `*Implementado abertura do painel Oficina a partir do Lobby Altar com 30% de transparência.`
+
+As cores 🟢/🟡/🔴 só entram no fim, na unificação. Quando uma frente publicar mudança nova, o asterisco correspondente é acrescentado nesta branch. A versão corrigida do PR #57 só ganha asterisco depois de publicada.
+
 ## Organização
 
 A base atual é `cursor/integracao-lobby-forja-economia-e6e7`. Os painéis novos estão em branches separadas:
@@ -60,7 +68,7 @@ O snippet completo está na seção J do status.
 - Tema antigo da base: `ui/theme/panel_theme.gd`, alpha **0.30**. O binder ainda aplica 0.30 na Bag e no `CharacterEquipment`.
 - Painéis novos: alpha 0.70, cada frente com tema próprio. O candidato a tema único é `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. A Mochila usa `themes/mochila_theme.tres`, também 0.70.
 - Prints reais: `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A pasta `docs/referencias/ui_prints/` não existe. A Mochila usa `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`.
-- Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. As cores de feito e falta só entram nesse arquivo no fim da unificação.
+- Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Durante o trabalho, só entram linhas com asterisco. As cores de feito e falta entram no fim da unificação.
 
 ## Continuar depois da unificação
 

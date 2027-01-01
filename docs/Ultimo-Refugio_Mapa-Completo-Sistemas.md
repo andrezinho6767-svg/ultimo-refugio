@@ -9,6 +9,8 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 
 ## 1.1 Classes (6)
 
+*Painel Herói do PR #64 mostra as 6 classes, inclusive Monge, em seleção visual isolada. O botão HERÓI do Lobby ainda abre CharacterEquipment.
+
 | ID | Nome | robe | trim | arma | projétil | dano | vida | vel | crit | alvos | def | alcance | cadência | tiros | ganho |
 |----|------|------|------|------|----------|------|------|-----|------|-------|-----|---------|----------|-------|-------|
 | warrior | Warrior | #8d2f2f | #e5b84b | Lança | onda | 1.125 | 1.35 | 0.8 | 0 | 0 | 1.4 | 320 | 1 | 1 | 1 |
@@ -29,6 +31,8 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 Ao escolher a classe, recebe: arma da classe +0, capacete +0, armadura +0, botas +0 e o item do EXTRAKIT +0.
 
 ## 1.2 Habilidades (HAB + TIPOS + PASSIVA)
+
+*Painel de Habilidades do PR #61 mostra 6 classes, níveis 0–3 e botão Upar em placeholder. O changelog registra 4 slots ativos + 1 passiva; o mapa lista 3 ativas + 1 passiva. Não liga o Lobby nem o HabilidadesManager.
 
 **4 slots por classe** (nível 0–3 cada). Skill points = `nível_da_conta + 2 − soma_de_todos_os_níveis_de_skill`.
 
@@ -97,6 +101,8 @@ XP para ir do nível L para L+1 ≈ diferença de 40·L².
 # 2. EQUIPAMENTO
 
 ## 2.1 Slots
+
+*Painel Herói do PR #64 desenha 15 slots visuais e as poses Auto, Parado, Andar, Atacar e Habilidade. Orbe, Tomo e Totem não entram nesse quadro.
 
 ### Principais
 | Slot | Nome | Stats base |
@@ -175,6 +181,9 @@ Limiares: 3, 5 ou 8 itens. Escolhe a combinação (quantidade × raridade) de ma
 
 ## 3.1 Pedras de Aprimoramento (+1 a +12)
 
+*Oficina do PR #57 lista Pedras +1 a +12, compra pelo EconomyManager quando há shop_id e funde pelo ForgeSys. Pedras +6 a +12 ficam sem oferta.
+*Painel Forja do PR #62 tem a seção Aprimorar (+) em placeholder, sem chamar ForgeSys e sem abrir pelo Lobby.
+
 **Regra de ouro:** para ir de **+N → +(N+1)** gasta-se **Pedra +(N+1)**.
 
 | De → Para | Qtd | Pedra | Ouro |
@@ -233,6 +242,9 @@ Sistema **separado** do +. Multiplica todos os atributos.
 
 ## 3.3 Gemas (4 tipos × 3 graus)
 
+*Oficina do PR #57 lista as gemas e funde pelo ForgeSys. Não compra gema e não abre soquete.
+*Painel Forja do PR #62 tem a seção Gemas para abrir soquete, encaixar e remover, só por sinal.
+
 | ID | Nome | Efeito | Normal | Refinada | Super |
 |----|------|--------|--------|----------|-------|
 | dragao | Gema do Dragão | atk físico % | 5 | 10 | 15 |
@@ -250,6 +262,9 @@ Sistema **separado** do +. Multiplica todos os atributos.
 - Remover gema devolve ela ao inventário
 
 ## 3.4 Materiais
+
+*Oficina do PR #57 lista materiais e compra os que têm shop_id. Vender informa que não há API no EconomyManager.
+*Mochila do PR #58 filtra Materiais, incluindo gemas, sobre mock local.
 
 | ID | Nome | Compra | Uso |
 |----|------|--------|-----|
@@ -284,6 +299,8 @@ Sistema **separado** do +. Multiplica todos os atributos.
 
 ## 3.6 Bênção
 
+*Painel Forja do PR #62 tem a seção Bênção com o botão Abençoar em placeholder.
+
 `BENCAO = [0, 1, 3, 5, 7]` (% redução de dano recebido)
 
 | Nível | Redução | Custo |
@@ -297,6 +314,8 @@ Máximo nível 4. Redução total (bênção + tartaruga) limitada a 60%.
 
 ## 3.7 Polimento / Qualidade
 
+*Painel Forja do PR #62 tem a seção Qualidade/Polimento com o botão Polir em placeholder.
+
 `QUALIDADE_BONUS = 0.05` (+5% vida e dano por nível)  
 `QUALIDADE_MAX = 5` (configurável até 99)
 
@@ -305,6 +324,8 @@ Custo do nível N+1:
 - Fragmentos Espirituais = `20 × (N+1)`
 
 ## 3.8 Refino (Forja Espiritual)
+
+*Painel Forja do PR #62 tem a seção Refino com escolha de atributo em placeholder.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -347,6 +368,8 @@ Depois do +12 só sobe com **Pontos Espirituais**.
 | +19 → +20 | 8.714.386.797 |
 
 ### Pontos ao quebrar item (QUEBRA_PONTOS)
+
+*Mochila do PR #58 emite item_break_requested. A quebra não altera o inventário.
 | + | Pontos | + | Pontos |
 |---|--------|---|--------|
 | 0 | 333 | 10 | 65.610.000 |
@@ -399,6 +422,8 @@ Alternativa: quebrar → **3 Fragmentos de Item** do nível da raridade.
 
 # 5. MODOS DE JOGO (fórmulas)
 
+*Painel de Modos do PR #59 lista Campanha, Sobrevivência, Arena, Torre do Abismo, Titã Imortal, Ascensão e Mundo Aberto, com alpha 0.70. Cada botão emite mode_selected e mostra Em breve. Não liga JOGAR. O Lobby continua abrindo o painel antigo em ui/modos/.
+
 ## 5.1 Configs globais de combate
 
 ```
@@ -431,6 +456,8 @@ Vida real do chefe clássico: `(hp + CHEFE_VIDA_BASE) * CHEFE_VIDA_MULT` (com CH
 
 ## 5.3 Torre do Abismo (300 andares)
 
+*Cartão Torre do Abismo no painel novo do PR #59, placeholder Em breve.
+
 ```
 TORRE_ANDARES = 300
 TORRE_VIDA_BASE = 8000
@@ -460,6 +487,8 @@ Recruta · Guarda · Cavaleiro · Capitão · General · Campeão · Mestre · G
 
 ## 5.4 Campanha / Acampamento (300 fases)
 
+*Cartões Campanha e Sobrevivência no painel novo do PR #59, placeholder Em breve.
+
 ```
 CAMPANHA_FASES = 300
 CAMPANHA_VIDA_CRESC = 1.022
@@ -484,6 +513,8 @@ Ondas custom exemplo (nível 1):
 
 ## 5.5 Ascensão
 
+*Cartão Ascensão no painel novo do PR #59, placeholder Em breve.
+
 ```
 ASC_CAVERNAS = 10
 ASC_TEMPO_SEG = 360
@@ -500,6 +531,8 @@ ASC_XP_BASE = 200 · ASC_XP_POR_NIVEL = 20
 
 ## 5.6 Arena
 
+*Cartão Arena no painel novo do PR #59, placeholder Em breve.
+
 ```
 ARENA_RIVAIS = 4
 ARENA_DANO_POR_NIVEL_PCT = 1
@@ -513,6 +546,8 @@ Prêmio clássico: 350 ouro + 8 cristais.
 Arena Espiritual: rivais 3× mais fortes, dropa Orbe/Tomo/Totem.
 
 ## 5.7 Super Chefe / Titã
+
+*Cartão Titã Imortal no painel novo do PR #59, placeholder Em breve. O id do painel é titan; data/modes.json usa tita.
 
 ```
 SUPER_TENTATIVAS = 5
@@ -530,6 +565,8 @@ Titã Imortal: não perde vida/não morre; dano acumulado = prêmio. Meteoro e I
 ---
 
 # 6. LOTERIA
+
+*Loja do PR #60 tem a aba Loteria com as 4 caixas e o botão Sortear em placeholder. Não chama LoteriaManager e não liga o Lobby.
 
 4 caixas:
 
@@ -721,6 +758,9 @@ Fragmentos espirituais ao fim: `floor(kills/25) + (vitória ? boss? 5+boss : 8 :
 
 # 11. ECONOMIA RESUMIDA
 
+*Oficina do PR #57 compra pelo EconomyManager quando o item tem shop_id.
+*Loja do PR #60 mostra saldos placeholder e emite compra, venda, pacote e conversão. Não chama EconomyManager.
+
 | Recurso | Ganha | Gasta |
 |---------|-------|-------|
 | Ouro | batalhas, venda, missões, calendário | aprimorar, bênção, refino, loja, trajes |
@@ -737,6 +777,13 @@ Start: 300 ouro, 20 cristais.
 ---
 
 # 12. LOBBY / NAVEGAÇÃO
+
+*PR #57, head 6213aa0: LOJA e HERÓI abrem overlay sobre o Lobby Altar existente, sem lobby novo. LOJA abre a Oficina de Pedras, Gemas e Materiais. A versão corrigida do #57 ainda não foi publicada.
+*PR #57: fundo da Oficina em alpha 0.70. O Herói desse PR mediu alpha 0.30 na revalidação.
+*Painel Herói do PR #64 usa alpha 0.70 e não está ligado ao botão HERÓI.
+*Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
+*Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.
+*Painéis dos PRs #58, #59, #60, #61, #62 e #64 não ligam o Lobby.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

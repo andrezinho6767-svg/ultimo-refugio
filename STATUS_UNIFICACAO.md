@@ -1,12 +1,12 @@
 # Status da unificação — Último Refúgio
 
-Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O guia curto da consolidação está em `README_UNIFICACAO.md`.
+Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe só linhas com asterisco, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
 - Verificação: **2027-01-01 21:58 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. Esta rodada leu o PR #58, reexecutou o validador da Mochila e mediu o alpha de cada tema.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
-- Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Este arquivo de status não edita o mapa. As cores 🟢/🟡/🔴 só entram no mapa no fim, na unificação, sem reescrever a descrição do jogo.
+- Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa, e só com linhas começando por asterisco. As cores 🟢/🟡/🔴 só entram no mapa no fim, na unificação, sem reescrever a descrição do jogo.
 
 ## Índice
 
@@ -33,7 +33,7 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
 1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 21:58 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
 2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
-3. [ ] Não editar o mapa. O documento oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+3. [ ] No mapa, só acrescentar linha com asterisco junto ao item. Não reescrever a descrição do jogo. Cores só no fim.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
 5. [ ] Merge do #57. Corrigir o alpha do Herói (a reexecução deu 57 pass, 1 fail, fundo 0.30). Renomear o `OficinaPanel` novo.
 6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. Os temas próprios das outras frentes saem depois.
@@ -323,7 +323,7 @@ Teste em `tests/` — lugar certo. Sem UI.
 
 ## B) Status no mapa oficial
 
-**Caminho real, confirmado em 21:46 UTC.** O mapa oficial é o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`: descrição do jogo, o que cada pedra, gema e material faz, e as regras. Na base e na branch `cursor/ui-forja` o arquivo está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe na base nem na branch da Forja (GitHub 404 em `docs/mapa` na branch da Forja). A divergência fica registrada. Este status não edita o mapa.
+**Caminho real, confirmado em 21:46 UTC.** O mapa oficial é o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`: descrição do jogo, o que cada pedra, gema e material faz, e as regras. Na base e na branch `cursor/ui-forja` o arquivo está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe na base nem na branch da Forja (GitHub 404 em `docs/mapa` na branch da Forja). A divergência fica registrada. As marcações com asterisco já estão em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. As cores continuam só neste status até a unificação.
 
 A seção abaixo segue esse arquivo, na mesma ordem e com os mesmos títulos. As cores ficam só aqui até a unificação. No fim, o status será aplicado no próprio documento do mapa, destacando feito e falta, sem reescrever a descrição do jogo.
 
@@ -771,14 +771,14 @@ Divergências a registrar:
 
 ## D) Plano de consolidação
 
-O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe. Esta preparação não edita o mapa. O status por item fica só neste arquivo, na ordem das seções do mapa.
+O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe. Esta branch marca o mapa só com asteriscos. O status colorido por item fica neste arquivo até a unificação.
 
 Passo explícito do fim da unificação: aplicar a seção B no documento `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`, item a item, destacando o que está feito e o que falta. Não reescrever a descrição do jogo.
 
 Ordem segura, passo a passo:
 
 1. **Congelar SHAs.** Fetch. As 7 branches já existem em 21:46 UTC. Anotar o SHA de cada uma antes do merge.
-2. **Mapa, só no fim.** Não mexer no mapa durante os merges. Depois da validação, aplicar o status da seção B em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`, destacando feito e falta, sem reescrever regras, pedras, gemas ou materiais.
+2. **Mapa.** Durante os merges, só acrescentar asterisco quando uma frente publicar mudança nova. As cores da seção B entram no fim, destacando feito e falta, sem reescrever regras, pedras, gemas ou materiais.
 3. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
 4. **Merge #57.** Resolver `Lobby.tscn` mantendo o roteador. Renomear o `OficinaPanel` novo. Não apagar `ui/oficina/` nem a aba loja em texto até existir rota de Mercado.
 5. **`CHANGELOG_UI.md`.** Manter o arquivo do #57 e acrescentar seções. Não substituir o arquivo inteiro.

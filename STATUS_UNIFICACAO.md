@@ -13,7 +13,7 @@ Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`
 Estado geral: preparação. O #57 corrigido mantém o Lobby Altar. LOJA volta a abrir a Loja original. A Oficina abre por AbrirOficina e OficinaBtn.
 Mapa, seções 1–12: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4). Os 41 itens têm status. Lacunas de cobertura estão listadas na seção B.
 PRs: #57 agora em `9b5370d`, merge limpo, validador 52/0. #60 merge limpo, validador 48/0. #64 ficou atrás do #57 novo e conflita em `CHANGELOG_UI.md`. #17 continua sujo.
-Validadores reexecutados: #57 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0. O #62 não repetiu 88/0.
+Validadores reexecutados: #57 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0, #64 39/0. O #62 não repetiu 88/0.
 Riscos principais: rebase do #64, `CHANGELOG_UI.md` add/add, binder em alpha 0.30, e duas regras de gema se o #20 entrar.
 Referências reais: `docs/referencias/p1` a `p8`. `docs/referencias/ui_prints/` não existe.
 Próximo passo: unificação a partir de `32fe830`, merge do #57 corrigido, rebase do #64, depois Loja #60 com a aba Oficina abrindo a Oficina.
@@ -42,12 +42,13 @@ Próximo passo: unificação a partir de `32fe830`, merge do #57 corrigido, reba
 20. [Como testar os painéis após a unificação](#como-testar-os-painéis-após-a-unificação)
 21. [Dependências externas](#dependências-externas)
 22. [Próximos passos recomendados após a unificação](#próximos-passos-recomendados-após-a-unificação)
+23. [Como o usuário pode validar o progresso atual](#como-o-usuário-pode-validar-o-progresso-atual)
 
 ## Checklist executável (topo)
 
 Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
-1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 22:01 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
+1. [ ] `git fetch --all --prune`. Anotar o SHA. Em 22:05 UTC: #57 `9b5370d`, #58 `85ef2c2`, #59 `8e079ff`, #60 `427eef2`, #61 `438bad8`, #62 `b2e67f2`, #64 `9ccbd80`. O #64 continua empilhado no #57 antigo `6213aa0`.
 2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
 3. [ ] No mapa, manter os asteriscos e as cores já aplicadas. Não reescrever a descrição do jogo.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
@@ -74,7 +75,7 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 2 | #17 | `cursor/fix-mochila-icones-37cc` | Aberto e sujo (`mergeable: false`). Decidir antes de ligar a Mochila. Não mesclar no estado atual. |
 | 3 | #20 | `cursor/sistema-gemas-v99-8544` | Agora merge limpo contra a base atual. Ainda traz graus 1–5, fora do mapa. Decidir a regra antes de ligar fusão e encaixe. Não entra na fila de UI. |
 | 4 | #57 | `cursor/ui-paineis-funcionais` @ `9b5370d` | Primeiro merge de UI. Correção publicada: LOJA abre a Loja original; Oficina pelos botões já existentes. Validador 52/0. |
-| 5 | #64 | `cursor/ui-painel-heroi` @ `9ccbd80` | Ainda baseado no #57 antigo `6213aa0`. Rebase antes do merge: `CHANGELOG_UI.md` conflita com a correção. |
+| 5 | #64 | `cursor/ui-painel-heroi` @ `9ccbd80` | GitHub em 22:05 UTC: `mergeable: false`, `dirty`. Base ainda é o #57 antigo `6213aa0`. Rebase antes do merge. Validador 39/0. |
 | 6 | #60 | `cursor/ui-loja` @ `427eef2` | Merge limpo. Validador 48/0. Entra antes de trocar a Loja original. LOJA abre esta Loja; a aba Oficina chama `open_oficina`. |
 | 7 | #62 | `cursor/ui-forja` @ `b2e67f2` | Merge limpo. Painel isolado. A Forja antiga continua até a troca. O validador não repetiu 88/0 em árvore limpa. |
 | 8 | #58 | `cursor/ui-mochila` @ `85ef2c2` | Merge limpo. Validador isolado 45/0. ITENS ainda abre `Bag.tscn`. |
@@ -115,7 +116,7 @@ Soma das 41 linhas do mapa: **365 h**, estimativa.
 
 ## A) Status por branch
 
-Fetch em 2027-01-01 22:01 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #58, o #59, o #61 e o #62. Loja (#60) foi lida no PR e no changelog. O Herói (#64) teve o diff de arquivos lido; o validador dessa branch não foi reexecutado nesta rodada.
+Fetch em 2027-01-01 22:05 UTC. As 7 branches de UI estão no remoto: #57 a #61, `cursor/ui-painel-heroi` (#64) e `cursor/ui-forja` (#62). O #57 está em `9b5370d`. O validador do #64 deu 39/0.
 
 | # | Branch | Remoto | Último commit inspecionado | PR |
 |---|---|---|---|---|
@@ -168,7 +169,7 @@ O validador **não clica** em `NavTab_loja` nem em `NavTab_heroi`: chama `router
 
 **Pontos do #57 para a unificação, relidos no PR e no diff:**
 
-- O botão **LOJA** do Lobby agora abre a Oficina (Pedras / Gemas / Materiais) e deixa de abrir a loja antiga em texto. Isso conflita com `cursor/ui-loja` (PR #60): nessa branch a aba **Oficina** é só atalho e emite `open_workshop_requested`. O #60 não liga o Lobby. Se o #57 entrar sozinho, LOJA deixa de ser a Loja.
+- Histórico da primeira entrega: LOJA abria a Oficina. A correção `9b5370d` devolveu LOJA à Loja original. Na unificação, a aba Oficina do #60 chama `open_oficina`.
 - Tema compartilhado candidato: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`, alpha 0.70. O #64 do Herói já reutiliza esse par. A Forja e a Loja criaram temas próprios.
 - `scenes/ui/validate_oficina_heroi.gd` e `scenes/ui/capture_oficina_heroi.gd` ficaram em `scenes/ui/`. Podem ir para uma pasta de ferramentas na unificação. O capture precisa de display.
 - Pendências de economia, lidas no código e no `CHANGELOG_UI.md` do #57: Pedras +6 a +12 e gemas sem oferta no `EconomyManager` (`shop_id` vazio); venda de materiais sem API — o botão Vender só informa a pendência e não altera o save.
@@ -888,7 +889,7 @@ O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` 
 
 Ordem segura, passo a passo:
 
-1. **Congelar SHAs.** Fetch. As 7 branches já existem em 21:46 UTC. Anotar o SHA de cada uma antes do merge.
+1. **Congelar SHAs.** Fetch em 22:05 UTC. Anotar: #57 `9b5370d`, #64 `9ccbd80`, #60 `427eef2`, #62 `b2e67f2`, #58 `85ef2c2`, #61 `438bad8`, #59 `8e079ff`.
 2. **Mapa.** As cores já estão aplicadas. Durante os merges, acrescentar asterisco quando uma frente publicar mudança nova e atualizar a linha `Status:` se o estado mudar. Não reescrever regras, pedras, gemas ou materiais.
 3. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
 4. **Merge #57.** Resolver `Lobby.tscn` mantendo o roteador. Renomear o `OficinaPanel` novo. Não apagar `ui/oficina/` nem a aba loja em texto até existir rota de Mercado.
@@ -897,7 +898,7 @@ Ordem segura, passo a passo:
 7. **Habilidades.** Ligar o painel ao mesmo seletor de classe. Decidir Monk: dados e UI já mostram; `HabilidadesManager` recusa. Não criar segundo seletor.
 8. **Mochila.** Não mesclar o PR #17 sem resolver `BagUI.gd` / `ForgePanel.gd`. Quebrar continua pendência de sistema se a branch só fizer placeholder.
 9. **Forja (#62).** Manter a Forja antiga até a troca. Ligar `action_requested` a ForgeSys, BencaoManager, QualidadeManager e RefinoManager. Unificar `themes/forja_panel_theme.tres` no tema compartilhado. Gemas desta Forja encaixam; gemas da Oficina compram ou fundem. Corrigir o parse de `class_name` em árvore limpa antes de aceitar o validador.
-10. **Loja (#60).** LOJA abre a Loja com Mercado / Oficina / Loteria / Moedas. A aba Oficina dispara o painel da Oficina do #57. Desfazer o atalho do #57 que faz LOJA pular a Loja.
+10. **Loja (#60).** A correção do #57 já devolveu LOJA à Loja original. Na unificação, LOJA abre a Loja do #60. A aba Oficina dispara `open_oficina`.
 11. **Modos.** Manter Em breve onde não há cena. Não inventar cena de Titã, Arena, Torre, Ascensão ou Mundo Aberto no merge de UI.
 12. **PRs laterais #17 e #20.** Fora da fila das 7 frentes. #17 só depois de rebase na base atual. #20 só depois de decidir se a regra de gema é a do mapa (3 graus) ou a do PR (5 graus).
 13. **UID, em cada merge e depois de cada mudança de pasta.**
@@ -929,6 +930,34 @@ PY
 
     Saída vazia = nenhum uid repetido. Qualquer linha é conflito e precisa ser resolvida antes do merge seguinte.
 14. **Validação final.** Seguir a seção F. Não mesclar `main` no meio desta fila. O PR #16 continua sendo a integração da base, separado da unificação dos painéis.
+
+### Comandos git de ponta a ponta
+
+```bash
+git fetch --all --prune
+git checkout -b cursor/unificacao-paineis origin/cursor/integracao-lobby-forja-economia-e6e7
+git merge --no-ff origin/cursor/ui-paineis-funcionais
+# resolver CHANGELOG_UI.md se preciso; validar seção F; commit
+git merge --no-ff origin/cursor/ui-painel-heroi
+# se CHANGELOG_UI.md conflitar, ficar com a correção do #57 e acrescentar a seção do Herói
+git merge --no-ff origin/cursor/ui-loja
+git merge --no-ff origin/cursor/ui-forja
+git merge --no-ff origin/cursor/ui-mochila
+git merge --no-ff origin/cursor/ui-habilidades
+git merge --no-ff origin/cursor/ui-modos-jogo
+```
+
+Antes do merge do #64, se o conflito de `CHANGELOG_UI.md` aparecer:
+
+```bash
+git rebase --onto origin/cursor/ui-paineis-funcionais 6213aa0 origin/cursor/ui-painel-heroi
+```
+
+Esse rebase é na branch do Herói, não na unificação. Depois do rebase, o merge usa o head novo do #64.
+
+Em cada merge: uma seção por frente em `CHANGELOG_UI.md`; import headless; validate do painel que entrou; grep de UID da seção D. Não mesclar #17 nem #20 nesta fila. Não mesclar `main`.
+
+Depois dos merges: religar Lobby (LOJA abre a Loja do #60; aba Oficina chama `open_oficina`), unificar tema em 0.70, rodar os comandos de "Como testar os painéis após a unificação", e atualizar `Status:` no mapa só se o estado mudar.
 
 ---
 
@@ -1431,4 +1460,42 @@ Funcional primeiro. Visual depois.
 5. Um tema só, alpha 0.70, e o binder deixa de repor 0.30.
 6. Ícones reais no lugar dos glyphs da Loja, e os fragmentos menor, médio e maior se o print `p1` continuar sendo a referência.
 7. Pool de slots e carga sob demanda, como na seção H.
-8. Por último, cores no mapa, sem reescrever a descrição do jogo.
+8. Se o estado mudar, atualizar a linha `Status:` no mapa, sem reescrever a descrição do jogo.
+
+---
+
+## Como o usuário pode validar o progresso atual
+
+Abrir estes PRs, nesta ordem de leitura:
+
+1. [#63](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/63) — este status, o README e o mapa colorido.
+2. [#57](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/57) — correção do Lobby Altar. Capturas: Lobby Altar, Loja original, Oficina Pedras/Gemas/Materiais, Herói, Lobby após fechar.
+3. [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) — painel Herói. Capturas: painel sobre o Lobby, prévia do Arqueiro, slot da arma. O PR está sujo contra o #57 novo.
+4. [#60](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/60) — Loja. Capturas: Mercado, item selecionado, atalho Oficina, Loteria, Moedas.
+5. [#62](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/62) — Forja. Capturas: Aprimorar, Gemas, Bênção, Qualidade, Refino.
+6. [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) — Mochila. Capturas no corpo do PR: grade, detalhe, item equipado, filtros, painel fechado.
+7. [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) — Habilidades. Capturas: Guerreiro, Ninja, passiva, painel fechado.
+8. [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) — Modos. Capturas: painel, Arena em breve, overlay sobre o Lobby.
+
+Comandos, cada um no checkout da branch do PR, depois de `godot --headless --path . --import`:
+
+```bash
+# #57
+godot --headless --path . -s res://scenes/ui/validate_oficina_heroi.gd
+# #64
+godot --headless --path . -s res://scenes/ui/validate_hero_panel.gd
+# #60
+godot --headless --path . -s res://scenes/ui/validate_loja_mercado.gd
+# #62
+godot --headless --path . -s res://scenes/ui/forja/validate_forja_panel.gd
+# #58
+godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
+# #61
+godot --headless --path . -s res://scenes/ui/habilidades/validate_habilidades_panel.gd
+# #59
+godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
+```
+
+O que já foi medido aqui: #57 52/0, #64 39/0, #60 48/0, #58 45/0, #61 40/0, #59 44 OK e 0 fail. O #62 não terminou em árvore limpa. Esses validates não abrem o Lobby, salvo o do #57, que confere o altar depois de fechar.
+
+No jogo, abrir `scenes/lobby/Lobby.tscn` na branch do #57: LOJA deve abrir a Loja original, HERÓI o painel de personagem, e o altar continua visível. Os outros painéis novos ainda não estão ligados ao Lobby.

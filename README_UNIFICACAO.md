@@ -109,3 +109,7 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
 A ordem dos merges está no checklist do `STATUS_UNIFICACAO.md`. O #57 corrigido entra primeiro. O #64 precisa de rebase.
+
+## Como o usuário pode validar o progresso atual
+
+Abrir os PRs #63, #57, #64, #60, #62, #58, #61 e #59 e olhar as capturas no corpo de cada um. Em cada branch, depois do import headless, rodar o `validate_*.gd` listado no status. No #57, abrir `scenes/lobby/Lobby.tscn`: LOJA abre a Loja original e o altar continua. Os outros painéis novos ainda não estão ligados ao Lobby. Os comandos git da unificação estão na seção D do status.

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HeroClassCard.gd" id="1"]
+
+[node name="HeroClassCard" type="Button"]
+custom_minimum_size = Vector2(94, 62)
+script = ExtResource("1")

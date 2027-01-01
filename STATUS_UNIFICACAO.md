@@ -235,7 +235,7 @@ Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de confl
 
 | Branch | O que a base já tem | Nota desta verificação |
 |---|---|---|
-| `cursor/ui-painel-heroi` | `scenes/ui/CharacterEquipment.tscn` + `ui/character/character_equipment.gd`: classes lidas de `data/classes.json` (inclui `monk`), slots de `data/slots.json` (18), grava `save.classe`, mostra Poder e stats | A branch existe e o PR #64 está aberto, com base no #57. O próprio PR diz que HERÓI do Lobby continua abrindo `CharacterEquipment`. Diff completo ainda não revisado nesta rodada. |
+| `cursor/ui-painel-heroi` | `scenes/ui/CharacterEquipment.tscn` + `ui/character/character_equipment.gd`: classes lidas de `data/classes.json` (inclui `monk`), slots de `data/slots.json` (18), grava `save.classe`, mostra Poder e stats | Ver a seção própria do #64 abaixo. HERÓI do Lobby continua abrindo `CharacterEquipment`. |
 | `cursor/ui-modos-jogo` | `ui/modos/modos_panel.gd` já abre pelo botão Modos / aba JOGAR. Campanha e Sobrevivência caem em `scenes/combat/Combat.tscn`. | Torre, Titã, Arena, Arena Espiritual, Ascensão e Mundo Aberto: `cena_do_modo` devolve vazio e o botão mostra **Em breve**. Não há cenas `scenes/torre`, `arena`, `titan`, `ascensao`, `mundo`. |
 | `cursor/ui-mochila` | `ui/bag/bag_overlay_factory.gd` abre `scenes/ui/Bag.tscn`. `BagUI.gd` tem grade, filtros, equipar, vender, usar. | Ver a seção própria do #58 abaixo. O painel novo não substitui `Bag.tscn` nesta branch. PR #17 continua aberto e em conflito com a base. |
 | `cursor/ui-forja` | Ver seção própria acima. A Forja antiga continua na base e na branch. | Painel novo é visual e isolado. |
@@ -637,7 +637,7 @@ Itens que a base ou o #57 têm e que a estrutura do mapa não nomeia como seçã
 | Herói | 🟡 `CharacterEquipment`; alpha 0.30 no #57 | 🟡 classe gravada no save | 🟡 | base + #57 |
 | Mochila | 🟡 Bag antiga no Lobby; painel novo do #58 isolado, 45/0, alpha 0.70 | 🟡 inventário; quebra ausente | 🟡 | base + #58 |
 | Loja | 🟡 #57 faz LOJA abrir a Oficina; #60 tem Loja isolada com aba Oficina de atalho | 🟢 `buy_shop_item` | 🟡 | base + #57 + #60 |
-| Habilidades | 🟡 painel 4 slots | 🟡 manager; compile falhou na worktree limpa | 🟡 | base; PR #61 ainda sem revisão de diff |
+| Habilidades | 🟡 painel antigo no Lobby; painel novo do #61 isolado, 40/0 | 🟡 manager; compile falhou na worktree limpa | 🟡 | base + #61 |
 | Modos | 🟡 painel antigo no Lobby; painel novo do #59 isolado, 44 OK e 0 fail | 🟡 `ModeManager` + energia | 🟡 | base + #59 |
 | Economia | 🟡 aba em texto | 🟢 `EconomyManager` | 🟡 | base |
 | Loteria | 🟡 painel | 🟢 `LoteriaManager` | 🟡 | base |

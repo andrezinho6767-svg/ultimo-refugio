@@ -286,7 +286,7 @@ Commit `427eef2f9fa7f63b60edbfd2ae8dfc5eaa97075a`. Diff contra a base: 21 arquiv
 
 ### 2. `cursor/ui-painel-heroi` — PR #64, empilhado no #57
 
-Diff contra o #57: 27 arquivos, +1585. Arquivos novos em `scenes/ui/hero/`, `scripts/ui/HeroPanel.gd` e fábrica própria. Não altera `Lobby.tscn` nem o roteador. O botão HERÓI continua abrindo `Heroi.tscn` / `CharacterEquipment`. O changelog cita `p4_heroi_personagem.png` e registra que `docs/referencias/ui_prints/05_heroi_personagem.png` não existe. O validador `validate_hero_panel.gd` não foi reexecutado nesta rodada. Depois da correção do #57, o #64 continua baseado em `6213aa0`. O merge local com `9b5370d` conflita em `CHANGELOG_UI.md`. Rebase antes de mesclar.
+Diff contra o #57: 27 arquivos, +1585. Arquivos novos em `scenes/ui/hero/`, `scripts/ui/HeroPanel.gd` e fábrica própria. Não altera `Lobby.tscn` nem o roteador. O botão HERÓI continua abrindo `Heroi.tscn` / `CharacterEquipment`. O changelog cita `p4_heroi_personagem.png` e registra que `docs/referencias/ui_prints/05_heroi_personagem.png` não existe. Reexecução em worktree limpa do commit `9ccbd80`: parse exit 0; `validate_hero_panel.gd` deu **39 pass, 0 fail**. O teste não abre o Lobby. Depois da correção do #57, o #64 continua baseado em `6213aa0`. O merge local com `9b5370d` conflita em `CHANGELOG_UI.md`. Rebase antes de mesclar.
 
 ---
 
@@ -305,7 +305,7 @@ PRs abertos em 2027-01-01 22:01 UTC (11):
 | [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) | integração | `cursor/ui-habilidades` | Habilidades isoladas; validador 40 pass e 0 fail |
 | [#62](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/62) | integração | `cursor/ui-forja` | Forja visual isolada |
 | [#63](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/63) | integração | `cursor/ui-status-unificacao` | este documento |
-| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói empilhado no #57; arquivos lidos; validador não reexecutado |
+| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói empilhado no #57 antigo; validador 39 pass e 0 fail; rebase pendente |
 | [#16](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/16) | `main` | integração | base da unificação |
 | [#17](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/17) | integração (SHA antigo `d6567e3`) | `cursor/fix-mochila-icones-37cc` | conflito com a base atual |
 | [#20](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/20) | integração (SHA antigo `d6567e3`) | `cursor/sistema-gemas-v99-8544` | lógica de gemas |
@@ -1393,7 +1393,7 @@ godot --path . --scene res://scenes/ui/habilidades/HabilidadesPreview.tscn
 godot --path . --scene res://scenes/lobby/Lobby.tscn
 ```
 
-Resultados já reexecutados nesta máquina: #57 corrigido 52/0, #58 45/0, #59 44 OK e 0 fail, #60 48/0, #61 40/0. O #62 não terminou em árvore limpa. O #64 não foi reexecutado.
+Resultados já reexecutados nesta máquina: #57 corrigido 52/0, #58 45/0, #59 44 OK e 0 fail, #60 48/0, #61 40/0. O #62 não terminou em árvore limpa. O #64 deu 39 pass e 0 fail na branch atual, ainda baseada no #57 antigo.
 
 No Lobby, depois da religação: LOJA abre a Loja; a aba Oficina abre a Oficina; HERÓI, ITENS, FORJA e JOGAR abrem um painel cada; ESC fecha e o altar continua.
 

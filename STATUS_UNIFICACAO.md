@@ -1,8 +1,8 @@
 # Status da unificação — Último Refúgio
 
-Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`.
+Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 21:49 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC.
+- Verificação: **2027-01-01 21:53 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. A leitura desta rodada cobriu os sinais e métodos públicos dos painéis e os managers em `scripts/systems/`.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
@@ -10,24 +10,21 @@ Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`
 
 ## Checklist executável (topo)
 
-Use esta lista na branch de unificação. Não comece o merge enquanto o item 0 estiver aberto.
+Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
-0. [ ] `git fetch --all --prune` e anotar o SHA de cada uma das 7 branches de UI. Em 21:46 UTC as 7 existem. `cursor/ui-painel-heroi` está empilhada em `cursor/ui-paineis-funcionais`, não na base.
-1. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
-2. [ ] Não editar o mapa agora. O documento oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. A divergência com `docs/mapa/` fica registrada e não se cria pasta nova nesta preparação.
-3. [ ] Merge de `cursor/ui-paineis-funcionais` (PR #57) por primeiro, porque já mexe em `scenes/lobby/Lobby.tscn`, no tema e em `CHANGELOG_UI.md`.
-4. [ ] Antes de aceitar o #57: o painel Herói precisa ficar com alpha ~0.7. A reexecução headless deu **57 pass, 1 fail** (`Herói com fundo ~0.7 (0.30)`).
-5. [ ] Unificar transparência num tema só. Candidato: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd` (alpha 0.70). Hoje também existem `ui/theme/panel_theme.gd` (0.30), `themes/forja_panel_theme.tres` (0.70) e `themes/loja_mercado_theme.tres`.
-6. [ ] Renomear o painel novo da Oficina. O #57 e a base usam o mesmo nome de nó `OficinaPanel` para telas diferentes.
-7. [ ] Merge das outras branches, uma de cada vez: Herói (#64, depois do #57) → Habilidades → Mochila → Forja (#62) → Loja (#60) → Modos.
-8. [ ] Em cada merge: juntar seções de `CHANGELOG_UI.md`; não duplicar seleção de classe; Gemas da Oficina de compra ≠ Gemas da Forja (encaixe).
-9. [ ] Religar o Lobby. O #57 faz LOJA abrir a Oficina e deixa de abrir a loja antiga em texto. O #60 tem a aba Oficina só como atalho (`open_workshop_requested`). A unificação precisa das duas coisas: LOJA abre a Loja, e a aba Oficina abre a Oficina.
-10. [ ] Mover validates e captures de `scenes/ui/` para uma pasta de ferramentas, se a unificação adotar essa pasta. Hoje estão em `scenes/ui/` e `scenes/ui/forja/`.
-11. [ ] Parse headless e validação. No #62, a worktree limpa não repetiu os 88 checks do PR: `ForjaIcons` / `ForjaTheme` não declarados e o validador travou depois do parse.
-12. [ ] Validar no Lobby: JOGAR, HERÓI, ITENS, LOJA, FORJA; fechar cada painel; o altar continua visível. A Forja antiga (`scenes/forge/Forge.tscn`, `ui/forja/`) continua até a troca explícita.
-13. [ ] Só no fim: aplicar a seção B no documento do mapa `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`, item a item, destacando feito e falta. Não reescrever a descrição do jogo (pedras, gemas, materiais, regras).
-14. [ ] Depois de cada merge, rodar o checklist headless da seção F e o grep de UID da seção D.
-15. [ ] Mover painéis e ferramentas para a estrutura da seção E só depois do merge de cada frente, atualizando `ext_resource` e o `.uid` junto.
+1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 21:53 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
+2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
+3. [ ] Não editar o mapa. O documento oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
+5. [ ] Merge do #57. Corrigir o alpha do Herói (a reexecução deu 57 pass, 1 fail, fundo 0.30). Renomear o `OficinaPanel` novo.
+6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. Os temas próprios das outras frentes saem depois.
+7. [ ] Merge do #64 em cima do #57. Um seletor de classe. HERÓI do Lobby passa a abrir um painel só.
+8. [ ] Merge da Loja (#60) e religar o Lobby: LOJA abre a Loja; a aba Oficina abre a Oficina. Desfazer o atalho do #57 que faz LOJA pular a Loja.
+9. [ ] Merge da Forja (#62). Manter `scenes/forge/Forge.tscn` e `ui/forja/` até a troca. Ligar `action_requested` aos managers da seção G. Corrigir o parse de `class_name` antes de aceitar o validador.
+10. [ ] Merge de Habilidades (#61), Mochila (#58) e Modos (#59), um de cada vez. Juntar `CHANGELOG_UI.md` sem apagar seção.
+11. [ ] Depois de cada merge: import headless, grep de UID e o checklist da seção F.
+12. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
+13. [ ] Por último: aplicar a seção B no mapa, destacando feito e falta, sem reescrever a descrição do jogo.
 
 ---
 
@@ -799,3 +796,218 @@ Aceite no Lobby, depois da religação:
 - O fundo do painel fica no alpha único (0.70, se esse for o escolhido), inclusive no Herói.
 - O log do import e dos validates não mostra `Failed loading resource`, `Unable to open file` nem `Parse Error` dos scripts novos. Avisos antigos de `QuantityPanel`, `MissoesManager` e `HabilidadesManager` já apareceram nas worktrees limpas; separar esses do que o merge novo introduzir.
 - O grep de UID da seção D não imprime colisão.
+
+---
+
+## G) Pontos de integração com systems
+
+Leitura do código das branches em 21:53 UTC. Nomes reais confirmados em `project.godot` e em `scripts/systems/`.
+
+Autoloads usados pelos painéis: `EconomyManager` (`scripts/systems/EconomyManager.gd`), `ForgeSys` (`scripts/systems/ForgeManager.gd`; não existe autoload chamado `ForgeManager`), `InventorySys` (`scripts/inventory/InventoryManager.gd`), `EquipSys` (`scripts/systems/EquipmentManager.gd`), `ItemEquip` (`scripts/systems/ItemEquipper.gd`), `LoteriaManager`, `TrajesManager`, `MetamorfoseManager`, `ArvoreLinhagem`, `PoderBatalha`.
+
+Sem autoload, obtidos por `obter()`: `HabilidadesManager`, `ModeManager`, `BencaoManager`, `QualidadeManager`, `RefinoManager`, `MissoesManager`, `EnergiaCampanha`. `EvolucaoManager` e `RankingManager` existem em `scripts/systems/` e também não são autoload.
+
+Nenhuma das frentes novas, fora a Oficina do #57, chama esses managers. Elas emitem sinal ou leem mock. A ligação abaixo é o contrato da unificação.
+
+### Oficina — `cursor/ui-paineis-funcionais`
+
+Arquivo: `scripts/ui/OficinaPanel.gd`.
+
+Sinais: `closed`.
+
+Métodos: `setup_as_overlay(host)`, `mostrar_aba(aba)`, `aba_atual()`.
+
+Já ligado no próprio painel:
+
+| Ação interna | Manager | API |
+|---|---|---|
+| Comprar 1 / Comprar 10 | `EconomyManager` | `buy_shop_item(shop_id, qtd)` |
+| Fundir pedra | `ForgeSys` | `fuse_stones(nivel, 1)` |
+| Fundir gema | `ForgeSys` | `fuse_gems(gem_id, grau, 1)` |
+| Saldo na tela | `EconomyManager` | `get_balance` / `get_all_balances` |
+
+Falta API:
+
+- Pedras +6 a +12 e todas as gemas têm `shop_id` vazio no catálogo da Oficina. `data/shop.json` só oferece `pedra` (+1), `broca`, `frag`, `perola`, poções. `data/economia.json` oferece `pedra` até `pedra_5`, materiais e `pacote_cristais`. Não há oferta de pedra +6..+12 nem de gema.
+- `_vender_selecionado` escreve que a venda de materiais não tem API no `EconomyManager`. Confirmado: não há `sell` nem `vender` nesse manager. `ItemEquip.sell_from_inventory(inv_index)` vende item do inventário por índice, não material empilhado.
+
+O roteador `LobbyPainelRouter.gd` expõe `open_oficina`, `open_heroi`, `close_panel`, `painel_aberto`. Ele ainda não abre Loja, Mochila, Forja, Habilidades nem Modos.
+
+### Herói — `cursor/ui-painel-heroi` e o wrapper do #57
+
+Wrapper do #57, `scripts/ui/HeroiPanel.gd`: sinal `closed`; métodos `setup_as_overlay`, `close_tab`. Sem sinal de classe ou de slot.
+
+Painel novo, `scripts/ui/HeroPanel.gd`:
+
+Sinais: `closed`, `section_changed`, `class_previewed`, `class_confirm_requested`, `slot_selected`, `pose_selected`, `stat_focused`, `equip_best_requested`, `unequip_all_requested`, `evolution_tree_requested`.
+
+Métodos de entrada: `apply_combat_sheet(data)`, `apply_equipment(slots)`, `apply_class_state(class_id)`, `preview_class`, `select_section`, `select_slot`, `open`, `close`, `setup_as_overlay`. Leitura: `current_section`, `current_class`, `selected_slot`, `panel_alpha`.
+
+`HeroClassSelect.gd` repete `class_previewed` e `class_confirm_requested`.
+
+Quem alimenta e consome:
+
+| Sinal ou método | Manager | API existente | Falta |
+|---|---|---|---|
+| `apply_combat_sheet` | `EquipSys.get_total_stats`, `PoderBatalha.poder_atual` / `calcular`, `HabilidadesManager.stats_com_equipamento` | sim, em partes | um dicionário único da ficha |
+| `apply_equipment` | `EquipSys.equipped` | o dicionário existe no manager | o painel novo não lê o save sozinho |
+| `class_confirm_requested` | `HabilidadesManager.set_classe`, save `classe` | `set_classe` existe | `HabilidadesManager.CLASSES` não inclui `monk`; o painel e os dados mostram Monk |
+| `slot_selected` | `ItemEquip.unequip_to_inventory` / `equip_from_inventory` | sim, por índice de inventário | o sinal manda `slot_id`, não o índice |
+| `equip_best_requested` | — | — | **falta API** de equipar o melhor conjunto |
+| `unequip_all_requested` | `ItemEquip.unequip_to_inventory` por slot | dá para repetir slot a slot | **falta API** `unequip_all` |
+| `evolution_tree_requested` | `ArvoreLinhagem.listar_nos` / `upar` | a árvore existe | o painel Herói não tem tela da árvore; o sinal só pede para abrir |
+| `pose_selected`, `stat_focused` | visual / ficha | — | sem manager de pose |
+
+`TrajesManager.equipar` e `MetamorfoseManager` não têm sinal neste painel. Ficam para a aba de traje, que o mapa ainda marca como falta na seção B.
+
+### Loja — `cursor/ui-loja`
+
+Arquivo: `scripts/ui/loja/loja_mercado_panel.gd`. Factory: `LojaFactory.instantiate_panel`, `open_overlay`, `close_overlay`.
+
+Sinais: `closed`, `close_requested`, `tab_changed`, `open_workshop_requested`, `item_selected`, `buy_requested`, `sell_requested`, `lottery_box_selected`, `lottery_draw_requested`, `currency_pack_requested`, `currency_convert_requested`.
+
+Métodos de entrada: `set_currencies`, `set_market_items`, `set_sell_items`, `select_tab`, `set_status`, `apply_placeholders`, `setup_as_overlay`, `close_panel`.
+
+| Sinal | Manager | API | Falta |
+|---|---|---|---|
+| `set_currencies` | `EconomyManager.get_all_balances` | sim | a Loja ainda usa placeholder |
+| `buy_requested` | `EconomyManager.buy_shop_item` | sim | catálogo real vem de `shop_catalog()`, não de `data/shop.json` sozinho |
+| `sell_requested` | `ItemEquip.sell_from_inventory` | só por índice | **falta API** de venda por `item_id` no `EconomyManager` |
+| `open_workshop_requested` | roteador do Lobby | o #57 tem `open_oficina` | a Loja não chama o roteador |
+| `lottery_draw_requested` | `LoteriaManager.girar(caixa)` | sim; ids `comum`, `rara`, `epica`, `lendaria` batem com `CAIXAS` | a Loja não chama `girar` |
+| `lottery_box_selected` | `LoteriaManager.preco` / `pode_girar` | sim | só placeholder |
+| `currency_convert_requested` | `EconomyManager.convert(de, para, qtd)` | sim; os três ids do painel existem em `data/economia.json` | o sinal manda `conversion_id`; falta o adaptador que separa `de` e `para` |
+| `currency_pack_requested` | `EconomyManager.buy_shop_item` | `pacote_cristais` existe na loja da economia | **falta oferta** de `pacote_ouro` e `pacote_jade`, que o catálogo visual da Loja lista |
+
+`MissoesManager` não entra na Loja. A aba Oficina da Loja é atalho, não a compra de pedra.
+
+### Forja — `cursor/ui-forja`
+
+Arquivo: `scripts/ui/forja/forja_panel.gd`.
+
+Sinais: `action_requested(section, action)`, `section_changed`, `closed`, `close_requested`, `opened`, `target_slot_pressed`, `input_slot_pressed`, `gem_chosen`, `refine_attr_chosen`.
+
+Métodos de entrada: `open`, `close`, `fechar`, `set_section`, `set_target_item`, `clear_target_item`, `set_material_counts`, `set_input_slot`, `clear_input_slot`, `set_status`, `set_action_enabled`, `setup_as_overlay`. Leitura: `get_section`, `get_target_item`, `get_material_counts`, `get_selected_gem`, `get_selected_refine_attr`.
+
+Ações emitidas e o manager que deve executar. Os métodos do `ForgeSys` recebem `item_index` do inventário. O painel entrega um dicionário. Falta o adaptador de índice.
+
+| `section` / `action` | Manager | API |
+|---|---|---|
+| `aprimorar` / `aprimorar` | `ForgeSys` | `forge(item_index)` e `refine(item_index)` |
+| `aprimorar` / `fundir_pedras` | `ForgeSys` | `fuse_stones` |
+| `gemas` / `abrir_soquete` | `ForgeSys` | `open_socket` |
+| `gemas` / `encaixar_gema` | `ForgeSys` | `insert_gem(item_index, gem_id)` |
+| `gemas` / `remover_gema` | `ForgeSys` | `remove_gem` |
+| `bencao` / `abencoar` | `BencaoManager.obter()` | `aplicar_no_inventario(item_index)`; `ForgeSys.bless_item` também existe |
+| `qualidade` / `polir` | `QualidadeManager.obter()` | `aplicar_no_inventario`; `ForgeSys.upgrade_quality` e `polish_pd` também existem |
+| `refino` / `refinar` | `RefinoManager.obter()` | `aplicar_no_inventario(item_index, atributo)`; `ForgeSys.forge_spiritual` também existe |
+
+`set_material_counts` deve ler `ForgeSys.get_stone_count`, `get_material_count`, `get_gem_count` e `EconomyManager.get_balance` para ouro e jade.
+
+Falta API: o painel não tem ação de evolução de raridade nem de compose +13. `ForgeSys.evolve_rarity` e `compose_spiritual` existem e ficam sem botão. `EvolucaoManager.aplicar_no_inventario` também existe e não tem painel nesta frente.
+
+A Forja antiga (`scenes/forge/Forge.tscn`, `ui/forja/`) continua sendo quem chama o `ForgeSys` hoje.
+
+### Mochila — `cursor/ui-mochila`
+
+Arquivo: `scripts/ui/mochila/mochila_panel.gd`. Factory: `instantiate_panel`, `open_overlay(host, items)`, `close_overlay`.
+
+Sinais: `closed`, `opened`, `item_selected`, `item_equip_requested`, `item_unequip_requested`, `item_break_requested`, `filter_changed`.
+
+Métodos: `set_items`, `set_use_mock_if_empty`, `set_filter`, `select_item`, `open_panel`, `close_panel`, `setup_as_overlay`. Leitura: `get_items`, `get_selected_id`, `get_selected_item`, `get_filter`.
+
+| Sinal ou método | Manager | API | Falta |
+|---|---|---|---|
+| `set_items` | `InventorySys.get_entries(categoria)` | sim | o retorno usa `kind` / `inv_index` / `item`; o painel espera dicionário plano com `uid`, `nome`, `categoria`. Falta o adaptador. Com lista vazia o painel cai no mock |
+| `item_equip_requested` | `ItemEquip.equip_from_inventory` | sim, por índice | o sinal manda `id`, não `inv_index` |
+| `item_unequip_requested` | `ItemEquip.unequip_to_inventory` | sim, por slot | o sinal manda `id` do item |
+| `item_break_requested` | — | — | **falta API** de quebrar item na base atual. `ForgeSys` da base não tem `quebrar`. A branch fechada `cursor/compose-evolucao-v99-1e7c` tinha `_break_inventory_item`; esse PR #6 não foi mesclado |
+| filtro `material` | `InventorySys` | gemas entram em `get_entries("material")` | o painel não tem filtro `gema` |
+
+`ConsumivelManager.usar` existe para poção. A Mochila não emite uso de consumível.
+
+### Habilidades — `cursor/ui-habilidades`
+
+Arquivo: `scripts/ui/habilidades/habilidades_panel.gd`. Factory: `instantiate_panel`, `open_overlay`, `close_overlay`.
+
+Sinais: `class_selected`, `skill_selected`, `skill_upgrade_requested(class_id, skill_id)`, `close_requested`. Não há sinal `closed`.
+
+Métodos: `set_current_class`, `set_class_skills`, `set_skill_level`, `set_skill_points`, `open_panel`, `close_panel`, `setup_as_overlay`. Leitura: `current_class_id`, `selected_skill_id`, `displayed_skills`, `active_slot_count`, `has_passive_slot`, `panel_alpha`.
+
+O painel começa em `habilidades_mock.gd` e não chama `HabilidadesManager`.
+
+| Sinal ou método | Manager | API | Falta |
+|---|---|---|---|
+| `set_class_skills` / `set_skill_level` | `HabilidadesManager.obter().get_skills` / `get_nivel` | sim | o manager indexa por slot (`ofensiva`, `defensiva`, `mobilidade`, `passiva`); o painel emite `skill_id` |
+| `set_skill_points` | `pontos_disponiveis` | sim | — |
+| `skill_upgrade_requested` | `upar(slot, hero_class)` | sim | **falta** traduzir `skill_id` para slot antes de chamar `upar` |
+| `class_selected` | `set_classe` | sim | Monk fora de `CLASSES` |
+| metamorfose | `HabilidadesManager.ativar_metamorfose` e `MetamorfoseManager.ativar` | sim | o painel não tem botão nem sinal |
+
+### Modos — `cursor/ui-modos-jogo`
+
+Arquivo: `scripts/ui/modos/modos_jogo_panel.gd`. Factory: `instantiate_panel`, `find_panel`, `open_overlay`, `close_overlay`.
+
+Sinais: `mode_selected(mode_id)`, `closed`.
+
+Métodos: `get_mode_ids`, `get_mode_button`, `select_mode`, `close_panel`, `setup_as_overlay`.
+
+O painel lista `campanha`, `sobrevivencia`, `arena`, `torre`, `titan`, `ascensao`, `mundo`. `data/modes.json` usa `tita` e não tem `mundo`; tem `chefes`, `espiritual` e `acampamento`, que o painel não lista.
+
+| Sinal | Manager | API | Falta |
+|---|---|---|---|
+| `mode_selected` | `ModeManager.obter().entrar(modo_id, fase, pulo)` | sim | o painel mostra "Em breve" e não chama `entrar`. `EnergiaCampanha.gastar_entrada` é chamado por dentro de `entrar` |
+| ids `titan` e `mundo` | `ModeManager` / `data/modes.json` | — | **falta** alinhar o id `titan` com `tita`, e **falta** modo `mundo` nos dados |
+| progresso de fase | `ModeManager.progresso` | parcial, só campanha, torre e ascensão | o painel não mostra fase |
+
+`RankingManager` e `MissoesManager` não têm painel nesta frente. Missões continuam na tela antiga do Lobby.
+
+### Managers sem painel novo nesta fila
+
+Estes existem e não têm frente de UI nova nas 7 branches: `MissoesManager` (`listar_diarias`, `resgatar`), `TrajesManager` (`listar_trajes`, `comprar`, `equipar`), `ArvoreLinhagem` (`listar_nos`, `upar`), `PoderBatalha` (`poder_atual`), `RankingManager`, `MetamorfoseManager`, `ConsumivelManager`, `EvolucaoManager`. A unificação dos 7 painéis não cobre essas telas.
+
+---
+
+## H) Performance e organização de UI
+
+O que o código das branches faz hoje, e o que a unificação deve mudar depois que os painéis abrirem.
+
+1. **Tema único.** Hoje há `themes/painel_overlay.tres` + `PainelTema.gd` (0.70), `ui/theme/panel_theme.gd` (0.30), `themes/forja_panel_theme.tres`, `themes/loja_mercado_theme.tres` e kits próprios em mochila, habilidades e modos. Um `Theme` compartilhado evita recarregar StyleBox em cada painel. A Loja ainda faz `load(THEME_PATH)` em tempo de execução.
+2. **Componentes comuns.** Slot, card de item, barra de moedas, cabeçalho com Fechar e botão de ação estão reescritos em cada pasta (`MochilaSlot`, `ForjaSlot`, `LojaItemCard`, `HabilidadesSkillSlot`). Um slot e um card comuns reduzem cena e script duplicados.
+3. **Pool de slots.** A Mochila, em `_rebuild_grid`, dá `queue_free` em todos os filhos e instancia `MochilaSlot` de novo, com mínimo de slots vazios do tema. A Loja recria cards em `_rebuild_market_grid`. A Oficina limpa e recria a grade a cada troca de aba. Com inventário grande, reusar o nó e só trocar o dado.
+4. **`_process` desnecessário.** `HeroiPanel.gd` do #57 chama `_aplicar_tema()` todo frame para o binder não voltar o alpha a 0.30. `LobbyPainelRouter.gd` religa os botões por 24 frames. Os dois podem parar quando o tema e os botões já estiverem certos. Os painéis novos lidos (Herói, Loja, Forja, Mochila, Habilidades, Modos) não declaram `_process`.
+5. **Carga sob demanda.** O roteador do #57 faz `preload` de `Oficina.tscn` e `Heroi.tscn` na entrada do Lobby. As outras frentes também fazem `preload` da cena do slot. Instanciar o painel no primeiro clique, e liberar ou esconder ao fechar, deixa o Lobby mais leve. `preload` do slot pequeno pode ficar; o painel inteiro não precisa nascer com o Lobby.
+6. **Um roteador.** Cada factory (`open_overlay` / `close_overlay`) abre o próprio overlay. Na unificação, o Lobby chama um roteador só, que garante um painel aberto e o mesmo ESC.
+7. **Mock só na cena de preview.** Mochila e Habilidades preenchem mock quando a lista vem vazia. No Lobby real, `set_use_mock_if_empty(false)` e dados do `InventorySys` / `HabilidadesManager`.
+8. **Ferramentas fora de `scenes/ui/`.** Validates e captures das frentes estão em `scenes/ui/` e `scenes/ui/forja/`. A pasta `tools/ui/` da seção E tira esses scripts do caminho de cena do jogo.
+
+---
+
+## I) Branches e PRs antigos
+
+Só inventário. Nada foi fechado, comentado ou apagado no GitHub. Conferido em 21:53 UTC: 11 PRs abertos e 73 branches remotas além de `main`.
+
+### Ainda abertos, fora das 7 frentes e deste status
+
+| PR | Branch | O que fazer na unificação |
+|---|---|---|
+| #16 | `cursor/integracao-lobby-forja-economia-e6e7` → `main` | É a base. Não mesclar `main` no meio da fila dos painéis. |
+| #17 | `cursor/fix-mochila-icones-37cc` | Ainda aberto. Corrige slot Nil e ícones. Conflita com a base em `BagUI.gd` e `ForgePanel.gd`. Considerar depois de rebase, antes de ligar a Mochila nova. |
+| #20 | `cursor/sistema-gemas-v99-8544` | Ainda aberto. Gemas em graus 1–5. O mapa usa outra regra de grau. Decidir a regra antes de ligar fusão e encaixe. Não misturar com o painel da Forja sem essa decisão. |
+| #63 | `cursor/ui-status-unificacao` | Este documento. |
+
+### Branch sem PR que ainda pode ter arquivo útil
+
+`feature/visual-icones-faltantes` não tem PR. A base já tem `assets/icons/r/modo_torre.webp`. Ainda faltam na base `assets/icons/r/spirit_essence.webp`, `icons/modo_torre.png`, `icons/spirit_essence.png` e o validate `scenes/ui/validate_icones_faltantes.gd`. Vale olhar esses arquivos antes de tratar a branch como morta. A branch também mexe em `ui/oficina/oficina_panel.gd`.
+
+### Parecem obsoletas
+
+PRs fechados sem merge, cujo trabalho foi refeito depois na base de integração: #1 a #15, #19, #21, #23, #24, #26, #28 a #36, #39, #41 a #44. As branches continuam no remoto. Exemplos: `cursor/forja-v99-rewrite-ccfb`, `cursor/economia-moedas-v99-996a`, `cursor/lobby-abas-v99-1fdd`, `cursor/habilidades-v99-3c28`, `cursor/missoes-v99`, `cursor/loteria-v99-412c`, `cursor/set-bonus-v99`. A base já tem `ForgeSys`, `EconomyManager`, `HabilidadesManager`, `MissoesManager`, `LoteriaManager` e os painéis antigos do Lobby.
+
+PRs já mesclados na base, branches que podem sair depois da unificação: #22, #25, #27, #37, #38, #45 a #56. Entre elas `cursor/visual-navegacao-hud-a388` e `cursor/visual-uid-icones-unicos-a388`.
+
+Branches `feature/*` sem PR, com sistemas que a base já contém (`ArvoreLinhagem.gd`, `PoderBatalha.gd`, `TrajesManager.gd`, `LoteriaManager.gd`, `MissoesManager.gd`): `feature/arvore-linhagem-completa`, `feature/poder-batalha-completo`, `feature/trajes-sistema`, `feature/loteria-giro-real`, `feature/missoes-cronicas-completas`, `feature/sets-bonus-definidos`, `feature/habilidades-efeitos-nivel3`, `feature/persistencia-ranking-sets`, `feature/codigo-persistencia-completa`, `feature/codigo-testes-continuo`, `feature/codigo-testes-longa`, `feature/codigo-integracao-longa`, `feature/base-corrigida-integrada`, `feature/integracao-completa-supervisor`, `feature/integracao-silenciosa-supervisor`. O diff de três pontos contra a base ainda mostra commits próprios, porque o histórico não foi mesclado em linha reta. Não mesclar essas branches na unificação dos painéis.
+
+`gerente/trabalho-conjunto` não tem commit à frente da base. `gerente/integracao-prioridade` é de 31/12 12:57 e ainda carrega `data/loja.json`, `data/loteria.json` e outros JSON que a base substituiu por `data/shop.json`, `data/lottery.json` e `data/economia.json`. `merge/forja-mochila` só acrescenta `MERGE_STATUS.md`.
+
+`cursor/compose-evolucao-v99-1e7c` (PR #6, fechado) é a única branch antiga vista com rotina de quebra de item no `ForgeManager`. A base atual não tem essa API. Se a Mochila for ligar Quebrar, a API precisa ser escrita de novo na unificação; mesclar o PR #6 inteiro reabriria compose e traje antigos.

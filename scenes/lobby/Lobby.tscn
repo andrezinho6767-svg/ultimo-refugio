@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hero/Hero.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/LobbyUI.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="5"]
 [ext_resource type="Script" path="res://scenes/lobby/camera_orbital.gd" id="6"]
 [ext_resource type="Script" path="res://ui/nav/nav_boot.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/LobbyPainelRouter.gd" id="8"]
 
 [node name="Lobby" type="Node3D"]
 
@@ -39,3 +40,6 @@ script = ExtResource("6")
 
 [node name="NavHudBoot" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="LobbyPainelRouter" type="Node" parent="."]
+script = ExtResource("8")

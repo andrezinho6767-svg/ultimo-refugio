@@ -778,8 +778,8 @@ Start: 300 ouro, 20 cristais.
 
 # 12. LOBBY / NAVEGAÇÃO
 
-*PR #57, head 6213aa0: LOJA e HERÓI abrem overlay sobre o Lobby Altar existente, sem lobby novo. LOJA abre a Oficina de Pedras, Gemas e Materiais. A versão corrigida do #57 ainda não foi publicada.
-*PR #57: fundo da Oficina em alpha 0.70. O Herói desse PR mediu alpha 0.30 na revalidação.
+*PR #57, head 9b5370d: correção publicada. O Lobby continua sendo o altar existente, sem lobby novo. LOJA volta a abrir a Loja original. HERÓI abre o painel de personagem em overlay. A Oficina abre pelos botões AbrirOficina e OficinaBtn.
+*PR #57: a validação da correção deu 52 pass e 0 fail. Fundo da Oficina em alpha 0.70.
 *Painel Herói do PR #64 usa alpha 0.70 e não está ligado ao botão HERÓI.
 *Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
 *Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.

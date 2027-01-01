@@ -10,7 +10,7 @@ Só a branch `cursor/ui-status-unificacao` edita o mapa. As outras frentes não 
 
 Cada mudança de UI entra como uma linha curta começando com asterisco, junto ao item correspondente. O texto original do jogo não se reescreve nem se apaga. Exemplo: `*Implementado abertura do painel Oficina a partir do Lobby Altar com 30% de transparência.`
 
-As cores 🟢/🟡/🔴 só entram no fim, na unificação. Quando uma frente publicar mudança nova, o asterisco correspondente é acrescentado nesta branch. A versão corrigida do PR #57 só ganha asterisco depois de publicada.
+As cores 🟢/🟡/🔴 só entram no fim, na unificação. Quando uma frente publicar mudança nova, o asterisco correspondente é acrescentado nesta branch. A correção do PR #57 foi publicada em `9b5370d` e já está marcada no mapa.
 
 ## Organização
 
@@ -41,7 +41,25 @@ godot --headless --path . --check-only --script scripts/ui/mochila/mochila_panel
 godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
 ```
 
-Na worktree limpa do commit `85ef2c2`, esse validador deu 45 pass, 0 fail. Ele não abre o Lobby. Os outros validates estão na seção F do status. No Lobby, JOGAR, HERÓI, ITENS, LOJA e FORJA precisam abrir um painel cada, e ESC precisa fechar.
+Na worktree limpa do commit `85ef2c2`, esse validador deu 45 pass, 0 fail. Ele não abre o Lobby.
+
+## Como testar os painéis após a unificação
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --check-only --script res://scripts/ui/loja/loja_mercado_panel.gd
+godot --headless --path . -s res://scenes/ui/validate_loja_mercado.gd
+godot --headless --path . -s res://scenes/ui/validate_oficina_heroi.gd
+godot --headless --path . -s res://scenes/ui/validate_hero_panel.gd
+godot --headless --path . -s res://scenes/ui/forja/validate_forja_panel.gd
+godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
+godot --headless --path . -s res://scenes/ui/habilidades/validate_habilidades_panel.gd
+godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
+```
+
+Preview da Loja, com display: `godot --path . --scene res://scenes/ui/loja/LojaPreview.tscn`. Os outros previews e o parse de cada script estão no status.
+
+Já reexecutados: #57 corrigido 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0. No Lobby, LOJA abre a Loja e a aba Oficina abre a Oficina.
 
 ## Ligar um painel novo ao Lobby
 
@@ -78,6 +96,16 @@ O snippet completo está na seção J do status.
 4. Documentar a frente em `CHANGELOG_UI.md` e atualizar `STATUS_UNIFICACAO.md` com o que foi medido.
 5. Referências só em `docs/referencias/p1` a `p8`.
 
-## Próximos passos
+## Dependências
 
-A ordem está no checklist do topo de `STATUS_UNIFICACAO.md`. Em resumo: congelar os SHAs, decidir os PRs #17 e #20, mesclar o #57 e corrigir o alpha do Herói, unificar o tema em 0.70, mesclar Herói, Loja, Forja, Mochila e os outros painéis, ligar cada sinal ao manager, validar o Lobby e só então aplicar o status no mapa.
+Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de modo, material e moeda em `ui/icons/r/`. O tema candidato é `themes/painel_overlay.tres`, só no #57. Faltam arquivos próprios de Fragmento Menor, Médio e Maior. A tabela completa está no status.
+
+## Próximos passos recomendados após a unificação
+
+1. Religar o Lobby: LOJA abre a Loja; a aba Oficina abre a Oficina.
+2. Ligar os sinais aos managers. Venda de material e quebra esperam API.
+3. Tirar os mocks e validar o Lobby.
+4. Só depois: tema único, ícones e polimento visual.
+5. Cores no mapa no fim, sem reescrever as regras.
+
+A ordem dos merges está no checklist do `STATUS_UNIFICACAO.md`. O #57 corrigido entra primeiro. O #64 precisa de rebase.

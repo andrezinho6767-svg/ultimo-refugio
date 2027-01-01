@@ -18,31 +18,43 @@ Riscos principais: rebase do #64, `CHANGELOG_UI.md` add/add, binder em alpha 0.3
 Referências reais: `docs/referencias/p1` a `p8`. `docs/referencias/ui_prints/` não existe.
 Próximo passo: unificação a partir de `32fe830`, merge do #57 corrigido, rebase do #64, depois Loja #60 com a aba Oficina abrindo a Oficina.
 
+## Pendências críticas
+
+- O #64 está sujo contra o #57 corrigido. Sem rebase, o merge do Herói para em `CHANGELOG_UI.md`.
+- `CHANGELOG_UI.md` nasce em várias branches. Cada merge precisa juntar seções, sem substituir o arquivo.
+- O validador do #62 não repetiu 88/0 em árvore limpa. A Forja nova não entra como validada.
+- O #17 continua sujo. Não mesclar antes de ligar a Mochila.
+- O #20 traz graus de gema 1–5, fora do mapa. Não misturar com a regra de 3 graus.
+- Os painéis novos, fora Oficina e Herói do #57, ainda não estão ligados ao Lobby.
+- O binder ainda repõe alpha 0.30 na Bag e no `CharacterEquipment`.
+- Venda de material e quebra de item não têm API. Não ligar esses botões ao save.
+
 ## Índice
 
 1. [Resumo executivo](#resumo-executivo)
-2. [Checklist executável](#checklist-executável-topo)
-3. [Lista priorizada de PRs](#lista-priorizada-de-prs-e-branches)
-4. [Tabela resumida de status](#tabela-resumida-de-status)
-5. [A) Status por branch](#a-status-por-branch)
-6. [Revisão de PRs](#revisão-de-prs)
-7. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
-8. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
-9. [Riscos de conflito](#riscos-de-conflito-entre-branches)
-10. [Riscos restantes e mitigações](#riscos-restantes-e-mitigações)
-11. [D) Plano de consolidação](#d-plano-de-consolidação)
-12. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
-13. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
-14. [G) Integração com systems](#g-pontos-de-integração-com-systems)
-15. [H) Performance de UI](#h-performance-e-organização-de-ui)
-16. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
-17. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
-18. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
-19. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
-20. [Como testar os painéis após a unificação](#como-testar-os-painéis-após-a-unificação)
-21. [Dependências externas](#dependências-externas)
-22. [Próximos passos recomendados após a unificação](#próximos-passos-recomendados-após-a-unificação)
-23. [Como o usuário pode validar o progresso atual](#como-o-usuário-pode-validar-o-progresso-atual)
+2. [Pendências críticas](#pendências-críticas)
+3. [Checklist executável](#checklist-executável-topo)
+4. [Lista priorizada de PRs](#lista-priorizada-de-prs-e-branches)
+5. [Tabela resumida de status](#tabela-resumida-de-status)
+6. [A) Status por branch](#a-status-por-branch)
+7. [Revisão de PRs](#revisão-de-prs)
+8. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
+9. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
+10. [Riscos de conflito](#riscos-de-conflito-entre-branches)
+11. [Riscos restantes e mitigações](#riscos-restantes-e-mitigações)
+12. [D) Plano de consolidação](#d-plano-de-consolidação)
+13. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
+14. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
+15. [G) Integração com systems](#g-pontos-de-integração-com-systems)
+16. [H) Performance de UI](#h-performance-e-organização-de-ui)
+17. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
+18. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
+19. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
+20. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
+21. [Como testar os painéis após a unificação](#como-testar-os-painéis-após-a-unificação)
+22. [Dependências externas](#dependências-externas)
+23. [Próximos passos recomendados após a unificação](#próximos-passos-recomendados-após-a-unificação)
+24. [Como o usuário pode validar o progresso atual](#como-o-usuário-pode-validar-o-progresso-atual)
 
 ## Checklist executável (topo)
 
@@ -1375,7 +1387,7 @@ Ordem prática: tema único e binder, depois ícones de fragmento que o `p1` mos
 Para o dono do projeto, ou para outra IA, depois que os painéis estiverem numa branch só.
 
 1. **Pastas.** Painel novo em `scenes/ui/<painel>/` e `scripts/ui/<painel>/`. Tema único em `themes/painel_overlay.tres`. Validate e capture em `tools/ui/`, quando essa pasta existir. Não misturar validate com cena jogável. Não editar `scripts/systems/`, `data/` nem `project.godot` numa tarefa só de UI, salvo API que a seção G marcou como falta.
-2. **Mapa.** A descrição do jogo fica em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Durante o trabalho, só entra linha com asterisco. As cores entram no fim. Não reescrever regra de pedra, gema ou material.
+2. **Mapa.** A descrição do jogo fica em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Asteriscos e linhas `Status:` já estão nesse arquivo. Não reescrever regra de pedra, gema ou material.
 3. **Referências.** Usar `docs/referencias/p1` a `p8`. Não procurar `docs/referencias/ui_prints/` nem `docs/mapa/`.
 4. **Ligar painel.** Seguir a seção J. Um roteador, um painel aberto, ESC fecha. O painel emite sinal; o adaptador chama o manager.
 5. **Validar.** Import headless, parse do script, validate do painel, depois o aceite do Lobby na seção F. Conferir alpha 0.70 no painel aberto, inclusive Herói e Mochila. Rodar o grep de UID da seção D depois de mover arquivo.

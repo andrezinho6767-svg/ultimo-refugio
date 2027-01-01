@@ -63,8 +63,14 @@ static func close_overlay(host: Node) -> void:
 		return
 	var layer := host.find_child(LAYER_NAME, true, false)
 	if layer != null:
+		var parent := layer.get_parent()
+		if parent != null:
+			parent.remove_child(layer)
 		layer.queue_free()
 		return
 	var existing := find_panel(host)
 	if existing != null:
+		var parent_panel := existing.get_parent()
+		if parent_panel != null:
+			parent_panel.remove_child(existing)
 		existing.queue_free()

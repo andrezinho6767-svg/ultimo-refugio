@@ -1,9 +1,40 @@
 # Changelog UI — painéis Oficina e Herói
 
-Branch: `cursor/ui-paineis-funcionais`  
-Base: `cursor/integracao-lobby-forja-economia-e6e7`
+Branch: `cursor/ui-lobby-botoes-laterais`  
+Base do PR: `cursor/integracao-lobby-forja-economia-e6e7`  
+Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60, #61 e #62.
 
-Este arquivo registra só o trabalho de UI desta branch. O `CHANGELOG.md` principal não foi alterado.
+Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
+
+## Integração: medalhões laterais do Lobby Altar
+
+O Lobby continua sendo `scenes/lobby/Lobby.tscn`. Não há lobby, menu lateral nem barra novos. O `LobbyPainelRouter` usa os medalhões AR que já existiam.
+
+Cada medalhão lateral recebeu um ícone de `assets/icons/` / `ui/icons/`, sem mudar posição nem tamanho. O clique abre o painel correspondente como overlay com alpha ~0.70. Fechar ou ESC devolve o altar.
+
+| Medalhão | Lado | Ícone | Painel |
+|---|---|---|---|
+| `Tab_jogar` Jogar | esquerda | `r/modo_campanha` | Modos (`modos_jogo_factory`) |
+| `Tab_heroi` Herói | esquerda | `classes/retrato-<classe>` | Herói (`HeroPanelFactory`) |
+| `Tab_loja` Loja | esquerda | `r/vender` | Loja (`loja_factory`). A aba Oficina abre a Oficina |
+| `Tab_mochila` Mochila | esquerda | `r/materiais` | Mochila (`mochila_factory`) |
+| `Tab_habilidades` Habilidades | esquerda | `i/tomo-x-3` | Habilidades (`habilidades_factory`) |
+| `Tab_ferreiro` Ferreiro | direita | `r/aprimorar` | Forja normal, seção Aprimorar |
+| `Tab_forja_espiritual` Forja Espiritual | direita | `r/modo_espiritual` | Mesmo painel Forja, seção Refino |
+| `Tab_loteria`, `Tab_set`, `Tab_moedas` | esquerda | `r/caixa`, `i/reliquia-x-3`, `r/ouro` | Fluxo original do altar |
+| `Tab_trajes`, `Tab_cronicas`, `Tab_missoes`, `Tab_ranking`, `Tab_contas` | direita | `i/armadura-x-n2`, `i/tomo-x-1`, `r/pontos`, `r/pb`, `r/login` | Fluxo original do altar |
+
+Decisão da Forja, pelo mapa: Ferreiro é a Forja normal (Aprimorar, Gemas, Bênção, Qualidade). Forja Espiritual é Compose, Evolução e Refino. O painel do #62 tem Refino e ainda não tem Compose nem Evolução, então o medalhão espiritual abre esse painel na seção Refino.
+
+Os controles originais da barra e do HUD (`NavTab_*`, `NavLutar`, `NavForjar`, `NavAbrirModos`) abrem o mesmo painel do medalhão correspondente. A Oficina continua acessível pela aba Oficina da Loja.
+
+Ícones de materiais, gemas, consumíveis e medalhões passam por `scripts/ui/IconeMaterialCatalogo.gd`, preferindo `res://ui/icons`. Oficina, Forja, Mochila, Loja e contadores usam esse catálogo.
+
+A tela de itens segue `docs/referencias/p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`: abas **Meu Set** e **Bag**. O botão original **ITENS** abre Meu Set. O medalhão **Mochila** abre a Bag. A pasta `docs/referencias/ui_prints/` não existe em nenhuma branch remota após `git fetch --all`; as referências usadas são as de `docs/referencias/`.
+
+O #57 só tinha acrescentado o nó invisível `LobbyPainelRouter` em `Lobby.tscn`. Os PRs #58–#62 e #64 não alteraram o lobby. Nenhum menu paralelo precisou ser removido nesta integração.
+
+## Correção do Lobby Altar
 
 ## Correção do Lobby Altar
 

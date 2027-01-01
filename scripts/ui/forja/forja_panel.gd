@@ -65,6 +65,18 @@ func setup_as_overlay(host: Node) -> void:
 	_overlay_host = host
 
 
+func definir_origem(origem: String) -> void:
+	## Ferreiro abre a Forja normal. Forja Espiritual abre o Refino, como no mapa.
+	_ensure_built()
+	var espiritual := origem == "espiritual" or origem == "forja_espiritual"
+	if _title != null:
+		_title.text = "Forja Espiritual" if espiritual else "Ferreiro"
+	if espiritual:
+		set_section("refino")
+	elif get_section() == "refino":
+		set_section("aprimorar")
+
+
 func open(section: String = "") -> void:
 	_ensure_built()
 	visible = true

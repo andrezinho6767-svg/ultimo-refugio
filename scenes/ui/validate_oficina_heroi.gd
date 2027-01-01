@@ -1,5 +1,5 @@
 extends SceneTree
-## Valida o Lobby Altar intacto e os overlays Oficina / Herói.
+## Valida o Lobby Altar e os overlays Oficina / Herói ligados aos botões existentes.
 
 const Tema := preload("res://scripts/ui/PainelTema.gd")
 
@@ -46,17 +46,18 @@ func _run() -> void:
 		"res://scripts/ui/PainelTema.gd",
 		"res://scripts/ui/OficinaCatalogo.gd",
 		"res://scripts/ui/OficinaPanel.gd",
-		"res://scripts/ui/HeroiPanel.gd",
+		"res://scripts/ui/HeroPanel.gd",
 		"res://scripts/ui/LobbyPainelRouter.gd",
+		"res://scripts/ui/IconeMaterialCatalogo.gd",
 		"res://scenes/ui/Oficina.tscn",
-		"res://scenes/ui/Heroi.tscn",
+		"res://scenes/ui/HeroPanel.tscn",
 		"res://scenes/lobby/Lobby.tscn",
 		"res://themes/painel_overlay.tres",
 	]:
 		check(ResourceLoader.exists(path) and load(path) != null, "Recurso carrega: %s" % path)
 
 	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
-	await _wait(20)
+	await _wait(24)
 	var lobby := current_scene
 	check(lobby != null and str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Lobby Altar carregou")
 	check(lobby != null and lobby.get_node_or_null("Hero") != null, "Herói 3D do altar presente")
@@ -65,8 +66,6 @@ func _run() -> void:
 	check(lobby != null and lobby.find_child("Tab_heroi", true, false) != null, "Medalhão AR Herói presente")
 	check(lobby != null and lobby.find_child("Tab_loja", true, false) != null, "Medalhão AR Loja presente")
 	check(lobby != null and lobby.find_child("Tab_ferreiro", true, false) != null, "Medalhão AR Ferreiro presente")
-	check(lobby != null and lobby.find_child("NavTab_loja", true, false) != null, "Botão LOJA presente")
-	check(lobby != null and lobby.find_child("NavTab_heroi", true, false) != null, "Botão HERÓI presente")
 	var router := lobby.get_node_or_null("LobbyPainelRouter") if lobby != null else null
 	check(router != null, "LobbyPainelRouter presente")
 	if router == null:
@@ -74,59 +73,59 @@ func _run() -> void:
 		return
 
 	var rotas: Variant = router.call("rotas_unificacao")
-	check(rotas is Dictionary and (rotas as Dictionary).has("loja"), "Mapa de unificação inclui Loja")
-	check(rotas is Dictionary and not bool(((rotas as Dictionary).get("loja", {}) as Dictionary).get("ativo", true)), "Rota da Loja fica preparada, sem sequestrar o botão")
-	check(rotas is Dictionary and bool(((rotas as Dictionary).get("heroi", {}) as Dictionary).get("ativo", false)), "Rota do Herói ativa nesta branch")
-	check(rotas is Dictionary and bool(((rotas as Dictionary).get("oficina", {}) as Dictionary).get("ativo", false)), "Rota da Oficina ativa nesta branch")
+	check(rotas is Dictionary and bool(((rotas as Dictionary).get("loja", {}) as Dictionary).get("ativo", false)), "Rota da Loja ativa no medalhão existente")
+	check(rotas is Dictionary and bool(((rotas as Dictionary).get("heroi", {}) as Dictionary).get("ativo", false)), "Rota do Herói ativa")
+	check(rotas is Dictionary and bool(((rotas as Dictionary).get("oficina", {}) as Dictionary).get("ativo", false)), "Rota da Oficina ativa")
 
-	var loja_btn := lobby.find_child("NavTab_loja", true, false) as Button
-	check(loja_btn != null and not loja_btn.has_meta("painel_router_wired"), "LOJA não foi reescrito pelo roteador")
-	var tabs := lobby.get_node_or_null("LobbyTabs")
-	if tabs != null:
-		tabs.call("open_tab", "loja")
-		await _wait(6)
-		check(lobby.find_child("OficinaPanel", true, false) == null, "LOJA não abre a Oficina")
-		var tab_panel := tabs.find_child("TabPanel", true, false) as CanvasItem
-		check(tab_panel != null and tab_panel.visible, "LOJA continua abrindo o painel original da Loja")
-		tabs.call("close_tab")
-		await _wait(3)
+	var loja_btn := lobby.find_child("Tab_loja", true, false) as Button
+	check(loja_btn != null, "Medalhão Loja encontrado")
+	if loja_btn != null:
+		loja_btn.pressed.emit()
+	await _wait(10)
+	check(lobby.find_child("OficinaPanel", true, false) == null, "LOJA não abre a Oficina")
+	var loja := lobby.find_child("LojaMercadoPanel", true, false)
+	check(loja != null, "Medalhão Loja abre o painel Loja")
+	check(lobby.get_node_or_null("Hero") != null, "Altar permanece com a Loja aberta")
+	router.call("close_panel", "loja")
+	await _wait(4)
 
-	var heroi_btn := lobby.find_child("NavTab_heroi", true, false) as Button
+	var heroi_btn := lobby.find_child("Tab_heroi", true, false) as Button
 	if heroi_btn != null:
 		heroi_btn.pressed.emit()
 	else:
 		router.call("open_heroi")
-	await _wait(16)
-	var heroi := lobby.find_child("HeroiPanel", true, false)
+	await _wait(12)
+	var heroi := lobby.find_child("HeroPanel", true, false)
 	check(heroi != null, "HERÓI abre o painel Herói sobre o altar")
-	check(heroi != null and heroi.find_child("CharacterEquipment", true, false) != null, "Herói reusa CharacterEquipment")
 	check(lobby.find_child("NavTopBar", true, false) != null, "Altar/HUD continua visível com o Herói aberto")
-	var alpha_heroi := _alpha_do_painel(heroi, "Shell")
+	var alpha_heroi := _alpha_do_painel(heroi, "HeroShell")
 	check(alpha_heroi >= 0.65 and alpha_heroi <= 0.75, "Herói com fundo ~0.7 (%.2f)" % alpha_heroi)
 	router.call("open_heroi")
 	await _wait(3)
-	check(lobby.find_children("HeroiPanel", "Control", true, false).size() == 1, "Reabrir Herói não duplica o painel")
-	var back_heroi := heroi.find_child("BackBtn", true, false) as Button if heroi != null else null
-	check(back_heroi != null, "Herói tem botão Voltar")
+	heroi = lobby.find_child("HeroPanel", true, false)
+	check(lobby.find_children("HeroPanel", "Control", true, false).size() == 1, "Reabrir Herói não duplica o painel")
+	var back_heroi := heroi.find_child("HeroClose", true, false) as Button if heroi != null else null
+	check(back_heroi != null, "Herói tem botão Fechar")
 	if back_heroi != null:
 		back_heroi.pressed.emit()
 		await _wait(4)
-	check(lobby.find_child("HeroiPanel", true, false) == null, "Voltar fecha o Herói e devolve o altar")
+	check(lobby.find_child("HeroPanel", true, false) == null, "Fechar devolve o altar")
 
-	if tabs != null:
-		tabs.call("open_tab", "ferreiro")
-		await _wait(8)
-	var abrir := lobby.find_child("AbrirOficina", true, false) as Button
-	check(abrir != null, "Forja existente tem o botão AbrirOficina")
-	if abrir != null:
-		abrir.pressed.emit()
-		await _wait(8)
+	router.call("open_oficina", "pedras")
+	await _wait(8)
 	var oficina := lobby.find_child("OficinaPanel", true, false)
-	check(oficina != null, "AbrirOficina abre a Oficina nova sobre o altar")
+	check(oficina != null, "Oficina abre sobre o altar")
 	check(oficina != null and oficina.find_child("Aba_pedras", true, false) != null, "Oficina tem aba Pedras")
 	check(oficina != null and oficina.find_child("Aba_gemas", true, false) != null, "Oficina tem aba Gemas")
 	check(oficina != null and oficina.find_child("Aba_materiais", true, false) != null, "Oficina tem aba Materiais")
 	check(oficina != null and oficina.find_child("Item_pedra_1", true, false) != null, "Aba Pedras mostra Pedra +1")
+	var card := oficina.find_child("Item_pedra_1", true, false) if oficina != null else null
+	var tem_icone := false
+	if card != null:
+		for child in card.find_children("*", "TextureRect", true, false):
+			if (child as TextureRect).texture != null:
+				tem_icone = true
+	check(tem_icone, "Pedra +1 mostra ícone")
 	var alpha_oficina := _alpha_do_painel(oficina, "OficinaShell")
 	check(alpha_oficina >= 0.65 and alpha_oficina <= 0.75, "Oficina com fundo ~0.7 (%.2f)" % alpha_oficina)
 	check(lobby.get_node_or_null("Hero") != null, "Herói 3D permanece com a Oficina aberta")
@@ -144,10 +143,8 @@ func _run() -> void:
 	router.call("open_oficina", "pedras")
 	await _wait(3)
 	check(lobby.find_children("OficinaPanel", "Control", true, false).size() == 1, "Reabrir Oficina não duplica o painel")
+	oficina = lobby.find_child("OficinaPanel", true, false)
 	var voltar := oficina.find_child("OficinaVoltar", true, false) as Button if oficina != null else null
-	if voltar == null:
-		oficina = lobby.find_child("OficinaPanel", true, false)
-		voltar = oficina.find_child("OficinaVoltar", true, false) as Button if oficina != null else null
 	check(voltar != null, "Oficina tem botão Voltar")
 	if voltar != null:
 		voltar.pressed.emit()

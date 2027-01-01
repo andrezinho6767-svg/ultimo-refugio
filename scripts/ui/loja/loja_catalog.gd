@@ -161,8 +161,15 @@ static func normalize_item(raw: Dictionary) -> Dictionary:
 		"moeda": moeda,
 		"glyph": glyph,
 		"categoria": categoria,
-		"icone": raw.get("icone", null),
+		"icone": raw.get("icone", _icone_de(item_id, categoria)),
 	}
+
+
+static func _icone_de(item_id: String, _categoria: String) -> Texture2D:
+	var catalogo := load("res://scripts/ui/IconeMaterialCatalogo.gd")
+	if catalogo == null or not catalogo.has_method("textura"):
+		return null
+	return catalogo.call("textura", item_id) as Texture2D
 
 
 static func placeholder_market_items() -> Array[Dictionary]:

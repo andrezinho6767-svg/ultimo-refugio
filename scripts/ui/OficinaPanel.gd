@@ -6,7 +6,7 @@ signal closed
 
 const Tema := preload("res://scripts/ui/PainelTema.gd")
 const Catalogo := preload("res://scripts/ui/OficinaCatalogo.gd")
-const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Icons := preload("res://scripts/ui/IconeMaterialCatalogo.gd")
 
 var _overlay_host: Node = null
 var _aba: String = "pedras"
@@ -113,7 +113,7 @@ func _build_header() -> Control:
 	icone.custom_minimum_size = Vector2(36, 36)
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icone.texture = Icons.texture_for_material("pedras")
+	icone.texture = Icons.textura("pedras")
 	head.add_child(icone)
 	var titulos := VBoxContainer.new()
 	titulos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -158,7 +158,7 @@ func _moeda_label(row: HBoxContainer, icone_id: String, nome: String) -> Label:
 	tex.custom_minimum_size = Vector2(20, 20)
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex.texture = Icons.texture_for_material(icone_id)
+	tex.texture = Icons.textura(icone_id)
 	box.add_child(tex)
 	var lbl := Label.new()
 	lbl.name = nome

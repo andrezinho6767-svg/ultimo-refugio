@@ -262,9 +262,14 @@ static func format_stats(item: Dictionary) -> PackedStringArray:
 
 
 static func texture_for(item: Dictionary) -> Texture2D:
-	## Resolve arte já existente em assets/icons ou ui/icons. Sem arquivo, devolve null.
+	## Resolve arte pelo catálogo central. Equipamento continua no IconCatalog.
 	if item.is_empty():
 		return null
+	var shared := load("res://scripts/ui/IconeMaterialCatalogo.gd")
+	if shared != null and shared.has_method("textura_item"):
+		var mat_tex: Variant = shared.call("textura_item", item)
+		if mat_tex is Texture2D:
+			return mat_tex as Texture2D
 	var catalog := load("res://ui/icons/IconCatalog.gd")
 	if catalog == null:
 		return null

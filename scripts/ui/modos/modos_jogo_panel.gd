@@ -126,7 +126,7 @@ func _cabecalho() -> HBoxContainer:
 
 	var titulo := Label.new()
 	titulo.name = "ModosJogoTitulo"
-	titulo.text = "Modos de jogo"
+	titulo.text = "MODOS DE BATALHA"
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ThemeKit.style_title(titulo)

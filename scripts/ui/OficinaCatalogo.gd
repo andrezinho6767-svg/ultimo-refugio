@@ -1,7 +1,7 @@
 extends RefCounted
 ## Catálogo visual da Oficina (Pedras, Gemas, Materiais). Só lê save e autoloads.
 
-const Icons := preload("res://ui/icons/IconCatalog.gd")
+const Icons := preload("res://scripts/ui/IconeMaterialCatalogo.gd")
 
 const ABAS: Array[Dictionary] = [
 	{"id": "pedras", "nome": "Pedras", "icone": "pedras"},
@@ -84,16 +84,16 @@ static func itens_da_aba(aba: String) -> Array[Dictionary]:
 
 
 static func icone_aba(aba_id: String) -> Texture2D:
-	return Icons.texture_for_material(aba_id)
+	return Icons.textura(aba_id)
 
 
 static func icone_item(item: Dictionary) -> Texture2D:
 	var tipo := str(item.get("tipo", ""))
 	if tipo == "gema":
-		return Icons.texture_for_gem(str(item.get("gem_id", "")), int(item.get("grau", 0)))
+		return Icons.textura(str(item.get("gem_id", "")), int(item.get("grau", 0)))
 	if tipo == "pedra":
-		return Icons.texture_for_stone_level(int(item.get("nivel", 1)))
-	return Icons.texture_for_material(str(item.get("id", "")))
+		return Icons.textura("pedra_%d" % int(item.get("nivel", 1)))
+	return Icons.textura(str(item.get("id", "")))
 
 
 static func quantidade(host: Node, item: Dictionary) -> int:

@@ -243,12 +243,24 @@ func _build_header() -> Control:
 		var chip := PanelContainer.new()
 		chip.name = "CurrencyChip_%s" % currency_id
 		chip.add_theme_stylebox_override("panel", ThemeKit.chip_box())
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 4)
+		chip.add_child(linha)
+		var icone := TextureRect.new()
+		icone.name = "CurrencyIcon_%s" % currency_id
+		icone.custom_minimum_size = Vector2(18, 18)
+		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var catalogo := load("res://scripts/ui/IconeMaterialCatalogo.gd")
+		if catalogo != null:
+			icone.texture = catalogo.call("textura", currency_id) as Texture2D
+		linha.add_child(icone)
 		var lbl := Label.new()
 		lbl.name = "Currency_%s" % currency_id
 		lbl.text = "%s  0" % Catalog.currency_name(currency_id)
 		lbl.add_theme_font_size_override("font_size", 14)
 		lbl.add_theme_color_override("font_color", ThemeKit.currency_color(currency_id))
-		chip.add_child(lbl)
+		linha.add_child(lbl)
 		bar.add_child(chip)
 		_currency_labels[currency_id] = lbl
 

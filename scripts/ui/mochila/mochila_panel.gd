@@ -40,6 +40,9 @@ var _unequip_btn: Button
 var _break_btn: Button
 var _close_btn: Button
 var _shell: PanelContainer
+var _aba_itens: String = "bag"
+var _aba_botoes: Dictionary = {}
+var _meu_set_box: Control
 
 
 func _ready() -> void:
@@ -52,6 +55,7 @@ func _ready() -> void:
 		set_items(Model.mock_items())
 	else:
 		_refresh()
+	mostrar_aba(_aba_itens)
 	opened.emit()
 
 
@@ -175,7 +179,10 @@ func _build() -> void:
 	margin.add_child(root)
 
 	root.add_child(_build_header())
+	root.add_child(_build_abas_itens())
 	root.add_child(_build_filters())
+	_meu_set_box = _build_meu_set()
+	root.add_child(_meu_set_box)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -215,6 +222,102 @@ func _build_header() -> Control:
 	_close_btn.pressed.connect(close_panel)
 	header.add_child(_close_btn)
 	return header
+
+
+func mostrar_aba(aba: String) -> void:
+	_aba_itens = "meu_set" if aba == "meu_set" or aba == "itens" else "bag"
+	_aplicar_aba_itens()
+
+
+func aba_itens() -> String:
+	return _aba_itens
+
+
+func _build_abas_itens() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "ItensTabs"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	for spec in [["meu_set", "Meu Set"], ["bag", "Bag"]]:
+		var btn := Button.new()
+		btn.name = "AbaItens_%s" % str(spec[0])
+		btn.text = str(spec[1])
+		btn.custom_minimum_size = Vector2(120, 32)
+		ThemeKit.style_button(btn)
+		btn.pressed.connect(mostrar_aba.bind(str(spec[0])))
+		row.add_child(btn)
+		_aba_botoes[str(spec[0])] = btn
+	return row
+
+
+func _build_meu_set() -> Control:
+	var box := PanelContainer.new()
+	box.name = "MeuSetEquipamentos"
+	box.visible = false
+	ThemeKit.style_inner(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	box.add_child(col)
+	var titulo := Label.new()
+	titulo.name = "MeuSetTitulo"
+	titulo.text = "EQUIPAMENTOS"
+	ThemeKit.style_label(titulo, true)
+	col.add_child(titulo)
+	var grade := GridContainer.new()
+	grade.name = "MeuSetGrade"
+	grade.columns = 8
+	grade.add_theme_constant_override("h_separation", 6)
+	grade.add_theme_constant_override("v_separation", 6)
+	col.add_child(grade)
+	return box
+
+
+func _aplicar_aba_itens() -> void:
+	for id in _aba_botoes.keys():
+		var btn := _aba_botoes[id] as Button
+		if btn != null:
+			ThemeKit.style_button(btn, str(id) == _aba_itens)
+	if _meu_set_box != null:
+		_meu_set_box.visible = _aba_itens == "meu_set"
+		_preencher_meu_set()
+	var caption := find_child("GridCaption", true, false) as Label
+	if caption != null:
+		caption.text = "ITENS" if _aba_itens == "bag" else "MEU SET"
+	if _aba_itens == "meu_set":
+		set_filter(Model.FILTER_EQUIPAMENTO)
+	elif _filter == Model.FILTER_EQUIPAMENTO:
+		set_filter(Model.FILTER_TODOS)
+	_refresh_title()
+
+
+func _refresh_title() -> void:
+	var title := find_child("Title", true, false) as Label
+	if title != null:
+		title.text = "Bag" if _aba_itens == "bag" else "Meu Set"
+
+
+func _preencher_meu_set() -> void:
+	if _meu_set_box == null:
+		return
+	var grade := _meu_set_box.find_child("MeuSetGrade", true, false) as GridContainer
+	if grade == null:
+		return
+	for child in grade.get_children():
+		grade.remove_child(child)
+		child.queue_free()
+	var escolhidos: Array[Dictionary] = []
+	for item in _items:
+		if bool(item.get("equipado", false)):
+			escolhidos.append(item)
+	if escolhidos.is_empty():
+		for item in _items:
+			if Model.is_equipment(item):
+				escolhidos.append(item)
+	for item in escolhidos:
+		var slot := SLOT_SCENE.instantiate() as MochilaSlot
+		grade.add_child(slot)
+		slot.setup_item(item, str(item.get("uid", "")) == _selected_id)
+		slot.slot_pressed.connect(_on_slot_pressed)
 
 
 func _build_filters() -> Control:

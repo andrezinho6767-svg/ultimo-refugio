@@ -13,6 +13,7 @@ static func open_overlay(host: Node) -> Control:
 	panel.name = PANEL_NAME
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	host.add_child(panel)
+	panel.name = PANEL_NAME
 	if panel.has_method("setup_as_overlay"):
 		panel.call("setup_as_overlay", host)
 	if panel.has_method("open"):
@@ -25,4 +26,7 @@ static func close_overlay(host: Node) -> void:
 		return
 	var panel := host.find_child(PANEL_NAME, true, false)
 	if panel != null:
+		var parent := panel.get_parent()
+		if parent != null:
+			parent.remove_child(panel)
 		panel.queue_free()

@@ -41,5 +41,7 @@ static func close_overlay(host: Node) -> void:
 	if existing != null:
 		if existing.has_method("close"):
 			existing.call("close")
-		else:
-			existing.queue_free()
+		var parent := existing.get_parent()
+		if parent != null:
+			parent.remove_child(existing)
+		existing.queue_free()

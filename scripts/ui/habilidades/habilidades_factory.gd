@@ -40,4 +40,7 @@ static func close_overlay(host: Node) -> void:
 		return
 	var existing := host.find_child(PANEL_NAME, true, false)
 	if existing != null:
+		var parent := existing.get_parent()
+		if parent != null:
+			parent.remove_child(existing)
 		existing.queue_free()

@@ -10,7 +10,7 @@ Só a branch `cursor/ui-status-unificacao` edita o mapa. As outras frentes não 
 
 Cada mudança de UI entra como uma linha curta começando com asterisco, junto ao item correspondente. O texto original do jogo não se reescreve nem se apaga. Exemplo: `*Implementado abertura do painel Oficina a partir do Lobby Altar com 30% de transparência.`
 
-As cores 🟢/🟡/🔴 só entram no fim, na unificação. Quando uma frente publicar mudança nova, o asterisco correspondente é acrescentado nesta branch. A correção do PR #57 foi publicada em `9b5370d` e já está marcada no mapa.
+As cores 🟢/🟡/🔴 já estão no mapa real, uma linha `Status:` por item, sem reescrever o texto do jogo. O caminho `docs/mapa/` não existe; o arquivo colorido é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Quando uma frente publicar mudança nova, o asterisco correspondente é acrescentado nesta branch. A correção do PR #57 foi publicada em `9b5370d` e já está marcada no mapa.
 
 ## Organização
 
@@ -59,7 +59,7 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 Preview da Loja, com display: `godot --path . --scene res://scenes/ui/loja/LojaPreview.tscn`. Os outros previews e o parse de cada script estão no status.
 
-Já reexecutados: #57 corrigido 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0. No Lobby, LOJA abre a Loja e a aba Oficina abre a Oficina.
+Já reexecutados: #57 corrigido 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0, #64 39/0. O #62 não repetiu 88/0. No Lobby, LOJA abre a Loja e a aba Oficina abre a Oficina. O seletor de classe do #61 deve unificar com o do Herói.
 
 ## Ligar um painel novo ao Lobby
 
@@ -86,7 +86,7 @@ O snippet completo está na seção J do status.
 - Tema antigo da base: `ui/theme/panel_theme.gd`, alpha **0.30**. O binder ainda aplica 0.30 na Bag e no `CharacterEquipment`.
 - Painéis novos: alpha 0.70, cada frente com tema próprio. O candidato a tema único é `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. A Mochila usa `themes/mochila_theme.tres`, também 0.70.
 - Prints reais: `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A pasta `docs/referencias/ui_prints/` não existe. A Mochila usa `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`.
-- Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Durante o trabalho, só entram linhas com asterisco. As cores de feito e falta entram no fim da unificação.
+- Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Os asteriscos marcam o que a UI já mostrou. As cores 🟢/🟡/🔴 já estão aplicadas. `docs/mapa/` não existe.
 
 ## Continuar depois da unificação
 
@@ -106,6 +106,6 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 2. Ligar os sinais aos managers. Venda de material e quebra esperam API.
 3. Tirar os mocks e validar o Lobby.
 4. Só depois: tema único, ícones e polimento visual.
-5. Cores no mapa no fim, sem reescrever as regras.
+5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
 A ordem dos merges está no checklist do `STATUS_UNIFICACAO.md`. O #57 corrigido entra primeiro. O #64 precisa de rebase.

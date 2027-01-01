@@ -1,12 +1,12 @@
 # Status da unificação — Último Refúgio
 
-Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe só linhas com asterisco, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
+Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe asteriscos e linhas `Status:`, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 22:04 UTC** (`git fetch --all --prune` + GitHub). O #57 avançou para `9b5370d`. As outras branches de UI não mudaram. Esta rodada leu o #60 e revalidou o #57 corrigido.
+- Verificação: **2027-01-01 22:06 UTC** (`git fetch --all --prune` + GitHub). #61, #62 e #64 continuam no remoto, nos mesmos heads. Esta passada aplicou as cores no mapa real e alinhou o README.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
-- Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa, e só com linhas começando por asterisco. As cores 🟢/🟡/🔴 só entram no mapa no fim, na unificação, sem reescrever a descrição do jogo.
+- Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa. As mudanças de UI entram com asterisco. Nesta passada, cada item numerado recebeu 🟢/🟡/🔴, sem reescrever a descrição do jogo. O caminho pedido `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` não existe; as cores foram aplicadas em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
 ## Resumo executivo
 
@@ -49,7 +49,7 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
 1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 22:01 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
 2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
-3. [ ] No mapa, só acrescentar linha com asterisco junto ao item. Não reescrever a descrição do jogo. Cores só no fim.
+3. [ ] No mapa, manter os asteriscos e as cores já aplicadas. Não reescrever a descrição do jogo.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
 5. [ ] Merge do #57 corrigido (`9b5370d`). A revalidação deu 52 pass e 0 fail. Renomear o `OficinaPanel` novo se o nome ainda colidir com a Oficina antiga.
 6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. Os temas próprios das outras frentes saem depois.
@@ -59,7 +59,7 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 10. [ ] Merge de Habilidades (#61), Mochila (#58) e Modos (#59), um de cada vez. Juntar `CHANGELOG_UI.md` sem apagar seção.
 11. [ ] Depois de cada merge: import headless, grep de UID e o checklist da seção F.
 12. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
-13. [ ] Por último: aplicar a seção B no mapa, destacando feito e falta, sem reescrever a descrição do jogo.
+13. [ ] As cores da seção B já estão no mapa real. Na unificação, só atualizar a cor se o estado mudar.
 
 ---
 
@@ -81,7 +81,7 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Validador 40 pass e 0 fail. Não liga o Lobby. |
 | 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
 
-Depois dessa fila: religar Lobby, unificar tema em 0.70, validar, e só então colorir o mapa.
+Depois dessa fila: religar Lobby, unificar tema em 0.70 e validar. As cores já estão no mapa.
 
 ---
 
@@ -266,6 +266,7 @@ O painel antigo da base continua sendo o que JOGAR abre.
 Commit `438bad877f70e8e16bf7099ecac82bd0fea12299`. Diff contra a base: 24 arquivos, +1434 / −0. Só arquivos novos: `CHANGELOG_UI.md`, `scenes/ui/habilidades/`, `scripts/ui/habilidades/`, `themes/habilidades_panel.tres`. Não altera Lobby, `ui/skills/`, systems, data nem `project.godot`.
 
 - Seis classes no mock, inclusive Monge. O changelog descreve 4 slots ativos + 1 passiva; o mapa lista 3 ativas + 1 passiva.
+- Seletor próprio: `scripts/ui/habilidades/habilidades_class_selector.gd` e `scenes/ui/habilidades/HabilidadesClassSelector.tscn`. O próprio script diz que pode ser unificado com o seletor do Herói (`scripts/ui/HeroClassSelect.gd` do #64). Na unificação fica um seletor só.
 - Upar emite `skill_upgrade_requested` e não chama `HabilidadesManager.upar`.
 - Tema `themes/habilidades_panel.tres` com alpha 0.7.
 - Validate e capture em `scenes/ui/habilidades/`.
@@ -402,9 +403,9 @@ Teste em `tests/` — lugar certo. Sem UI.
 
 ## B) Status no mapa oficial
 
-**Caminho real, confirmado em 21:46 UTC.** O mapa oficial é o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`: descrição do jogo, o que cada pedra, gema e material faz, e as regras. Na base e na branch `cursor/ui-forja` o arquivo está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe na base nem na branch da Forja (GitHub 404 em `docs/mapa` na branch da Forja). A divergência fica registrada. As marcações com asterisco já estão em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. As cores continuam só neste status até a unificação.
+**Caminho real, confirmado em 21:46 UTC.** O mapa oficial é o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`: descrição do jogo, o que cada pedra, gema e material faz, e as regras. Na base e na branch `cursor/ui-forja` o arquivo está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe na base nem na branch da Forja (GitHub 404 em `docs/mapa` na branch da Forja). A divergência fica registrada. As marcações com asterisco e as cores 🟢/🟡/🔴 já estão em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
-A seção abaixo segue esse arquivo, na mesma ordem e com os mesmos títulos. As cores ficam só aqui até a unificação. No fim, o status será aplicado no próprio documento do mapa, destacando feito e falta, sem reescrever a descrição do jogo.
+A seção abaixo segue esse arquivo, na mesma ordem e com os mesmos títulos. As mesmas cores foram aplicadas no mapa, numa linha `Status:` abaixo de cada item, sem reescrever a descrição do jogo.
 
 Contagem dos 41 itens das seções 1–12, pela cor do conjunto de cada item: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4). Várias lógicas internas estão verdes e o conjunto fica amarelo porque a UI ou a cena não fecha o item. Seções 13 e 14 ficam fora dessa conta. Destaques pedidos: Forja, Oficina, Herói, Mochila, Loja, Habilidades, Modos e Economia estão todos **amarelos** no conjunto UI+lógica, salvo a lógica de Economia e a de Loteria, marcadas à parte.
 
@@ -588,7 +589,7 @@ Lógica 🟢: `EconomyManager` autoload; ouro, cristais, jade, PB, pontos, fragm
 
 ### 12. LOBBY / NAVEGAÇÃO — 🟡
 
-A base tem 15 abas em `lobby_tab_catalog.gd` e barra superior JOGAR / HERÓI / ITENS / LOJA / FORJA / JORNADA / PRÊMIOS (`ui/nav/top_bar.gd`). Isso não é o dock “Início · Torre · Set · Ferreiro · Mais” da seção 12; é a navegação posterior das referências. O #57 religa só LOJA e HERÓI. Ferreiro abre o altar; Forja Espiritual ainda é texto + botão da Oficina antiga. Origem: base + #57.
+A base tem 15 abas em `lobby_tab_catalog.gd` e barra superior JOGAR / HERÓI / ITENS / LOJA / FORJA / JORNADA / PRÊMIOS (`ui/nav/top_bar.gd`). Isso não é o dock “Início · Torre · Set · Ferreiro · Mais” da seção 12; é a navegação posterior das referências. A correção do #57 mantém o Lobby Altar: LOJA abre a Loja original e HERÓI abre o overlay do personagem. Ferreiro abre o altar; Forja Espiritual ainda é texto + botão da Oficina antiga. Origem: base + #57.
 
 ### 13. CHECKLIST DE PORTAÇÃO 1:1
 
@@ -883,14 +884,12 @@ Probabilidade e impacto são leitura do estado atual, não medição de produç�
 
 ## D) Plano de consolidação
 
-O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe. Esta branch marca o mapa só com asteriscos. O status colorido por item fica neste arquivo até a unificação.
-
-Passo explícito do fim da unificação: aplicar a seção B no documento `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`, item a item, destacando o que está feito e o que falta. Não reescrever a descrição do jogo.
+O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` não existe. Esta branch marca o mapa com asteriscos e com a linha `Status:` de cada item. A descrição do jogo não foi reescrita.
 
 Ordem segura, passo a passo:
 
 1. **Congelar SHAs.** Fetch. As 7 branches já existem em 21:46 UTC. Anotar o SHA de cada uma antes do merge.
-2. **Mapa.** Durante os merges, só acrescentar asterisco quando uma frente publicar mudança nova. As cores da seção B entram no fim, destacando feito e falta, sem reescrever regras, pedras, gemas ou materiais.
+2. **Mapa.** As cores já estão aplicadas. Durante os merges, acrescentar asterisco quando uma frente publicar mudança nova e atualizar a linha `Status:` se o estado mudar. Não reescrever regras, pedras, gemas ou materiais.
 3. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
 4. **Merge #57.** Resolver `Lobby.tscn` mantendo o roteador. Renomear o `OficinaPanel` novo. Não apagar `ui/oficina/` nem a aba loja em texto até existir rota de Mercado.
 5. **`CHANGELOG_UI.md`.** Manter o arquivo do #57 e acrescentar seções. Não substituir o arquivo inteiro.

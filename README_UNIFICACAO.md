@@ -1,6 +1,6 @@
 # Unificação — Último Refúgio
 
-Guia curto da consolidação dos painéis. O detalhe, o status por sistema e o checklist estão em `STATUS_UNIFICACAO.md`.
+Guia curto da consolidação dos painéis. O detalhe, o índice e o checklist estão em `STATUS_UNIFICACAO.md`.
 
 Esta preparação não altera código do jogo. O mapa oficial continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. A pasta `docs/mapa/` não existe.
 
@@ -18,9 +18,9 @@ A base atual é `cursor/integracao-lobby-forja-economia-e6e7`. Os painéis novos
 | Habilidades | `cursor/ui-habilidades` | `scenes/ui/habilidades/`, `scripts/ui/habilidades/` |
 | Modos | `cursor/ui-modos-jogo` | `scenes/ui/modos/`, `scripts/ui/modos/` |
 
-A Forja antiga segue em `scenes/forge/Forge.tscn` e `ui/forja/`. Os managers ficam em `scripts/systems/`. O autoload da forja chama-se `ForgeSys`.
+A Forja antiga segue em `scenes/forge/Forge.tscn` e `ui/forja/`. A Mochila jogável de hoje ainda é `scenes/ui/Bag.tscn`, aberta pela aba `mochila` de `ui/lobby/lobby_tabs.gd`. O painel novo do PR #58 não liga o Lobby.
 
-A estrutura de pastas proposta para depois do merge está na seção E do status.
+Os managers ficam em `scripts/systems/`. O autoload da forja chama-se `ForgeSys`.
 
 ## Abrir e testar
 
@@ -28,35 +28,48 @@ A estrutura de pastas proposta para depois do merge está na seção E do status
 2. Importar a pasta do projeto.
 3. A cena principal é `scenes/MainMenu.tscn`. O Lobby é `scenes/lobby/Lobby.tscn`.
 
-Parse de um script:
-
 ```bash
-godot --headless --path . --check-only --script scripts/ui/LobbyPainelRouter.gd
+godot --headless --path . --check-only --script scripts/ui/mochila/mochila_panel.gd
+godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
 ```
 
-Validação da Oficina e do Herói, depois do merge do #57:
-
-```bash
-godot --headless --path . -s res://scenes/ui/validate_oficina_heroi.gd
-```
-
-Os outros validates estão listados na seção F do status. No Lobby, JOGAR, HERÓI, ITENS, LOJA e FORJA precisam abrir um painel cada, e ESC precisa fechar.
+Na worktree limpa do commit `85ef2c2`, esse validador deu 45 pass, 0 fail. Ele não abre o Lobby. Os outros validates estão na seção F do status. No Lobby, JOGAR, HERÓI, ITENS, LOJA e FORJA precisam abrir um painel cada, e ESC precisa fechar.
 
 ## Ligar um painel novo ao Lobby
 
+O botão ITENS é `NavTab_itens`. Hoje ele abre a Bag antiga. O painel novo entra pelo roteador, no padrão do #57, ou pela factory isolada do #58.
+
+```gdscript
+const MochilaFactory := preload("res://scripts/ui/mochila/mochila_factory.gd")
+
+func abrir_mochila(host: Node, itens: Array) -> Control:
+	return MochilaFactory.open_overlay(host, itens)
+```
+
 1. O painel expõe `setup_as_overlay(host)` e um sinal de fechar (`closed` ou `close_requested`).
-2. O Lobby instancia o painel só no clique, dentro de um `CanvasLayer`, e guarda a instância para não duplicar.
-3. O botão do Lobby chama o roteador. Hoje o roteador do #57 só abre Oficina e Herói (`open_oficina`, `open_heroi`).
-4. LOJA abre a Loja. A aba Oficina da Loja emite `open_workshop_requested` e o roteador abre a Oficina.
-5. O painel não grava o save. Ele emite o pedido (`buy_requested`, `action_requested`, `item_equip_requested`, `skill_upgrade_requested`, `mode_selected`) e o adaptador chama o manager. A tabela está na seção G do status.
-6. Fechar e ESC escondem o painel e deixam o altar visível.
+2. O roteador instancia o painel no clique, guarda a instância e fecha o painel anterior.
+3. LOJA abre a Loja. A aba Oficina da Loja emite `open_workshop_requested` e o roteador abre a Oficina.
+4. O painel emite o pedido; o adaptador chama o manager. A tabela está na seção G do status.
+5. `Bag.tscn` só sai depois que a Mochila nova cobrir o que a Bag antiga ainda faz.
+
+O snippet completo está na seção J do status.
 
 ## Tema, referências e mapa
 
-- Tema candidato a único: `themes/painel_overlay.tres` e `scripts/ui/PainelTema.gd`, alpha 0.70. O tema antigo `ui/theme/panel_theme.gd` usa 0.30.
-- Prints de referência: `docs/referencias/` (`p1` a `p8`). O inventário completo está na seção C do status.
-- Mapa do jogo: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. As cores de feito e falta só entram nesse arquivo no fim da unificação, sem reescrever as regras.
+- Pedido visual: cerca de 30% de transparência, alpha **0.70**.
+- Tema antigo da base: `ui/theme/panel_theme.gd`, alpha **0.30**. O binder ainda aplica 0.30 na Bag e no `CharacterEquipment`.
+- Painéis novos: alpha 0.70, cada frente com tema próprio. O candidato a tema único é `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. A Mochila usa `themes/mochila_theme.tres`, também 0.70.
+- Prints reais: `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A pasta `docs/referencias/ui_prints/` não existe. A Mochila usa `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`.
+- Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. As cores de feito e falta só entram nesse arquivo no fim da unificação.
+
+## Continuar depois da unificação
+
+1. Painel em `scenes/ui/<painel>/` e `scripts/ui/<painel>/`. Validate em pasta de ferramentas, quando ela existir.
+2. Não editar systems, data nem `project.godot` numa tarefa só de UI, salvo API marcada como falta na seção G.
+3. Validar com import headless, validate do painel e o aceite do Lobby. Conferir alpha 0.70 no painel aberto.
+4. Documentar a frente em `CHANGELOG_UI.md` e atualizar `STATUS_UNIFICACAO.md` com o que foi medido.
+5. Referências só em `docs/referencias/p1` a `p8`.
 
 ## Próximos passos
 
-A ordem está no checklist do topo de `STATUS_UNIFICACAO.md`. Em resumo: congelar os SHAs, decidir os PRs #17 e #20, mesclar o #57 e corrigir o alpha do Herói, unificar o tema, mesclar Herói, Loja, Forja e os outros painéis, ligar cada sinal ao manager, validar o Lobby e só então aplicar o status no mapa.
+A ordem está no checklist do topo de `STATUS_UNIFICACAO.md`. Em resumo: congelar os SHAs, decidir os PRs #17 e #20, mesclar o #57 e corrigir o alpha do Herói, unificar o tema em 0.70, mesclar Herói, Loja, Forja, Mochila e os outros painéis, ligar cada sinal ao manager, validar o Lobby e só então aplicar o status no mapa.

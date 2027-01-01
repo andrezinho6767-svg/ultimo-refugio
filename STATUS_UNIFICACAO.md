@@ -2,17 +2,36 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 21:53 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. A leitura desta rodada cobriu os sinais e métodos públicos dos painéis e os managers em `scripts/systems/`.
+- Verificação: **2027-01-01 21:58 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. Esta rodada leu o PR #58, reexecutou o validador da Mochila e mediu o alpha de cada tema.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
 - Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Este arquivo de status não edita o mapa. As cores 🟢/🟡/🔴 só entram no mapa no fim, na unificação, sem reescrever a descrição do jogo.
 
+## Índice
+
+1. [Checklist executável](#checklist-executável-topo)
+2. [Tabela resumida de status](#tabela-resumida-de-status)
+3. [A) Status por branch](#a-status-por-branch)
+4. [Revisão de PRs](#revisão-de-prs)
+5. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
+6. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
+7. [Riscos de conflito](#riscos-de-conflito-entre-branches)
+8. [D) Plano de consolidação](#d-plano-de-consolidação)
+9. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
+10. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
+11. [G) Integração com systems](#g-pontos-de-integração-com-systems)
+12. [H) Performance de UI](#h-performance-e-organização-de-ui)
+13. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
+14. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
+15. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
+16. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
+
 ## Checklist executável (topo)
 
 Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
-1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 21:53 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
+1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 21:58 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
 2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
 3. [ ] Não editar o mapa. O documento oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
@@ -28,9 +47,37 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
 ---
 
+## Tabela resumida de status
+
+Estimativa. As horas somam as linhas da seção B. A Mochila nova do #58 entra como UI parcial: o validador isolado passou, e o Lobby ainda abre `Bag.tscn`.
+
+| Sistema | Status | Esforço restante (estimativa) | Branch principal |
+|---|---|---|---|
+| Personagem (classes, habilidades, metamorfose, nível, trajes) | 🟡 | 21 h | base; `cursor/ui-painel-heroi`, `cursor/ui-habilidades` |
+| Equipamento (slots, raridade, fórmula, sets) | 🟡 | 16 h | base; `cursor/ui-painel-heroi` |
+| Forja e consumíveis | 🟡 | 96 h | base; `cursor/ui-forja` |
+| Combate (UPS, combos do mapa) | 🔴 | 32 h | base |
+| Modos | 🟡 | 126 h | base; `cursor/ui-modos-jogo` |
+| Loteria | 🟡 | 4 h | base; aba no `cursor/ui-loja` |
+| Missões e crônicas | 🟡 | 18 h | base |
+| Poder e Árvore | 🟡 | 8 h | base |
+| Passe | 🔴 | 16 h | base |
+| Drops | 🔴 | 16 h | base |
+| Economia | 🟡 | 6 h | base |
+| Lobby | 🟡 | 6 h | base; `cursor/ui-paineis-funcionais` |
+| Oficina de compra | 🟡 | dentro de Economia e Lobby | `cursor/ui-paineis-funcionais` |
+| Herói | 🟡 | dentro de Personagem e Equipamento | `cursor/ui-painel-heroi` |
+| Mochila | 🟡 | quebra 16 h, à parte do compose | `cursor/ui-mochila` |
+| Loja | 🟡 | dentro de Economia e Lobby | `cursor/ui-loja` |
+| Habilidades | 🟡 | dentro de Personagem | `cursor/ui-habilidades` |
+
+Soma das 41 linhas do mapa: **365 h**, estimativa.
+
+---
+
 ## A) Status por branch
 
-Fetch em 2027-01-01 21:46 UTC. As 7 branches existem. A revisão detalhada desta rodada cobre o #57 e o #62. As outras entram na tabela com SHA e PR; o diff completo delas fica para a próxima atualização, salvo o conflito da Loja, lido no PR #60 e no `CHANGELOG_UI.md` dessa branch.
+Fetch em 2027-01-01 21:58 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #62 e agora o #58. Loja (#60) foi lida no PR e no changelog. Herói (#64), Modos (#59) e Habilidades (#61) ainda esperam a leitura completa do diff.
 
 | # | Branch | Remoto | Último commit inspecionado | PR |
 |---|---|---|---|---|
@@ -88,6 +135,42 @@ O validador **não clica** em `NavTab_loja` nem em `NavTab_heroi`: chama `router
 
 **Riscos de conflito:** ver seção própria. Os principais são `CHANGELOG_UI.md`, tema 0.30 vs 0.70, nome `OficinaPanel` duplicado, e LOJA deixando de abrir a loja em texto de `lobby_tabs.gd`.
 
+### 4. `cursor/ui-mochila` — PR #58, estrutura isolada, sem Lobby
+
+Commit `85ef2c29e8e293109fcb0ea3ced73f8936e243c3`. Diff contra a base: 21 arquivos, +1949 / −0. Só arquivos novos: `CHANGELOG_UI.md`, `scenes/ui/mochila/`, `scripts/ui/mochila/`, `themes/mochila_theme.tres`.
+
+**Implementado de fato (lido no diff e reexecutado):**
+
+- Painel em `scenes/ui/mochila/MochilaPanel.tscn` e `scripts/ui/mochila/mochila_panel.gd`.
+- Grade com `MochilaSlot`, filtros Todos / Equipamentos / Consumíveis / Materiais, detalhe do item.
+- Botões Equipar, Desequipar e Quebrar só emitem sinal. Não chamam `ItemEquip` nem `InventorySys`.
+- Mock local quando a lista vem vazia.
+- Tema próprio `themes/mochila_theme.tres` com `bg_color` alpha **0.7**. `mochila_theme.gd` tem `PANEL_ALPHA := 0.70`.
+- `MochilaFactory.open_overlay` / `close_overlay` prontos. O Lobby não chama a fábrica.
+- Validates e capture em `scenes/ui/mochila/`: `validate_mochila_panel.gd`, `capture_mochila_panel.gd`.
+
+**Não alterado nesta branch:** `ui/lobby/lobby_tabs.gd`, `scenes/ui/Bag.tscn`, `ui/bag/bag_overlay_factory.gd`, `scenes/lobby/`, systems, data, `project.godot`. O `git diff` desses caminhos saiu vazio.
+
+**Cruzamento futuro, não conflito deste diff:** o changelog do #58 pede, depois, trocar na aba `mochila` de `lobby_tabs.gd` o factory `res://ui/bag/bag_overlay_factory.gd` por `res://scripts/ui/mochila/mochila_factory.gd`. Hoje `nav_boot.gd` manda o botão ITENS (`NavTab_itens`) para a aba `mochila`, e essa aba abre `Bag.tscn`. A substituição de `Bag.tscn` fica para a unificação. Enquanto isso, a Bag antiga continua sendo a tela jogável.
+
+**Referências usadas pelo próprio changelog da branch:** `docs/referencias/p5_itens_meuset.png` e `docs/referencias/p6_itens_meuset_equipamentos.png`. O changelog registra que `docs/referencias/ui_prints/` não existe. Conferido de novo em 21:58 UTC: a pasta não existe na base, na branch da Mochila nem nesta branch. Os prints reais são `p1` a `p8` em `docs/referencias/`.
+
+**Alpha:** o PR e o tema usam 0.70, que é o pedido de ~30% de transparência. A frase “o tema atual dos painéis usa 0.30” vale para a Bag antiga: `ui/theme/panel_theme.gd` tem `PANEL_ALPHA := 0.30`, e o binder aplica esse tema em `Bag` / `BagUI.gd`. Não vale para o painel novo da Mochila.
+
+**Validação nesta máquina (worktree limpa do commit `85ef2c2`, Godot 4.8):**
+
+```text
+godot --headless --path . --check-only --script res://scripts/ui/mochila/mochila_panel.gd    # exit 0
+godot --headless --path . --check-only --script res://scripts/ui/mochila/mochila_factory.gd  # exit 0
+godot --headless --path . --check-only --script res://scripts/ui/mochila/mochila_theme.gd    # exit 0
+godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
+MOCHILA_PANEL passed=45 failed=0
+```
+
+O validador não abre o Lobby e não clica em ITENS. O capture precisa de display e não foi reexecutado aqui.
+
+**Placeholder:** mock, sinais de equipar/quebrar, sem ligação ao inventário. Quebrar continua sem API na base.
+
 ### 5. `cursor/ui-forja` — PR #62, estrutura visual, sem ligação
 
 Commit `b2e67f253bd0f8c47b80d02fe0ddfe5ef7e8710d`. Diff contra a base: 23 arquivos, +2076 / −0. Só arquivos novos: `CHANGELOG_UI.md`, `scenes/ui/forja/`, `scripts/ui/forja/`, `themes/forja_panel_theme.tres`.
@@ -111,7 +194,7 @@ Commit `b2e67f253bd0f8c47b80d02fe0ddfe5ef7e8710d`. Diff contra a base: 23 arquiv
 
 **Riscos:** `CHANGELOG_UI.md` add/add com as outras frentes; tema próprio a unificar; Gemas desta Forja encaixam, Gemas da Oficina do #57 compram/fundem; FORJA do Lobby ainda abre o altar antigo.
 
-### 2–4, 6 e 7. Outras branches já no remoto
+### 2, 3, 6 e 7. Outras branches já no remoto
 
 Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de conflito da Loja. O que a base já tinha continua válido até essa leitura.
 
@@ -119,7 +202,7 @@ Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de confl
 |---|---|---|
 | `cursor/ui-painel-heroi` | `scenes/ui/CharacterEquipment.tscn` + `ui/character/character_equipment.gd`: classes lidas de `data/classes.json` (inclui `monk`), slots de `data/slots.json` (18), grava `save.classe`, mostra Poder e stats | A branch existe e o PR #64 está aberto, com base no #57. O próprio PR diz que HERÓI do Lobby continua abrindo `CharacterEquipment`. Diff completo ainda não revisado nesta rodada. |
 | `cursor/ui-modos-jogo` | `ui/modos/modos_panel.gd` já abre pelo botão Modos / aba JOGAR. Campanha e Sobrevivência caem em `scenes/combat/Combat.tscn`. | Torre, Titã, Arena, Arena Espiritual, Ascensão e Mundo Aberto: `cena_do_modo` devolve vazio e o botão mostra **Em breve**. Não há cenas `scenes/torre`, `arena`, `titan`, `ascensao`, `mundo`. |
-| `cursor/ui-mochila` | `ui/bag/bag_overlay_factory.gd` abre `scenes/ui/Bag.tscn`. `BagUI.gd` tem grade, filtros, equipar, vender, usar. | Quebrar item: nenhuma função `quebrar` encontrada na base. A branch `cursor/ui-mochila` e o PR #58 existem; o diff ainda não foi revisado nesta rodada. PR #17 continua aberto e em conflito com a base atual. |
+| `cursor/ui-mochila` | `ui/bag/bag_overlay_factory.gd` abre `scenes/ui/Bag.tscn`. `BagUI.gd` tem grade, filtros, equipar, vender, usar. | Ver a seção própria do #58 abaixo. O painel novo não substitui `Bag.tscn` nesta branch. PR #17 continua aberto e em conflito com a base. |
 | `cursor/ui-forja` | Ver seção própria acima. A Forja antiga continua na base e na branch. | Painel novo é visual e isolado. |
 | `cursor/ui-loja` | Aba `loja` de `lobby_tabs.gd` monta texto e abre `scenes/ui/Shop.tscn`. | PR #60: abas Mercado, Oficina, Loteria e Moedas. A aba Oficina só emite `open_workshop_requested`. Não liga o Lobby. Conflito de produto com o #57, que faz LOJA abrir a Oficina direto. |
 | `cursor/ui-habilidades` | `ui/skills/skills_panel.gd` lista 4 slots, níveis 0–3, seleção incluindo Monge em `skills_v99.gd`. `SkillSystem.upgrade` delega a `HabilidadesManager.upar`. | `HabilidadesManager.CLASSES` tem só 5 classes (sem `monk`). Na worktree limpa do #57 o script `HabilidadesManager.gd` falhou ao compilar. A branch `cursor/ui-habilidades` e o PR #61 existem; o diff ainda não foi revisado nesta rodada. |
@@ -137,13 +220,13 @@ PRs abertos em 2027-01-01 21:46 UTC (11):
 | PR | Base | Head | Papel |
 |---|---|---|---|
 | [#57](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/57) | integração | `cursor/ui-paineis-funcionais` | Oficina e ligação LOJA/HERÓI |
-| [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) | integração | `cursor/ui-mochila` | Mochila; diff ainda não revisado nesta rodada |
+| [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) | integração | `cursor/ui-mochila` | Mochila isolada; diff revisado nesta rodada |
 | [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) | integração | `cursor/ui-modos-jogo` | Modos; diff ainda não revisado nesta rodada |
 | [#60](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/60) | integração | `cursor/ui-loja` | Loja; aba Oficina é atalho |
 | [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) | integração | `cursor/ui-habilidades` | Habilidades; diff ainda não revisado nesta rodada |
 | [#62](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/62) | integração | `cursor/ui-forja` | Forja visual isolada |
 | [#63](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/63) | integração | `cursor/ui-status-unificacao` | este documento |
-| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói, empilhado no #57 |
+| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói, empilhado no #57; diff completo ainda não revisado |
 | [#16](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/16) | `main` | integração | base da unificação |
 | [#17](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/17) | integração (SHA antigo `d6567e3`) | `cursor/fix-mochila-icones-37cc` | conflito com a base atual |
 | [#20](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/20) | integração (SHA antigo `d6567e3`) | `cursor/sistema-gemas-v99-8544` | lógica de gemas |
@@ -176,6 +259,22 @@ PRs abertos em 2027-01-01 21:46 UTC (11):
 **Pendências de economia do #57.** Pedras +6 a +12 sem `shop_id`; gemas sem oferta de compra no `EconomyManager`; venda sem API.
 
 **Fora do permitido:** não encontrado neste diff.
+
+### PR #58 — Painel Mochila
+
+**Pastas.** Só arquivos novos em `scenes/ui/mochila/`, `scripts/ui/mochila/`, `themes/mochila_theme.tres` e `CHANGELOG_UI.md`. Não altera Lobby, `Bag.tscn`, systems, data nem `project.godot`.
+
+**Scripts de validação e captura.** Ficaram em `scenes/ui/mochila/`, o mesmo padrão das outras frentes. Podem ir para `tools/ui/` na unificação.
+
+**Qualidade verificada.** Parse dos scripts: exit 0. Validador reexecutado: **45 pass, 0 fail**, inclusive “Fundo do painel com alpha ~0.70”. O teste não abre o Lobby.
+
+**Tema.** Alpha 0.70 no `.tres` e no script. Duplica o tema candidato do #57. Na unificação, absorver em `themes/painel_overlay.tres`.
+
+**Lobby.** O PR diz que a ligação fica para depois e cita `lobby_tabs.gd`. Esta branch não edita esse arquivo. O cruzamento aparece só quando ITENS passar a abrir o painel novo no lugar de `Bag.tscn`.
+
+**Referências.** O changelog aponta `p5` e `p6` e registra a ausência de `docs/referencias/ui_prints/`. Isso confere com o repositório.
+
+**Placeholder.** Mock e sinais. Quebrar não tem API. `Bag.tscn` continua na base.
 
 ### PR #62 — Painel Forja
 
@@ -475,7 +574,7 @@ Itens que a base ou o #57 têm e que a estrutura do mapa não nomeia como seçã
 | Forja | 🟡 altar antigo intacto; painel novo do #62 ainda placeholder e sem Lobby | 🟢 +1..+12, fusão, bênção, evolução, compose | 🟡 | base + #62 |
 | Oficina | 🟡 duas telas com o mesmo nome de nó | 🟡 compra parcial no #57 | 🟡 | base + #57 |
 | Herói | 🟡 `CharacterEquipment`; alpha 0.30 no #57 | 🟡 classe gravada no save | 🟡 | base + #57 |
-| Mochila | 🟡 grade, filtro, equipar, vender | 🟡 inventário; quebra ausente | 🟡 | base; PR #58 ainda sem revisão de diff |
+| Mochila | 🟡 Bag antiga no Lobby; painel novo do #58 isolado, 45/0, alpha 0.70 | 🟡 inventário; quebra ausente | 🟡 | base + #58 |
 | Loja | 🟡 #57 faz LOJA abrir a Oficina; #60 tem Loja isolada com aba Oficina de atalho | 🟢 `buy_shop_item` | 🟡 | base + #57 + #60 |
 | Habilidades | 🟡 painel 4 slots | 🟡 manager; compile falhou na worktree limpa | 🟡 | base; PR #61 ainda sem revisão de diff |
 | Modos | 🟡 painel; 6 entradas Em breve | 🟡 `ModeManager` + energia | 🟡 | base; PR #59 ainda sem revisão de diff |
@@ -578,7 +677,7 @@ Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compos
 
 ## C) Inventário de referências para o pacote final
 
-Conferido em 21:49 UTC com `git ls-tree` na base e nas 7 branches de UI. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
+Conferido em 21:49 UTC e de novo em 21:58 UTC com `git ls-tree` na base, em `cursor/ui-mochila` e nesta branch. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -626,18 +725,46 @@ Os `.png.import` ao lado de cada print também estão no repositório, nas mesma
 
 Nada disso precisa ser inventado nesta preparação. Na unificação, só entra arquivo de referência se o dono mandar o print. O mapa continua no caminho `docs/`.
 
+### Divergências de referência e de alpha
+
+Pedido visual: cerca de 30% de transparência, isto é fundo com alpha **0.70**. Alpha 0.30 deixa o painel 70% transparente, o contrário do pedido.
+
+Medido nos arquivos em 21:58 UTC:
+
+| Recurso | Onde está | Alpha do fundo | Leitura |
+|---|---|---|---|
+| `ui/theme/panel_theme.gd` | base | `PANEL_ALPHA := 0.30` | tema antigo dos painéis da base |
+| `ui/theme/panel_theme.tres` | base | `bg_color` alpha 0.3 | o mesmo tema antigo |
+| `ui/theme/visual_theme_binder.gd` | base | reaplica 0.30 em Bag, Forja antiga, `CharacterEquipment` e overlays nomeados | venceu no Herói do #57 |
+| `themes/main_theme.tres` | base | fundo 0.9 | tema global do projeto, não é o overlay |
+| `themes/painel_overlay.tres` + `PainelTema.gd` | #57 | 0.7 / `PANEL_ALPHA := 0.70` | candidato a tema único |
+| `HeroPanelCatalog.PANEL_ALPHA` | #64 | 0.70 | painel novo; o wrapper do #57 ainda cai em 0.30 por causa do binder |
+| `themes/mochila_theme.tres` + `mochila_theme.gd` | #58 | 0.7 / 0.70 | painel novo; a Bag antiga continua em 0.30 |
+| `themes/forja_panel_theme.tres` + `forja_theme.gd` | #62 | 0.7 / 0.70 | painel novo |
+| `themes/loja_mercado_theme.tres` + `loja_theme.gd` | #60 | 0.7 / 0.70 | painel novo |
+| `themes/habilidades_panel.tres` + `habilidades_theme.gd` | #61 | 0.7 / 0.70 | painel novo |
+| `themes/modos_jogo_theme.tres` + `modos_jogo_theme.gd` | #59 | 0.7 / 0.70 | painel novo |
+
+Divergências a registrar:
+
+- `docs/referencias/ui_prints/` não existe. O caminho real dos prints é `docs/referencias/p1`…`p8`.
+- `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` não existe. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+- “O tema atual usa 0.30” descreve a base (`panel_theme.gd` e o binder). Os painéis novos das 7 frentes já gravam 0.70, cada um no seu arquivo.
+- A Bag que o Lobby abre hoje ainda recebe 0.30 pelo binder. O painel novo da Mochila, aberto só no preview, mediu 0.70.
+- O Herói do #57 mediu 0.30 na reexecução, porque o binder reaplica o tema antigo em `CharacterEquipment`.
+
 ---
 
 ## Riscos de conflito entre branches
 
 1. **`CHANGELOG_UI.md`.** A base não tem o arquivo. #57, #60 e #62 criam o arquivo inteiro: conflito add/add. O #64 já acrescenta uma seção em cima do #57. Resolução: um arquivo com uma seção por frente.
-2. **Tema / StyleBox.** Base: `ui/theme/panel_theme.gd` com alpha 0.30. #57: `themes/painel_overlay.tres` + `PainelTema.gd`, alpha 0.70, candidato a tema único. #62: `themes/forja_panel_theme.tres`, alpha 0.70. #60: `themes/loja_mercado_theme.tres`. O binder visual reaplica 0.30 e venceu no Herói do #57 (fail medido).
+2. **Tema / StyleBox.** Base: `ui/theme/panel_theme.gd` com alpha 0.30. Os painéis novos usam 0.70, cada um com tema próprio: #57 `painel_overlay.tres`, #58 `mochila_theme.tres`, #59 `modos_jogo_theme.tres`, #60 `loja_mercado_theme.tres`, #61 `habilidades_panel.tres`, #62 `forja_panel_theme.tres`. O candidato a tema único continua sendo o par do #57. O binder visual reaplica 0.30 na Bag antiga e no `CharacterEquipment`.
 3. **Botões do Lobby.** #57 faz LOJA abrir a Oficina e deixa de abrir a loja antiga em texto. #60 não liga o Lobby e trata a aba Oficina como atalho `open_workshop_requested`. Na unificação, LOJA abre a Loja; a aba Oficina abre a Oficina do #57. FORJA ainda abre o altar antigo; o painel do #62 não está ligado.
 4. **Nome `OficinaPanel`.** Base e #57 usam o mesmo nome para telas diferentes. O roteador do #57 apaga o outro. Resolução: nomes distintos (`OficinaCompraPanel` vs `OficinaOperacoesPanel`) antes do merge das outras frentes.
 5. **Duas seleções de classe.** Herói (`character_equipment.gd`, JSON com Monk) e Habilidades (`skills_v99.gd` com Monk; manager sem Monk). Resolução: um componente, uma lista de classes.
 6. **Gemas da Oficina vs Gemas da Forja.** #57 funde e mostra estoque. Forja encaixa e abre soquete. PR #20 traz `GemaManager` com graus 1–5. Resolução: uma API de fusão e uma de encaixe; não ativar as duas tabelas.
 7. **`Lobby.tscn`.** Só o #57 adicionou o nó do roteador. Branches futuras que editem a mesma cena conflitam. Resolução: o roteador fica; as outras frentes só registram painéis nele.
-8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. A branch `cursor/ui-mochila` (PR #58) existe; o diff dela ainda não foi cruzado com esses dois arquivos.
+8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. O #58 não edita esses arquivos. O cruzamento do #58 com o Lobby é futuro: `lobby_tabs.gd` ainda aponta a aba `mochila` para `bag_overlay_factory.gd` e `Bag.tscn`.
 9. **UID do Godot.** Ver o bloco de UID no plano. Na varredura de 21:49 UTC, nenhum `uid://` novo das 7 branches apontava para dois caminhos diferentes. O risco aparece ao mover arquivo, ao repetir `.uid` e ao cache `.godot/` versionado.
 
 ---
@@ -1011,3 +1138,106 @@ Branches `feature/*` sem PR, com sistemas que a base já contém (`ArvoreLinhage
 `gerente/trabalho-conjunto` não tem commit à frente da base. `gerente/integracao-prioridade` é de 31/12 12:57 e ainda carrega `data/loja.json`, `data/loteria.json` e outros JSON que a base substituiu por `data/shop.json`, `data/lottery.json` e `data/economia.json`. `merge/forja-mochila` só acrescenta `MERGE_STATUS.md`.
 
 `cursor/compose-evolucao-v99-1e7c` (PR #6, fechado) é a única branch antiga vista com rotina de quebra de item no `ForgeManager`. A base atual não tem essa API. Se a Mochila for ligar Quebrar, a API precisa ser escrita de novo na unificação; mesclar o PR #6 inteiro reabriria compose e traje antigos.
+
+---
+
+## J) Como ligar um botão do Lobby a um painel
+
+Dois padrões reais já estão no código. O #57 religa o botão no roteador. A Mochila deixa uma factory isolada, sem tocar o Lobby.
+
+Hoje o botão ITENS é `NavTab_itens`. `ui/nav/nav_boot.gd` manda `"itens"` para a aba `"mochila"`. `ui/lobby/lobby_tabs.gd` abre essa aba com `res://ui/bag/bag_overlay_factory.gd`, que instancia `scenes/ui/Bag.tscn`.
+
+### Padrão do #57 — roteador
+
+O roteador vive em `scenes/lobby/Lobby.tscn`. Ele acha o botão pelo nome, desliga o handler antigo e abre um overlay só.
+
+```gdscript
+# scripts/ui/LobbyPainelRouter.gd  (trecho do #57, simplificado)
+const MochilaFactory := preload("res://scripts/ui/mochila/mochila_factory.gd")
+
+func _ligar_itens(lobby: Node) -> void:
+	var btn := lobby.find_child("NavTab_itens", true, false) as Button
+	if btn == null or btn.has_meta("painel_router_wired"):
+		return
+	for conn in btn.pressed.get_connections():
+		var cb: Callable = conn.get("callable", Callable())
+		if cb.is_valid():
+			btn.pressed.disconnect(cb)
+	btn.pressed.connect(_on_itens_pressed)
+	btn.set_meta("painel_router_wired", true)
+
+func _on_itens_pressed() -> void:
+	if _aberto == "mochila":
+		close_panel("mochila")
+		return
+	_fechar_lobby_tabs()
+	_ensure_layer()
+	_mochila = MochilaFactory.open_overlay(_host, _itens_do_inventario())
+	if _mochila != null and _mochila.has_signal("closed"):
+		if not _mochila.is_connected("closed", _on_mochila_closed):
+			_mochila.connect("closed", _on_mochila_closed)
+	_aberto = "mochila"
+
+func _on_mochila_closed() -> void:
+	close_panel("mochila")
+```
+
+`_itens_do_inventario()` ainda precisa do adaptador da seção G: `InventorySys.get_entries()` devolve `kind` / `inv_index` / `item`, e o painel espera dicionário plano.
+
+### Padrão da factory isolada — Mochila
+
+A factory não conhece o botão. Quem abre é o Lobby ou o roteador.
+
+```gdscript
+# scripts/ui/mochila/mochila_factory.gd  (API real do #58)
+static func open_overlay(host: Node, items: Array = []) -> Control:
+	var existing := host.find_child("MochilaPanel", true, false)
+	if existing != null:
+		return existing as Control
+	var panel := instantiate_panel()
+	host.add_child(panel)
+	panel.setup_as_overlay(host)
+	panel.set_use_mock_if_empty(items.is_empty())
+	if not items.is_empty():
+		panel.set_items(items)
+	return panel
+```
+
+Na unificação, ITENS chama essa factory e deixa de chamar `bag_overlay_factory.gd`. `Bag.tscn` só sai depois que Equipar, Usar e Vender da Bag antiga tiverem destino no painel novo. O #58 não tem botão Usar nem Vender.
+
+LOJA, no desenho unificado, abre a Loja. A aba Oficina da Loja emite `open_workshop_requested` e o roteador chama `open_oficina`. O #57 hoje faz LOJA abrir a Oficina direto; essa rota muda na unificação.
+
+---
+
+## K) Recursos visuais prioritários que faltam
+
+Base: os prints que existem, `docs/referencias/p1` a `p8`. Sem inventar print novo.
+
+| Prioridade | Recurso | Onde a referência pede | O que o repo tem |
+|---|---|---|---|
+| 1 | Um tema de overlay com alpha 0.70 | todos os prints de painel | 0.30 na base; 0.70 espalhado em 7 temas novos |
+| 2 | O binder parar de repor 0.30 | Herói (`p4`) e Bag (`p5`, `p6`) | `visual_theme_binder.gd` ainda pinta `CharacterEquipment` e `Bag` com 0.30 |
+| 3 | Ícones de Fragmento Menor, Médio e Maior | `p1`, grade de Materiais | só `ui/icons/r/frag.webp`; não há arquivo `frag_menor` / `frag_medio` / `frag_maior` |
+| 4 | Ícone de Essência no pacote `assets/icons/r` | `p1` | `ui/icons/r/essencia.webp` existe; `assets/icons/r/spirit_essence.webp` falta |
+| 5 | Fonte compartilhada dos painéis | títulos dourados dos prints | Cinzel e Alegreya Sans só em `ui/forja/fontes/` |
+| 6 | Layout Meu Set / Bag, Equipar os Melhores, Ferreiro, Quebrar na Bag | `p5`, `p6` | o #58 tem grade, detalhe, Equipar, Desequipar e Quebrar; não tem as abas Meu Set / Bag nem Equipar os Melhores |
+| 7 | Sub-abas Personagem / Habilidades / Trajes e 6 classes | `p4` | classes e Monk existem nos dados; Trajes não está no painel novo |
+| 8 | Ícones dos modos do `p8` | Campanha, Titã, Mundo, Ascensão, Sobrevivência, Arena | `ui/icons/r/modo_*.webp` já cobre esses ids, inclusive `modo_titan` e `modo_mundo` |
+| 9 | Print da roda do Ferreiro e print de Habilidades | mapa seção 12; pedido da branch | ausentes em `docs/referencias/` |
+| 10 | Moedas da barra: ouro, cristais, jade, PB | `p1`, `p4`, `p5` | `ouro.webp`, `cristais.webp`, `jade.webp`, `pb.webp` existem em `ui/icons/r/` |
+
+Ordem prática: tema único e binder, depois ícones de fragmento que o `p1` mostra e o catálogo não tem, depois fonte comum, depois o layout da Mochila contra `p5`/`p6`.
+
+---
+
+## L) Fluxo para continuar depois da unificação
+
+Para o dono do projeto, ou para outra IA, depois que os painéis estiverem numa branch só.
+
+1. **Pastas.** Painel novo em `scenes/ui/<painel>/` e `scripts/ui/<painel>/`. Tema único em `themes/painel_overlay.tres`. Validate e capture em `tools/ui/`, quando essa pasta existir. Não misturar validate com cena jogável. Não editar `scripts/systems/`, `data/` nem `project.godot` numa tarefa só de UI, salvo API que a seção G marcou como falta.
+2. **Mapa.** A descrição do jogo fica em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Atualizar só a marca de feito e falta. Não reescrever regra de pedra, gema ou material.
+3. **Referências.** Usar `docs/referencias/p1` a `p8`. Não procurar `docs/referencias/ui_prints/` nem `docs/mapa/`.
+4. **Ligar painel.** Seguir a seção J. Um roteador, um painel aberto, ESC fecha. O painel emite sinal; o adaptador chama o manager.
+5. **Validar.** Import headless, parse do script, validate do painel, depois o aceite do Lobby na seção F. Conferir alpha 0.70 no painel aberto, inclusive Herói e Mochila. Rodar o grep de UID da seção D depois de mover arquivo.
+6. **Documentar.** Uma seção por frente em `CHANGELOG_UI.md`. Atualizar `STATUS_UNIFICACAO.md` com o que foi medido, e o `README_UNIFICACAO.md` se o caminho de abertura ou de ligação mudar.
+7. **Não fazer.** Não mesclar `main` no meio da fila. Não reabrir branch antiga da seção I sem diff. Não tratar 45/0 da Mochila isolada como prova de que ITENS já abre o painel novo.

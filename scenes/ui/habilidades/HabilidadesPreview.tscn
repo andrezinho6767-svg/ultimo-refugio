@@ -1,0 +1,41 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/habilidades/HabilidadesPanel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/habilidades/habilidades_preview.gd" id="2"]
+
+[node name="HabilidadesPreview" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.18, 0.28, 0.24, 1)
+
+[node name="LobbyHint" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.86, 0.90, 0.78, 0.85)
+theme_override_font_sizes/font_size = 16
+text = "Preview isolado — o Lobby 3D apareceria atrás do painel."
+
+[node name="HabilidadesPanel" parent="." instance=ExtResource("1")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

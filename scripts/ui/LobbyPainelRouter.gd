@@ -84,6 +84,12 @@ const ROTAS := {
 		"lado": "direita",
 		"rotulo": "Acampamento",
 	},
+	"diario": {
+		"botoes": ["Tab_diario"],
+		"painel": "Daily",
+		"lado": "direita",
+		"rotulo": "Diário",
+	},
 }
 
 ## Medalhões laterais sem painel novo nesta integração. Continuam no fluxo original.
@@ -99,7 +105,7 @@ const SEM_PAINEL_NOVO := {
 
 const ICONES_LATERAIS: PackedStringArray = [
 	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas",
+	"trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas",
 ]
 
 var _layer: CanvasLayer
@@ -107,6 +113,7 @@ var _host: Control
 var _oficina: Control = null
 var _aberto: String = ""
 var _fechando: bool = false
+var _forja_indice: int = -1
 
 
 func _ready() -> void:
@@ -116,7 +123,8 @@ func _ready() -> void:
 
 func _boot() -> void:
 	_ensure_layer()
-	_garantir_medalha_acampamento()
+	_garantir_medalhas_extras()
+	_limpar_hud_duplicado()
 	_rewire_buttons()
 	_aplicar_icones_laterais()
 	_aplicar_medalhas()
@@ -125,7 +133,8 @@ func _boot() -> void:
 
 
 func _process(_delta: float) -> void:
-	_garantir_medalha_acampamento()
+	_garantir_medalhas_extras()
+	_limpar_hud_duplicado()
 	_rewire_buttons()
 	_aplicar_icones_laterais()
 	_aplicar_medalhas()
@@ -201,6 +210,10 @@ func open_rota(rota_id: String) -> Control:
 	match rota_id:
 		"jogar", "acampamento":
 			painel = ModosFactory.open_overlay(_host)
+		"diario":
+			_abrir_diario()
+			_aberto = "diario"
+			return null
 		"heroi":
 			painel = HeroFactory.open_overlay(_host)
 			_preparar_heroi(painel)
@@ -217,6 +230,8 @@ func open_rota(rota_id: String) -> Control:
 		"forja", "forja_espiritual":
 			painel = ForjaFactory.open_overlay(_host, str(spec.get("secao", "aprimorar")))
 			_preparar_forja(painel, str(spec.get("origem", "ferreiro")))
+	if rota_id == "diario":
+		return null
 	if painel == null:
 		_aberto = ""
 		return null
@@ -281,9 +296,14 @@ func _ligar(btn: Button, rota_id: String) -> void:
 	btn.set_meta("painel_router_wired", rota_id)
 
 
-func _garantir_medalha_acampamento() -> void:
+func _garantir_medalhas_extras() -> void:
+	_garantir_medalha("acampamento", "Acampamento", "⌂", "Acampamento do Refúgio", Color(0.56, 0.92, 0.72))
+	_garantir_medalha("diario", "Diário", "✦", "Recompensa diária", Color(1.0, 0.86, 0.44))
+
+
+func _garantir_medalha(id: String, rotulo: String, glifo: String, dica: String, accent: Color) -> void:
 	var lobby := get_parent()
-	if lobby == null or lobby.find_child("Tab_acampamento", true, false) != null:
+	if lobby == null or lobby.find_child("Tab_" + id, true, false) != null:
 		return
 	var tabs := lobby.get_node_or_null("LobbyTabs")
 	if tabs == null:
@@ -292,15 +312,31 @@ func _garantir_medalha_acampamento() -> void:
 	if camada == null:
 		return
 	var icon: Button = MedalhaScript.new()
-	icon.setup(
-		"acampamento",
-		"Acampamento",
-		"⌂",
-		Color(0.56, 0.92, 0.72),
-		Color(0.98, 0.84, 0.42),
-		"Acampamento do Refúgio"
-	)
+	icon.setup(id, rotulo, glifo, accent, Color(0.98, 0.84, 0.42), dica)
 	camada.add_child(icon)
+
+
+func _limpar_hud_duplicado() -> void:
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	var hub := lobby.find_child("VisualLobbyHubCanvas", true, false)
+	if hub == null:
+		return
+	## A faixa TopARBar repetia título, fase e Diário por baixo da NavTopBar.
+	var barra := hub.find_child("TopARBar", true, false) as CanvasItem
+	if barra != null:
+		barra.visible = false
+	for label in hub.find_children("*", "Label", true, false):
+		var texto := (label as Label).text
+		if "SANTU" in texto or texto.ends_with("DO REFÚGIO"):
+			(label as CanvasItem).visible = false
+	var diario := hub.find_child("TopDailyPill", true, false) as CanvasItem
+	if diario != null:
+		diario.visible = false
+	var fase := hub.find_child("TopStagePill", true, false) as CanvasItem
+	if fase != null:
+		fase.visible = false
 
 
 func _aplicar_medalhas() -> void:
@@ -321,10 +357,10 @@ func _reorganizar_medalhas() -> void:
 	if vp.x < 100.0:
 		return
 	var esquerda: PackedStringArray = ["jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades"]
-	var direita: PackedStringArray = ["trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas"]
+	var direita: PackedStringArray = ["trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas"]
 	var topo := 58.0
 	var base := vp.y - 10.0
-	var escala := Medalha.escala_para(base - topo, esquerda.size())
+	var escala := Medalha.escala_para(base - topo, maxi(esquerda.size(), direita.size()))
 	var tam := Medalha.tamanho(escala)
 	_posicionar_coluna(lobby, esquerda, 8.0, topo, base, tam)
 	_posicionar_coluna(lobby, direita, vp.x - tam.x - 8.0, topo, base, tam)
@@ -365,10 +401,9 @@ func _ajustar_miolo(btn: Control, tam: Vector2) -> void:
 		icone.offset_right = meia - 4.0
 		icone.offset_top = 8.0
 		icone.offset_bottom = tam.y - 26.0
-	var caption := btn.get_node_or_null("Caption") as Label
-	if caption != null:
-		caption.add_theme_font_size_override("font_size", 15)
-		caption.clip_text = false
+	var fx := btn.get_node_or_null("MedalhaARFx")
+	if fx != null and fx.has_method("padronizar_rotulo"):
+		fx.call("padronizar_rotulo")
 
 
 func _aplicar_icones_laterais() -> void:
@@ -490,6 +525,123 @@ func _preparar_forja(painel: Control, origem: String) -> void:
 		painel.call("definir_origem", origem)
 	if painel.has_method("set_material_counts"):
 		painel.call("set_material_counts", _contagens_forja())
+	_forja_indice = _indice_item_forja()
+	_aplicar_item_forja(painel)
+	if painel.has_signal("action_requested") and not painel.has_meta("forja_acao_ligada"):
+		painel.connect("action_requested", _on_forja_acao)
+		painel.set_meta("forja_acao_ligada", true)
+
+
+func _on_forja_acao(section: String, action: String) -> void:
+	var forge := get_node_or_null("/root/ForgeSys")
+	var painel := _host.find_child("ForjaPanel", true, false) if _host != null else null
+	if action == "escolher_item":
+		_forja_indice = _proximo_item_forja(_forja_indice)
+		_aplicar_item_forja(painel)
+		_aviso_forja(painel, "Item alvo atualizado." if _forja_indice >= 0 else "Nenhum equipamento no inventário.")
+		return
+	var indice := _forja_indice if _forja_indice >= 0 else _indice_item_forja()
+	if section == "compose" and action == "compose":
+		if forge == null or not forge.has_method("compose_spiritual") or indice < 0:
+			_aviso_forja(painel, "Compose indisponível: escolha um item +12 no inventário.")
+			return
+		var res: Variant = forge.call("compose_spiritual", indice)
+		_aviso_forja(painel, str(res.get("msg", res) if res is Dictionary else res))
+		_atualizar_forja(painel)
+		return
+	if section == "evolucao" and action == "evoluir_raridade":
+		if forge == null or not forge.has_method("evolve_rarity") or indice < 0:
+			_aviso_forja(painel, "Evolução indisponível: escolha um item Divino no inventário.")
+			return
+		var evo: Variant = forge.call("evolve_rarity", indice)
+		_aviso_forja(painel, str(evo.get("msg", evo) if evo is Dictionary else evo))
+		_atualizar_forja(painel)
+		return
+	if section == "evolucao" and action == "evoluir_estrela":
+		_aviso_forja(painel, "Evolução por estrelas ainda não tem sistema ligado.")
+		return
+	if section == "refino" and action == "refinar":
+		if forge == null or not forge.has_method("forge_spiritual") or indice < 0:
+			_aviso_forja(painel, "Refino indisponível: escolha um item no inventário.")
+			return
+		var attr := "atk"
+		if painel != null and painel.has_method("get_selected_refine_attr"):
+			attr = str(painel.call("get_selected_refine_attr"))
+		var refino: Variant = forge.call("forge_spiritual", indice, attr)
+		_aviso_forja(painel, str(refino.get("msg", refino) if refino is Dictionary else refino))
+		_atualizar_forja(painel)
+
+
+func _aviso_forja(painel: Node, texto: String) -> void:
+	if painel != null and painel.has_method("set_status"):
+		painel.call("set_status", texto, false)
+
+
+func _atualizar_forja(painel: Node) -> void:
+	if painel == null:
+		return
+	if painel.has_method("set_material_counts"):
+		painel.call("set_material_counts", _contagens_forja())
+	_aplicar_item_forja(painel)
+
+
+func _aplicar_item_forja(painel: Node) -> void:
+	if painel == null or not painel.has_method("set_target_item"):
+		return
+	var item := _item_forja(_forja_indice)
+	if item.is_empty():
+		return
+	painel.call("set_target_item", item)
+
+
+func _item_forja(indice: int) -> Dictionary:
+	if indice < 0:
+		return {}
+	var inv := get_node_or_null("/root/InventorySys")
+	if inv == null or not inv.has_method("get_raw_inventory"):
+		return {}
+	var itens: Variant = inv.call("get_raw_inventory")
+	if not (itens is Array) or indice >= (itens as Array).size():
+		return {}
+	var bruto: Variant = (itens as Array)[indice]
+	if not (bruto is Dictionary):
+		return {}
+	var item: Dictionary = (bruto as Dictionary).duplicate(true)
+	item["inv_index"] = indice
+	if str(item.get("nome", "")) == "":
+		item["nome"] = str(item.get("name", item.get("id", "Item")))
+	return item
+
+
+func _proximo_item_forja(atual: int) -> int:
+	var inv := get_node_or_null("/root/InventorySys")
+	if inv == null or not inv.has_method("get_raw_inventory"):
+		return -1
+	var itens: Variant = inv.call("get_raw_inventory")
+	if not (itens is Array) or (itens as Array).is_empty():
+		return -1
+	var n := (itens as Array).size()
+	for passo in n:
+		var i := (atual + 1 + passo) % n
+		var item: Variant = (itens as Array)[i]
+		if item is Dictionary and str((item as Dictionary).get("slot", "")) != "":
+			return i
+	return -1
+
+
+func _indice_item_forja() -> int:
+	return _proximo_item_forja(-1)
+
+
+func _abrir_diario() -> void:
+	var lobby := get_parent()
+	var hub := lobby.find_child("VisualLobbyHubController", true, false) if lobby != null else null
+	if hub != null and hub.has_method("open_window"):
+		hub.call("open_window", "daily_login")
+		return
+	var caminho := "res://scenes/ui/Daily.tscn"
+	if ResourceLoader.exists(caminho):
+		get_tree().change_scene_to_file(caminho)
 
 
 func _preparar_habilidades(painel: Control) -> void:
@@ -599,7 +751,7 @@ func _contagens_forja() -> Dictionary:
 	var out := _saldos()
 	var forge := get_node_or_null("/root/ForgeSys")
 	var ids: PackedStringArray = [
-		"frag", "selo", "perola", "broca", "essencia", "jade",
+		"frag", "selo", "perola", "broca", "essencia", "jade", "pontos_espirituais",
 		"pedra", "pedra_1", "pedra_2", "pedra_3", "pedra_4", "pedra_5", "pedra_6",
 		"pedra_7", "pedra_8", "pedra_9", "pedra_10", "pedra_11", "pedra_12",
 	]

@@ -9,7 +9,7 @@ const SECTIONS: Array[Dictionary] = [
 	{"id": "qualidade", "label": "Qualidade/Polimento", "icon": "qualidade", "hint": "Polimento com Jade e Fragmento Espiritual."},
 	{"id": "refino", "label": "Refino", "icon": "refino", "hint": "Refino espiritual dos 4 atributos, até o teto visual."},
 	{"id": "compose", "label": "Compose", "icon": "compose", "hint": "Compose espiritual de +13 a +20 com Pontos Espirituais."},
-	{"id": "evolucao", "label": "Evolução", "icon": "evolucao", "hint": "Evolução de raridade e estrelas. Placeholder visual."},
+	{"id": "evolucao", "label": "Evolução", "icon": "evolucao", "hint": "Evolução de raridade dos itens Divinos. Estrelas ficam desabilitadas sem sistema."},
 ]
 
 const SECOES_FERREIRO: PackedStringArray = ["aprimorar", "gemas", "bencao", "qualidade", "refino"]

@@ -147,7 +147,7 @@ func _build() -> void:
 	_shell.name = "HeroShell"
 	_shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shell.offset_left = 12
-	_shell.offset_top = 48
+	_shell.offset_top = 56
 	_shell.offset_right = -12
 	_shell.offset_bottom = -6
 	_shell.add_theme_stylebox_override("panel", Catalog.panel_box(Catalog.PANEL_ALPHA))
@@ -188,7 +188,7 @@ func _build() -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.custom_minimum_size = Vector2(0, 16)
 	Catalog.style_label(_status, 11, Color(0.78, 0.74, 0.66, 0.88))
-	_status.text = "Valores placeholder. A ligação com systems fica para a próxima etapa."
+	_status.text = "Nível, vida, mana e XP vêm do save do lobby."
 	root.add_child(_status)
 
 

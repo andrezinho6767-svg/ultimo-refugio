@@ -8,7 +8,7 @@ var fails := 0
 
 const LATERAIS := [
 	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas",
+	"trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas",
 ]
 
 const ABRE := {
@@ -69,6 +69,16 @@ func _run() -> void:
 	check(lobby.find_child("NavLutar", true, false) == null, "Botão Lutar removido")
 	check(lobby.find_child("NavOuro", true, false) != null, "Contador de ouro permanece")
 	check(lobby.find_child("NavConfig", true, false) != null, "Botão de configurações permanece")
+	var titulo_dup := false
+	for label in lobby.find_children("*", "Label", true, false):
+		if (label as Label).visible and "SANTU" in (label as Label).text:
+			titulo_dup = true
+	check(not titulo_dup, "Título duplicado do santuário ficou oculto")
+	var barra_dup := lobby.find_child("TopARBar", true, false) as CanvasItem
+	check(barra_dup == null or not barra_dup.visible, "Faixa duplicada do santuário ficou oculta")
+	check(lobby.find_child("Tab_diario", true, false) != null, "Medalhão Diário presente")
+	check(lobby.find_child("TopDailyPill", true, false) == null or not (lobby.find_child("TopDailyPill", true, false) as CanvasItem).visible, "Chip Diário saiu do HUD")
+	check(lobby.find_child("TopStagePill", true, false) == null or not (lobby.find_child("TopStagePill", true, false) as CanvasItem).visible, "Chip Fase saiu do HUD")
 	check(lobby.find_child("LobbyPainelRouter", true, false) != null, "Roteador presente")
 	check(lobby.find_child("MenuLateralNovo", true, false) == null, "Nenhum menu lateral novo")
 
@@ -77,7 +87,10 @@ func _run() -> void:
 		check(btn != null, "Medalhão Tab_%s existe" % tab_id)
 		var icone := btn.find_child("IconeLobby", true, false) as TextureRect if btn != null else null
 		check(icone != null and icone.texture != null, "Medalhão %s recebeu ícone" % tab_id)
-		check(btn != null and btn.size.x >= 112.0 * 1.14, "Medalhão %s ficou maior" % tab_id)
+		check(btn != null and btn.size.x >= 112.0, "Medalhão %s mantém tamanho legível" % tab_id)
+		var cap := btn.get_node_or_null("Caption") as Label if btn != null else null
+		check(cap != null and cap.get_theme_font_size("font_size") == 16, "Rótulo %s usa fonte 16" % tab_id)
+		check(cap != null and cap.get_theme_constant("outline_size") == 3, "Rótulo %s usa contorno 3" % tab_id)
 		check(btn != null and btn.get_node_or_null("MedalhaARFx") != null, "Medalhão %s usa MedalhaAR" % tab_id)
 
 	var router := lobby.get_node_or_null("LobbyPainelRouter")

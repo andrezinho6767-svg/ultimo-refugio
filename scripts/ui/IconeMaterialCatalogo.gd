@@ -28,6 +28,7 @@ const BOTOES_LOBBY := {
 	"ranking": {"pasta": "r", "arquivo": "pb"},
 	"contas": {"pasta": "r", "arquivo": "login"},
 	"acampamento": {"pasta": "r", "arquivo": "modo_mundo"},
+	"diario": {"pasta": "r", "arquivo": "caixa"},
 }
 
 const ALIASES := {

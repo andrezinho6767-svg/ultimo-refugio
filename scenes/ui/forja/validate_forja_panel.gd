@@ -103,6 +103,12 @@ func _run() -> void:
 	check(panel.find_child("Action_bencao_abencoar", true, false) != null, "Botão Abençoar")
 	check(panel.find_child("Action_qualidade_polir", true, false) != null, "Botão Polir")
 	check(panel.find_child("Action_refino_refinar", true, false) != null, "Botão Refinar")
+	check(panel.find_child("Tab_compose", true, false) != null, "Aba Compose")
+	check(panel.find_child("Tab_evolucao", true, false) != null, "Aba Evolução")
+	check(panel.find_child("Action_compose_compose", true, false) != null, "Botão Compose")
+	check(panel.find_child("Action_evolucao_evoluir_raridade", true, false) != null, "Botão Evoluir raridade")
+	var estrela := panel.find_child("Action_evolucao_evoluir_estrela", true, false) as Button
+	check(estrela != null and estrela.disabled, "Evoluir estrela fica desabilitado sem sistema")
 
 	panel.call("set_section", "aprimorar")
 	panel.call("set_target_item", {

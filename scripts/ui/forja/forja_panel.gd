@@ -224,9 +224,9 @@ func _build() -> void:
 	shell.name = "ForjaShell"
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shell.offset_left = 28
-	shell.offset_top = 20
+	shell.offset_top = 56
 	shell.offset_right = -28
-	shell.offset_bottom = -20
+	shell.offset_bottom = -16
 	ThemeKit.style_panel(shell)
 	add_child(shell)
 
@@ -245,7 +245,7 @@ func _build() -> void:
 	_status.name = "Status"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ThemeKit.style_label(_status, false, true)
-	_status.text = "Botões de ação emitem sinais. A lógica fica para a ligação posterior."
+	_status.text = "Escolha o item e a seção. Compose, Evolução e Refino usam o inventário atual."
 	root.add_child(_status)
 
 
@@ -444,6 +444,10 @@ func _build_action_column() -> PanelContainer:
 		{"id": "evoluir_raridade", "label": "Evoluir raridade", "primary": true},
 		{"id": "evoluir_estrela", "label": "Evoluir estrela", "primary": false},
 	]))
+	var estrela := _action_buttons.get("evolucao:evoluir_estrela") as Button
+	if estrela != null:
+		estrela.tooltip_text = "Evolução por estrelas ainda não tem sistema ligado."
+	set_action_enabled("evolucao", "evoluir_estrela", false)
 	return col
 
 
@@ -591,7 +595,7 @@ func _page_refino() -> VBoxContainer:
 func _build_roda_espiritual() -> Control:
 	_roda = Control.new()
 	_roda.name = "RodaEspiritual"
-	_roda.custom_minimum_size = Vector2(0, 92)
+	_roda.custom_minimum_size = Vector2(0, 148)
 	_roda.visible = false
 	var centros := {"compose": 0.50, "refino": 0.22, "evolucao": 0.78}
 	for section_id in Catalog.SECOES_ESPIRITUAL:
@@ -600,13 +604,13 @@ func _build_roda_espiritual() -> Control:
 		btn.text = str(Catalog.section_of(section_id).get("label", section_id))
 		btn.icon = Icons.texture(section_id)
 		btn.expand_icon = true
-		btn.custom_minimum_size = Vector2(150, 56)
+		btn.custom_minimum_size = Vector2(168, 58)
 		btn.anchor_left = float(centros.get(section_id, 0.5))
 		btn.anchor_right = btn.anchor_left
-		btn.offset_left = -75
-		btn.offset_right = 75
-		btn.offset_top = 8 if section_id == "compose" else 28
-		btn.offset_bottom = btn.offset_top + 56
+		btn.offset_left = -84
+		btn.offset_right = 84
+		btn.offset_top = 6 if section_id == "compose" else 82
+		btn.offset_bottom = btn.offset_top + 58
 		btn.pressed.connect(set_section.bind(section_id))
 		_roda.add_child(btn)
 	return _roda
@@ -616,12 +620,15 @@ func _aplicar_modo() -> void:
 	var espiritual := _origem == "espiritual"
 	if _roda != null:
 		_roda.visible = espiritual
+	var tabs := find_child("Tabs", true, false) as CanvasItem
+	if tabs != null:
+		tabs.visible = not espiritual
 	for section_id in _tab_buttons:
 		var btn := _tab_buttons[section_id] as CanvasItem
 		if btn == null:
 			continue
 		if espiritual:
-			btn.visible = str(section_id) in Catalog.SECOES_ESPIRITUAL
+			btn.visible = false
 		else:
 			btn.visible = str(section_id) in Catalog.SECOES_FERREIRO
 		if _roda != null:

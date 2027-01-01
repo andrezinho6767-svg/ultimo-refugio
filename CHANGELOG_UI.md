@@ -6,6 +6,20 @@ Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60
 
 Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
 
+## Polimento do título, medalhões e Forja Espiritual
+
+A faixa `TopARBar` do santuário ficou oculta. O topo mostra só **Último Refúgio**, moedas, nível e configurações. O chip Diário saiu do HUD e virou o medalhão `Tab_diario`. O chip Fase 1 também saiu: a escolha de fase fica em Jogar.
+
+Os rótulos dos medalhões usam fonte 16 e contorno 3 em `MedalhaAR`. O `UiScale` deixou de tratar Loteria, Set, Mochila, Habilidades, Trajes, Missões e Ranking como títulos.
+
+Não existe cena `Acampamento.tscn`. O mapa §5.4 descreve o modo de ondas, e o painel original de modos chama `start_endless`. O medalhão Acampamento continua abrindo o painel de Modos.
+
+A Forja Espiritual abre a roda Compose / Evolução / Refino. Compose e Evolução de raridade chamam `ForgeSys` sem alterar systems. Evoluir estrela fica desabilitado, com aviso.
+
+Fragmentos usam `frit0`/`frit1`/`frit2`. Consumíveis e gemas de grau 3+ usam ícones reais da mesma família em `ui/icons/`, com tint e marca.
+
+Os painéis Herói, Meu Set e Forja ficaram alinhados às referências p4–p7, com alpha 0.70. O #65 entrou neste branch.
+
 ## Integração: medalhões laterais do Lobby Altar
 
 O Lobby continua sendo `scenes/lobby/Lobby.tscn`. Não há lobby, menu lateral nem barra novos. O `LobbyPainelRouter` usa os medalhões AR que já existiam.

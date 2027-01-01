@@ -7,6 +7,8 @@ const BASE_H := 70.0
 const ESCALA_ALVO := 1.20
 const ESCALA_MIN := 1.15
 const ESCALA_MAX := 1.25
+const FONTE_ROTULO := 16
+const CONTORNO_ROTULO := 3
 
 var _botao: Button
 var _fase: float = 0.0
@@ -21,6 +23,8 @@ static func escala_para(altura_livre: float, quantidade: int) -> float:
 	if quantidade <= 0 or altura_livre <= 0.0:
 		return ESCALA_ALVO
 	var cabe := (altura_livre / float(quantidade) - 6.0) / BASE_H
+	if cabe < ESCALA_MIN:
+		return maxf(cabe, 1.0)
 	return clampf(minf(ESCALA_ALVO, cabe), ESCALA_MIN, ESCALA_MAX)
 
 
@@ -59,7 +63,22 @@ func _ligar(botao: Button) -> void:
 	if not _botao.button_up.is_connected(_on_press.bind(false)):
 		_botao.button_up.connect(_on_press.bind(false))
 	_fase = float(_botao.get_index()) * 0.45
+	padronizar_rotulo()
 	_aplicar_visual()
+
+
+func padronizar_rotulo() -> void:
+	if _botao == null:
+		return
+	var caption := _botao.get_node_or_null("Caption") as Label
+	if caption == null:
+		return
+	caption.add_theme_font_size_override("font_size", FONTE_ROTULO)
+	caption.add_theme_constant_override("outline_size", CONTORNO_ROTULO)
+	caption.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
+	caption.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.10, 0.94))
+	caption.clip_text = false
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func marcar_base_y(y: float) -> void:
@@ -76,6 +95,9 @@ func _process(delta: float) -> void:
 	_fase += delta * 1.6
 	var bob := sin(_fase) * 3.0
 	_botao.position.y = _base_y + bob
+	var caption := _botao.get_node_or_null("Caption") as Label
+	if caption != null and caption.get_theme_font_size("font_size") != FONTE_ROTULO:
+		padronizar_rotulo()
 
 
 func _on_hover(ligado: bool) -> void:

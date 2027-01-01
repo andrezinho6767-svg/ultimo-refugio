@@ -74,7 +74,7 @@ func _build() -> void:
 
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 5)
+	body.add_theme_constant_override("separation", 3)
 	scroll.add_child(body)
 
 	for group in Catalog.STAT_GROUPS:

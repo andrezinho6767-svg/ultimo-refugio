@@ -160,10 +160,10 @@ func _build() -> void:
 	_shell = PanelContainer.new()
 	_shell.name = "MochilaShell"
 	_shell.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shell.offset_left = 36.0
-	_shell.offset_top = 28.0
-	_shell.offset_right = -36.0
-	_shell.offset_bottom = -28.0
+	_shell.offset_left = 28.0
+	_shell.offset_top = 56.0
+	_shell.offset_right = -28.0
+	_shell.offset_bottom = -16.0
 	ThemeKit.style_panel(_shell)
 	add_child(_shell)
 
@@ -181,14 +181,20 @@ func _build() -> void:
 	root.add_child(_build_header())
 	root.add_child(_build_abas_itens())
 	root.add_child(_build_filters())
-	_meu_set_box = _build_meu_set()
-	root.add_child(_meu_set_box)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	root.add_child(body)
-	body.add_child(_build_grid_column())
+	var esquerda := VBoxContainer.new()
+	esquerda.name = "ItensColuna"
+	esquerda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	esquerda.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	esquerda.add_theme_constant_override("separation", 8)
+	body.add_child(esquerda)
+	esquerda.add_child(_build_grid_column())
+	_meu_set_box = _build_meu_set()
+	esquerda.add_child(_meu_set_box)
 	body.add_child(_build_detail_column())
 
 	_status = Label.new()
@@ -254,6 +260,7 @@ func _build_meu_set() -> Control:
 	var box := PanelContainer.new()
 	box.name = "MeuSetEquipamentos"
 	box.visible = false
+	box.custom_minimum_size = Vector2(0, 108)
 	ThemeKit.style_inner(box)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)

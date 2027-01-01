@@ -22,7 +22,7 @@ static func apply_fonts(node: Node) -> void:
 		return
 	if str(node.name) == "QuantityPanel" or str(node.name) == "QuantityHost":
 		return
-	if node is Label:
+	if node is Label and not _eh_rotulo_medalha(node):
 		_bump_control_font(node as Control, "font_size", _title_size(node))
 	elif node is Button:
 		_bump_control_font(node as Control, "font_size", FONT_MIN)
@@ -51,6 +51,14 @@ static func slot_style(border: Color, selected: bool = false) -> StyleBoxFlat:
 	sb.shadow_color = Color(0, 0, 0, 0.35)
 	sb.shadow_size = 2
 	return sb
+
+
+static func _eh_rotulo_medalha(node: Node) -> bool:
+	## Rótulo e glifo dos medalhões AR ficam com a tipografia de MedalhaAR.
+	if str(node.name) != "Caption" and str(node.name) != "Glyph":
+		return false
+	var pai := node.get_parent()
+	return pai != null and str(pai.name).begins_with("Tab_")
 
 
 static func _title_size(node: Node) -> int:

@@ -37,6 +37,7 @@ Ao escolher a classe, recebe: arma da classe +0, capacete +0, armadura +0, botas
 Status: 🟡
 
 *Painel de Habilidades do PR #61 mostra 6 classes, níveis 0–3 e botão Upar em placeholder. O changelog registra 4 slots ativos + 1 passiva; o mapa lista 3 ativas + 1 passiva. Não liga o Lobby nem o HabilidadesManager.
+*Oficina, Modos e Habilidades mostram estado vazio.
 
 **4 slots por classe** (nível 0–3 cada). Skill points = `nível_da_conta + 2 − soma_de_todos_os_níveis_de_skill`.
 
@@ -88,6 +89,7 @@ Ao ativar: cura 30% da vida máxima, dura 10 s.
 Status: 🟢
 
 *Nível, vida, mana e XP foram para a ficha de combate do painel Herói.
+*Contas mostra perfil, nível, XP, slots de save e versão; Apagar conta ainda não tem sistema e o painel informa.
 
 ```
 nível = 1 + floor(√(xp / 40))
@@ -150,6 +152,8 @@ Status: 🟡
 ## 2.2 Raridades
 Status: 🟡
 
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+
 | r | Nome | Cor | MULT | PRECO | Moeda | NIVEL mín |
 |---|------|-----|------|-------|-------|-----------|
 | 0 | Comum | #b8bec9 | 1 | 80 | ouro | 1 |
@@ -201,6 +205,8 @@ Status: 🟡
 *Oficina do PR #57 lista Pedras +1 a +12, compra pelo EconomyManager quando há shop_id e funde pelo ForgeSys. Pedras +6 a +12 ficam sem oferta.
 *Painel Forja do PR #62 tem a seção Aprimorar (+) em placeholder, sem chamar ForgeSys e sem abrir pelo Lobby.
 *A Forja Normal (+1 a +12) é o nome real dessa forja. Não existe tela chamada Forja Anorma. No Lobby Altar, FORJA abre hoje o Ferreiro. Na unificação o painel do #62 entra como overlay nesse botão, sem criar lobby novo.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+*Oficina, Modos e Habilidades mostram estado vazio.
 
 **Regra de ouro:** para ir de **+N → +(N+1)** gasta-se **Pedra +(N+1)**.
 
@@ -291,6 +297,7 @@ Status: 🟡
 *Oficina do PR #57 lista materiais e compra os que têm shop_id. Vender informa que não há API no EconomyManager.
 *Mochila do PR #58 filtra Materiais, incluindo gemas, sobre mock local.
 *Implementado catálogo único de ícones de materiais.
+*Capturas da Mochila (Todos, Meu Set, Equipamentos, Consumíveis, Materiais e item selecionado) no estado atual.
 
 | ID | Nome | Compra | Uso |
 |----|------|--------|-----|
@@ -473,6 +480,7 @@ Status: 🔴
 # 5. MODOS DE JOGO (fórmulas)
 
 *Painel de Modos do PR #59 lista Campanha, Sobrevivência, Arena, Torre do Abismo, Titã Imortal, Ascensão e Mundo Aberto, com alpha 0.70. Cada botão emite mode_selected e mostra Em breve. Não liga JOGAR. O Lobby continua abrindo o painel antigo em ui/modos/.
+*Oficina, Modos e Habilidades mostram estado vazio.
 
 ## 5.1 Configs globais de combate
 Status: 🟡
@@ -729,6 +737,7 @@ Status: 🟡
 ## 7.3 Crônicas (capítulo único, sequencial)
 
 *Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Crônicas lista o capítulo sequencial com progresso, estado e prêmio.
 Status: 🟡
 
 | # | Título | Nível req | Tipo | Meta | Prêmio |
@@ -839,6 +848,8 @@ Status: 🟡
 
 *Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço usam arte de slot; o pacote de cristais usa o ícone de cristais.
 *Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Moedas lê o saldo no EconomyManager e mostra, por moeda, de onde vem e onde é gasta; sem histórico no save, mostra a área de movimentos vazia.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
 
 *Oficina do PR #57 compra pelo EconomyManager quando o item tem shop_id.
 *Loja do PR #60 mostra saldos placeholder e emite compra, venda, pacote e conversão. Não chama EconomyManager.
@@ -906,6 +917,14 @@ Status: 🟡
 *Oficina, Mochila, Forja e Loja não têm item sem textura nem com o ícone genérico materiais.
 *Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
 *O validador do lobby abre e fecha os 16 medalhões em sequência (438 checks).
+*Moedas lê o saldo no EconomyManager e mostra, por moeda, de onde vem e onde é gasta; sem histórico no save, mostra a área de movimentos vazia.
+*Crônicas lista o capítulo sequencial com progresso, estado e prêmio.
+*Contas mostra perfil, nível, XP, slots de save e versão; Apagar conta ainda não tem sistema e o painel informa.
+*Setas e D-pad percorrem os medalhões e os itens do painel aberto; confirmar abre e voltar fecha.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+*Oficina, Modos e Habilidades mostram estado vazio.
+*Capturas da Mochila (Todos, Meu Set, Equipamentos, Consumíveis, Materiais e item selecionado) no estado atual.
+*O validador do lobby passou a 452 checks, com Moedas, Crônicas, Contas, setas e o tooltip da Mochila.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

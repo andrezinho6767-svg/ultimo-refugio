@@ -2,36 +2,49 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe só linhas com asterisco, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 21:58 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. Esta rodada leu o PR #58, reexecutou o validador da Mochila e mediu o alpha de cada tema.
+- Verificação: **2027-01-01 22:01 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC. Esta rodada reconfirmou os 11 PRs abertos e os prints em `docs/referencias/`.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
 - Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa, e só com linhas começando por asterisco. As cores 🟢/🟡/🔴 só entram no mapa no fim, na unificação, sem reescrever a descrição do jogo.
 
+## Resumo executivo
+
+Estado geral: preparação. As 7 frentes de UI estão publicadas; o Lobby jogável ainda usa as telas antigas, salvo LOJA e HERÓI do #57.
+Mapa, seções 1–12: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4).
+PRs com merge limpo agora: #16, #57, #58, #59, #60, #61, #62, #64 e #20. O #17 está sujo. Nenhum painel novo, fora o #57, está ligado ao Lobby.
+Validadores isolados reexecutados: #58 com 45 pass e 0 fail; #59 com 44 OK e 0 fail. O #57 deu 57 pass e 1 fail. O #62 não repetiu 88/0.
+Riscos principais: `CHANGELOG_UI.md` em conflito add/add, LOJA do #57 contra a Loja do #60, binder repondo alpha 0.30, e duas regras de gema se o #20 entrar.
+Referências reais: `docs/referencias/p1` a `p8`, presentes nas 9 refs conferidas. `docs/referencias/ui_prints/` não existe.
+Próximo passo: branch de unificação a partir de `32fe830`, merge do #57, correção do alpha do Herói, depois a ordem da lista priorizada.
+
 ## Índice
 
-1. [Checklist executável](#checklist-executável-topo)
-2. [Tabela resumida de status](#tabela-resumida-de-status)
-3. [A) Status por branch](#a-status-por-branch)
-4. [Revisão de PRs](#revisão-de-prs)
-5. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
-6. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
-7. [Riscos de conflito](#riscos-de-conflito-entre-branches)
-8. [D) Plano de consolidação](#d-plano-de-consolidação)
-9. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
-10. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
-11. [G) Integração com systems](#g-pontos-de-integração-com-systems)
-12. [H) Performance de UI](#h-performance-e-organização-de-ui)
-13. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
-14. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
-15. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
-16. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
+1. [Resumo executivo](#resumo-executivo)
+2. [Checklist executável](#checklist-executável-topo)
+3. [Lista priorizada de PRs](#lista-priorizada-de-prs-e-branches)
+4. [Tabela resumida de status](#tabela-resumida-de-status)
+5. [A) Status por branch](#a-status-por-branch)
+6. [Revisão de PRs](#revisão-de-prs)
+7. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
+8. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
+9. [Riscos de conflito](#riscos-de-conflito-entre-branches)
+10. [Riscos restantes e mitigações](#riscos-restantes-e-mitigações)
+11. [D) Plano de consolidação](#d-plano-de-consolidação)
+12. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
+13. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
+14. [G) Integração com systems](#g-pontos-de-integração-com-systems)
+15. [H) Performance de UI](#h-performance-e-organização-de-ui)
+16. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
+17. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
+18. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
+19. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
 
 ## Checklist executável (topo)
 
 Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 
-1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 21:58 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
+1. [ ] `git fetch --all --prune`. Anotar o SHA das 7 branches. Em 22:01 UTC os heads não mudaram desde 21:46. `cursor/ui-painel-heroi` continua empilhada no #57.
 2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
 3. [ ] No mapa, só acrescentar linha com asterisco junto ao item. Não reescrever a descrição do jogo. Cores só no fim.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
@@ -44,6 +57,28 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 11. [ ] Depois de cada merge: import headless, grep de UID e o checklist da seção F.
 12. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
 13. [ ] Por último: aplicar a seção B no mapa, destacando feito e falta, sem reescrever a descrição do jogo.
+
+---
+
+## Lista priorizada de PRs e branches
+
+Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lobby.
+
+| Ordem | PR | Branch | Por quê nesta posição |
+|---|---|---|---|
+| 0 | #16 | `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830` | É a base. Merge limpo contra `main`. A unificação parte daqui, não de `main`. |
+| 1 | #63 | `cursor/ui-status-unificacao` | Só documentação e asteriscos do mapa. Não entra no merge do jogo. |
+| 2 | #17 | `cursor/fix-mochila-icones-37cc` | Aberto e sujo (`mergeable: false`). Decidir antes de ligar a Mochila. Não mesclar no estado atual. |
+| 3 | #20 | `cursor/sistema-gemas-v99-8544` | Agora merge limpo contra a base atual. Ainda traz graus 1–5, fora do mapa. Decidir a regra antes de ligar fusão e encaixe. Não entra na fila de UI. |
+| 4 | #57 | `cursor/ui-paineis-funcionais` @ `6213aa0` | Primeiro merge de UI: mexe em `Lobby.tscn`, no tema e em `CHANGELOG_UI.md`. Merge limpo. A versão corrigida ainda não foi publicada. |
+| 5 | #64 | `cursor/ui-painel-heroi` @ `9ccbd80` | Empilhado no #57, merge limpo contra essa base. Entra logo depois do #57, para HERÓI abrir um painel só. |
+| 6 | #60 | `cursor/ui-loja` @ `427eef2` | Merge limpo. Precisa entrar antes de religar LOJA, porque o #57 hoje faz LOJA abrir a Oficina. |
+| 7 | #62 | `cursor/ui-forja` @ `b2e67f2` | Merge limpo. Painel isolado. A Forja antiga continua até a troca. O validador não repetiu 88/0 em árvore limpa. |
+| 8 | #58 | `cursor/ui-mochila` @ `85ef2c2` | Merge limpo. Validador isolado 45/0. ITENS ainda abre `Bag.tscn`. |
+| 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Diff completo ainda não revisado neste status. |
+| 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
+
+Depois dessa fila: religar Lobby, unificar tema em 0.70, validar, e só então colorir o mapa.
 
 ---
 
@@ -77,7 +112,7 @@ Soma das 41 linhas do mapa: **365 h**, estimativa.
 
 ## A) Status por branch
 
-Fetch em 2027-01-01 21:58 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #62 e agora o #58. Loja (#60) foi lida no PR e no changelog. Herói (#64), Modos (#59) e Habilidades (#61) ainda esperam a leitura completa do diff.
+Fetch em 2027-01-01 22:01 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #58, o #59 e o #62. Loja (#60) foi lida no PR e no changelog. Herói (#64) e Habilidades (#61) ainda esperam a leitura completa do diff.
 
 | # | Branch | Remoto | Último commit inspecionado | PR |
 |---|---|---|---|---|
@@ -207,7 +242,19 @@ Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de confl
 | `cursor/ui-loja` | Aba `loja` de `lobby_tabs.gd` monta texto e abre `scenes/ui/Shop.tscn`. | PR #60: abas Mercado, Oficina, Loteria e Moedas. A aba Oficina só emite `open_workshop_requested`. Não liga o Lobby. Conflito de produto com o #57, que faz LOJA abrir a Oficina direto. |
 | `cursor/ui-habilidades` | `ui/skills/skills_panel.gd` lista 4 slots, níveis 0–3, seleção incluindo Monge em `skills_v99.gd`. `SkillSystem.upgrade` delega a `HabilidadesManager.upar`. | `HabilidadesManager.CLASSES` tem só 5 classes (sem `monk`). Na worktree limpa do #57 o script `HabilidadesManager.gd` falhou ao compilar. A branch `cursor/ui-habilidades` e o PR #61 existem; o diff ainda não foi revisado nesta rodada. |
 
-A branch `cursor/ui-modos-jogo` e o PR #59 também existem; o diff ainda não foi revisado nesta rodada. O painel de modos da base continua sendo a referência até essa leitura.
+### 3. `cursor/ui-modos-jogo` — PR #59, estrutura isolada, sem Lobby
+
+Commit `8e079ff63f1dee89b6e3445382b0a43e1ef8d1f4`. Diff contra a base: 18 arquivos, +1036 / −0. Só arquivos novos: `CHANGELOG_UI.md`, `scenes/ui/modos/`, `scripts/ui/modos/`, `themes/modos_jogo_theme.tres`.
+
+- Nomes no catálogo: Campanha, Sobrevivência, Arena, Torre do Abismo, Titã Imortal, Ascensão, Mundo Aberto.
+- `ModosJogoFactory.open_overlay(host)` cria `CanvasLayer` 24. Sinais: `mode_selected(mode_id)` e `closed`.
+- Cada botão mostra **Em breve**. Não chama `ModeManager.entrar`.
+- Tema: `themes/modos_jogo_theme.tres` com alpha 0.7 e `PANEL_ALPHA := 0.70`.
+- Validate e capture em `scenes/ui/modos/`.
+- A pasta antiga `ui/modos/` (`modos_panel.gd`, `modos_factory.gd`, `modos_catalog.gd`) permanece. O diff não a altera. Não há conflito de caminho: o painel novo usa `scenes/ui/modos/` e `scripts/ui/modos/`. O conflito é de produto: `lobby_tabs.gd` e `nav_boot.gd` continuam abrindo `ui/modos/modos_factory.gd`.
+- Reexecução em worktree limpa do commit `8e079ff`: parse exit 0; `validate_modos_jogo.gd` terminou com **44 OK e 0 fail**, inclusive alpha 0.70. O teste não abre o Lobby.
+
+O painel antigo da base continua sendo o que JOGAR abre.
 
 ---
 
@@ -215,13 +262,13 @@ A branch `cursor/ui-modos-jogo` e o PR #59 também existem; o diff ainda não fo
 
 Revisão só documental. Nada foi comentado nem aprovado no GitHub.
 
-PRs abertos em 2027-01-01 21:46 UTC (11):
+PRs abertos em 2027-01-01 22:01 UTC (11):
 
 | PR | Base | Head | Papel |
 |---|---|---|---|
 | [#57](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/57) | integração | `cursor/ui-paineis-funcionais` | Oficina e ligação LOJA/HERÓI |
 | [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) | integração | `cursor/ui-mochila` | Mochila isolada; diff revisado nesta rodada |
-| [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) | integração | `cursor/ui-modos-jogo` | Modos; diff ainda não revisado nesta rodada |
+| [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) | integração | `cursor/ui-modos-jogo` | Modos isolados; diff revisado; validador 44 OK e 0 fail |
 | [#60](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/60) | integração | `cursor/ui-loja` | Loja; aba Oficina é atalho |
 | [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) | integração | `cursor/ui-habilidades` | Habilidades; diff ainda não revisado nesta rodada |
 | [#62](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/62) | integração | `cursor/ui-forja` | Forja visual isolada |
@@ -313,7 +360,7 @@ Testes deste PR estão em `tests/` (`test_itemslot_cast.gd`, `test_icones_itens.
 
 Ainda aberto. Head `7446b9c6eaf4b7fe83986d444d8192c3f5d55fea`. Arquivos: `data/gemas.json`, `scripts/systems/GemaManager.gd`, `tests/test_gemas_v99.gd`. `GemaManager.gd` **não** está na base atual.
 
-`git merge-tree` contra o head atual da integração não mostrou conflito de conteúdo. O PR está empilhado no SHA antigo `d6567e3`; o GitHub devolveu `mergeable_state: unknown` nesta consulta.
+Em 22:01 UTC o GitHub devolveu `mergeable: true` e `mergeable_state: clean` contra a base atual. O head continua `7446b9c`. Merge limpo não resolve a divergência de regra.
 
 Divergência com o mapa, lida no corpo do PR: graus 1–5 e bônus diferentes da seção 3.3 (4 tipos × 3 graus, valores 5/10/15, 5/10/15, 2/4/6, 5/10/15). A base já tem `data/gems.json` com os 3 graus do mapa e `ForgeSys.fuse_gems` / `open_socket` (1º Pérola 100%, 2º Broca 50%). Unir o #20 sem reconciliar cria duas regras de gema. A Oficina do #57 funde pelo `ForgeSys`, não pelo `GemaManager`.
 
@@ -427,7 +474,7 @@ Lógica 🟢 para o compose: `compose_spiritual` e a tabela `COMPOSE_PONTOS` bat
 
 ### 5. MODOS DE JOGO
 
-Painel de Modos na base: 🟡. A branch `cursor/ui-modos-jogo` existe (PR #59); o diff ainda não foi revisado nesta rodada.
+Painel de Modos na base: 🟡. O PR #59 acrescenta um painel novo isolado, com os sete nomes e placeholder Em breve. JOGAR continua abrindo `ui/modos/`.
 
 #### 5.1 Configs globais de combate — 🟡
 
@@ -577,7 +624,7 @@ Itens que a base ou o #57 têm e que a estrutura do mapa não nomeia como seçã
 | Mochila | 🟡 Bag antiga no Lobby; painel novo do #58 isolado, 45/0, alpha 0.70 | 🟡 inventário; quebra ausente | 🟡 | base + #58 |
 | Loja | 🟡 #57 faz LOJA abrir a Oficina; #60 tem Loja isolada com aba Oficina de atalho | 🟢 `buy_shop_item` | 🟡 | base + #57 + #60 |
 | Habilidades | 🟡 painel 4 slots | 🟡 manager; compile falhou na worktree limpa | 🟡 | base; PR #61 ainda sem revisão de diff |
-| Modos | 🟡 painel; 6 entradas Em breve | 🟡 `ModeManager` + energia | 🟡 | base; PR #59 ainda sem revisão de diff |
+| Modos | 🟡 painel antigo no Lobby; painel novo do #59 isolado, 44 OK e 0 fail | 🟡 `ModeManager` + energia | 🟡 | base + #59 |
 | Economia | 🟡 aba em texto | 🟢 `EconomyManager` | 🟡 | base |
 | Loteria | 🟡 painel | 🟢 `LoteriaManager` | 🟡 | base |
 | Lobby | 🟡 15 abas; #57 religa 2 botões | — | 🟡 | base + #57 |
@@ -677,7 +724,7 @@ Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compos
 
 ## C) Inventário de referências para o pacote final
 
-Conferido em 21:49 UTC e de novo em 21:58 UTC com `git ls-tree` na base, em `cursor/ui-mochila` e nesta branch. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
+Reconferido em 22:01 UTC com `git ls-tree` na base, nas 7 branches de UI e nesta branch. As 9 refs têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -691,8 +738,8 @@ Conferido em 21:49 UTC e de novo em 21:58 UTC com `git ls-tree` na base, em `cur
 | `docs/referencias/p8_jogar_modos.png` | JOGAR: Campanha, Titã, Mundo Aberto, Ascensão, Sobrevivência, Arena, Arena Espiritual, cenários | Modos | presente |
 | `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | Mapa oficial escrito: regras, pedras, gemas, materiais | todos | presente na base e nas 7 branches de UI |
 | `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | caminho citado em pedido anterior | todos | **ausente** em todas as refs conferidas; não criar agora |
-| `docs/referencias/ui_prints/` | pasta citada no pedido e no changelog da Mochila | prints | **ausente** em todas as refs conferidas |
-| `docs/referencias/ui_prints/05_heroi_personagem.png` | citado no `CHANGELOG_UI.md` do Herói (#64) | Herói | **ausente**; o changelog aponta `p4_heroi_personagem.png` como substituto |
+| `docs/referencias/ui_prints/` | pasta citada no pedido, no changelog da Mochila e no do Herói | prints | **ausente** em 22:01 UTC nas 9 refs. O lugar esperado, se um dia existir, é esse caminho. Os prints reais estão um nível acima, em `docs/referencias/p1`…`p8` |
+| `docs/referencias/ui_prints/05_heroi_personagem.png` | citado no `CHANGELOG_UI.md` do Herói (#64) | Herói | **ausente**; o substituto presente é `docs/referencias/p4_heroi_personagem.png` |
 | `data/classes.json` | 6 classes, multiplicadores, kit, passiva | Classes, Herói | presente na base. O texto de classes do mapa é a seção 1.1, não um arquivo separado |
 | `assets/icons/classes/` e `ui/icons/classes/` | ícones e retratos das classes | Classes | presentes na base |
 | `data/habilidades.json` | 4 slots, níveis, Monk em `classes_ativas` | Habilidades | presente |
@@ -766,6 +813,27 @@ Divergências a registrar:
 7. **`Lobby.tscn`.** Só o #57 adicionou o nó do roteador. Branches futuras que editem a mesma cena conflitam. Resolução: o roteador fica; as outras frentes só registram painéis nele.
 8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. O #58 não edita esses arquivos. O cruzamento do #58 com o Lobby é futuro: `lobby_tabs.gd` ainda aponta a aba `mochila` para `bag_overlay_factory.gd` e `Bag.tscn`.
 9. **UID do Godot.** Ver o bloco de UID no plano. Na varredura de 21:49 UTC, nenhum `uid://` novo das 7 branches apontava para dois caminhos diferentes. O risco aparece ao mover arquivo, ao repetir `.uid` e ao cache `.godot/` versionado.
+
+---
+
+## Riscos restantes e mitigações
+
+Probabilidade e impacto são leitura do estado atual, não medição de produção.
+
+| Risco | Probabilidade | Impacto | Mitigação |
+|---|---|---|---|
+| `CHANGELOG_UI.md` nasce em várias branches | alta | médio | No primeiro merge, ficar com o arquivo do #57 e acrescentar uma seção por frente. Não aceitar o arquivo inteiro da branch seguinte. |
+| LOJA do #57 abre a Oficina e o #60 espera a Loja | alta | alto | Depois do #60, LOJA abre a Loja. A aba Oficina emite `open_workshop_requested` e o roteador abre a Oficina. |
+| Binder repõe alpha 0.30 | alta | médio | Um tema só, `painel_overlay.tres` em 0.70. O binder deixa de repintar o painel aberto. Revalidar o Herói. |
+| Nome `OficinaPanel` duplicado | alta | alto | Renomear o painel de compra do #57 antes dos outros merges. |
+| #17 sujo em `BagUI.gd` e `ForgePanel.gd` | alta | médio | Não mesclar o #17. Rebase e nova decisão antes de trocar `Bag.tscn`. |
+| #20 com graus de gema 1–5 | média | alto | Não mesclar o #20 na fila de UI. A base e o mapa ficam com 4 tipos × 3 graus até decisão explícita. |
+| Validador da Forja falha em árvore limpa | média | médio | Import headless antes do validate. Não aceitar 88/0 sem repetir nesta máquina. |
+| ITENS continua na Bag antiga | alta | médio | Manter `Bag.tscn` até o painel do #58 cobrir Usar e Vender. Só então trocar o factory em `lobby_tabs.gd`. |
+| JOGAR continua no painel antigo | alta | médio | Manter `ui/modos/`. O painel do #59 só entra no Lobby quando `mode_selected` tiver destino. Não apagar a pasta antiga no merge. |
+| UID quebra ao mover arquivo | média | alto | Mover o `.uid` com o script. Rodar o grep da seção D depois de cada mudança de pasta. |
+| Outra branch editar o mapa | baixa, se a regra for seguida | alto | Só `cursor/ui-status-unificacao` acrescenta asterisco. As outras frentes não tocam `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. |
+| Botão ligado sem API | alta | médio | Venda de material e quebra continuam sem chamada de save até existir API. O painel pode emitir o sinal. |
 
 ---
 

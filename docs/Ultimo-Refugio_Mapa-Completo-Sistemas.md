@@ -821,7 +821,7 @@ Status: 🟡
 
 *PR #57, head 9b5370d: correção publicada. O Lobby continua sendo o altar existente, sem lobby novo. LOJA volta a abrir a Loja original. HERÓI abre o painel de personagem em overlay. A Oficina abre pelos botões AbrirOficina e OficinaBtn.
 *PR #57: a validação da correção deu 52 pass e 0 fail. Fundo da Oficina em alpha 0.70.
-*Painel Herói do PR #64 usa alpha 0.70 e não está ligado ao botão HERÓI.
+*Painel Herói do PR #64 usa alpha 0.70, reutiliza PainelTema e painel_overlay.tres, e ainda não está ligado ao botão HERÓI. O botão continua abrindo o painel do #57. A referência usada é p4_heroi_personagem.png.
 *Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
 *Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.
 *Painéis dos PRs #58, #59, #60, #61, #62 e #64 não ligam o Lobby.

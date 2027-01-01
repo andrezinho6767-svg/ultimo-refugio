@@ -66,7 +66,7 @@ Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
 5. [ ] Merge do #57 corrigido (`9b5370d`). A revalidação deu 52 pass e 0 fail. Renomear o `OficinaPanel` novo se o nome ainda colidir com a Oficina antiga.
 6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. Os temas próprios das outras frentes saem depois.
-7. [ ] Rebase do #64 no #57 corrigido e merge. Um seletor de classe. HERÓI passa a abrir um painel só.
+7. [ ] Rebase do #64 no #57 corrigido e merge. O #64 não entra antes do #57. Depois, o roteador troca `Heroi.tscn` por `HeroPanelFactory`. Fica um seletor: `HeroClassSelect`.
 8. [ ] Merge da Loja (#60). LOJA abre a Loja do #60. A aba Oficina emite `open_workshop_requested` e chama `open_oficina`. A Loja original em texto só sai depois dessa troca.
 9. [ ] Merge da Forja (#62). Manter `scenes/forge/Forge.tscn` e `ui/forja/` até a troca. Ligar `action_requested` aos managers da seção G. Corrigir o parse de `class_name` antes de aceitar o validador.
 10. [ ] Merge de Habilidades (#61), Mochila (#58) e Modos (#59), um de cada vez. Juntar `CHANGELOG_UI.md` sem apagar seção.
@@ -94,7 +94,7 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Validador 40 pass e 0 fail. Não liga o Lobby. |
 | 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
 
-Depois dessa fila: religar Lobby, unificar tema em 0.70 e validar. As cores já estão no mapa.
+Ordem de merge final das 7 frentes, todas com PR: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 não entra antes do #57. Depois: religar Lobby, HERÓI passa a abrir `HeroPanel` do #64, unificar o seletor de classe, tema em 0.70 e validar. As cores já estão no mapa.
 
 ---
 
@@ -298,9 +298,35 @@ Commit `427eef2f9fa7f63b60edbfd2ae8dfc5eaa97075a`. Diff contra a base: 21 arquiv
 
 **Resolução com o #57.** A primeira entrega do #57 fazia LOJA abrir a Oficina. A correção `9b5370d` desfez isso: LOJA abre a Loja original. Na unificação, LOJA abre a Loja do #60. A aba Oficina da Loja chama `open_oficina`. A Loja original em texto só sai depois dessa troca. `Shop.tscn` permanece até lá.
 
-### 2. `cursor/ui-painel-heroi` — PR #64, empilhado no #57
+### 2. `cursor/ui-painel-heroi` — PR #64, último painel, base no #57
 
-Diff contra o #57: 27 arquivos, +1585. Arquivos novos em `scenes/ui/hero/`, `scripts/ui/HeroPanel.gd` e fábrica própria. Não altera `Lobby.tscn` nem o roteador. O botão HERÓI continua abrindo `Heroi.tscn` / `CharacterEquipment`. O changelog cita `p4_heroi_personagem.png` e registra que `docs/referencias/ui_prints/05_heroi_personagem.png` não existe. Reexecução em worktree limpa do commit `9ccbd80`: parse exit 0; `validate_hero_panel.gd` deu **39 pass, 0 fail**. O teste não abre o Lobby. Depois da correção do #57, o #64 continua baseado em `6213aa0`. O merge local com `9b5370d` conflita em `CHANGELOG_UI.md`. Rebase antes de mesclar.
+Head `9ccbd80`. Base do PR: `cursor/ui-paineis-funcionais`, não a base geral. O merge-base ainda é `6213aa0`, anterior à correção `9b5370d`. GitHub: `mergeable: false`, `dirty`. **O #64 só entra depois do #57**, e só depois do rebase.
+
+Diff contra o #57: 27 arquivos, +1585. Não altera `Lobby.tscn` nem o roteador.
+
+- Reutiliza `scripts/ui/PainelTema.gd` e `themes/painel_overlay.tres`, alpha 0.70. Não cria tema próprio.
+- Painel novo: `scenes/ui/HeroPanel.tscn`, `scripts/ui/HeroPanel.gd`, `HeroPanelFactory.open_overlay`.
+- Seletor: `HeroClassSelect`, 6 classes — Guerreiro, Troiano, Arqueiro, Taoísta, Ninja, Monge.
+- Referência usada: `docs/referencias/p4_heroi_personagem.png`. `docs/referencias/ui_prints/05_heroi_personagem.png` não existe.
+- Validador reexecutado: **39 pass, 0 fail**. O PR ainda diz que a Oficina deu 58/0; a correção do #57 mediu 52/0.
+- O botão HERÓI continua abrindo `scenes/ui/Heroi.tscn` / `HeroiPanel.gd` do #57, que embrulha `CharacterEquipment`.
+
+**Dois painéis Herói.** Depois do merge, coexistem `Heroi.tscn` + `HeroiPanel.gd` (#57) e `HeroPanel.tscn` + `HeroPanel.gd` (#64). Fica o do #64: tem ficha, 15 slots e as 6 classes. O do #57 sai da rota do botão. Troca no roteador, depois do rebase:
+
+```gdscript
+const HeroPanelFactory := preload("res://scripts/ui/HeroPanelFactory.gd")
+
+func open_heroi() -> Control:
+	_fechar_oficina()
+	_ensure_layer()
+	_heroi = HeroPanelFactory.open_overlay(_host)
+	_aberto = "heroi"
+	return _heroi
+```
+
+`Heroi.tscn` e `HeroiPanel.gd` deixam de ser abertos. `CharacterEquipment` pode continuar como tela antiga até a ficha do #64 receber os dados do save.
+
+**Seletor.** Fica `HeroClassSelect` do #64. `HabilidadesClassSelector` do #61 cede a ele. Os dois já listam as 6 classes, inclusive Monge.
 
 ---
 
@@ -426,7 +452,7 @@ Contagem dos 41 itens das seções 1–12, pela cor do conjunto de cada item: **
 
 #### 1.1 Classes (6) — 🟡
 
-Lógica 🟡: `data/classes.json` tem as 6 classes e os multiplicadores do mapa, inclusive Monk. `HabilidadesManager.CLASSES` exclui Monk (“omitido por decisão do dono”). UI 🟡: `character_data.class_ids()` lê o JSON, então o Herói pode listar Monk se o JSON carregar; o fallback sem JSON são 5 classes. Origem: base `32fe830`, `data/classes.json`, `ui/character/character_data.gd`, `scripts/systems/HabilidadesManager.gd`. A branch `cursor/ui-painel-heroi` existe (PR #64, base no #57); o diff completo ainda não foi revisado nesta rodada.
+Lógica 🟡: `data/classes.json` tem as 6 classes e os multiplicadores do mapa, inclusive Monk. `HabilidadesManager.CLASSES` exclui Monk (“omitido por decisão do dono”). UI 🟡: `character_data.class_ids()` lê o JSON, então o Herói pode listar Monk se o JSON carregar; o fallback sem JSON são 5 classes. Origem: base `32fe830`, `data/classes.json`, `ui/character/character_data.gd`, `scripts/systems/HabilidadesManager.gd`. O PR #64, base no #57, mostra as 6 classes no seletor novo. O botão HERÓI ainda abre o painel do #57.
 
 #### 1.2 Habilidades (HAB + TIPOS + PASSIVA) — 🟡
 

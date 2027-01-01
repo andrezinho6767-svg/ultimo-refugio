@@ -19,7 +19,7 @@ A base atual é `cursor/integracao-lobby-forja-economia-e6e7`. Os painéis novos
 | Frente | Branch | Onde está o painel |
 |---|---|---|
 | Oficina e roteador do Lobby | `cursor/ui-paineis-funcionais` | `scenes/ui/Oficina.tscn`, `scripts/ui/LobbyPainelRouter.gd` |
-| Herói | `cursor/ui-painel-heroi` | `scenes/ui/hero/`, `scripts/ui/HeroPanel.gd` |
+| Herói | `cursor/ui-painel-heroi` | `scenes/ui/HeroPanel.tscn`, `scripts/ui/HeroPanel.gd`. Base do PR: `cursor/ui-paineis-funcionais`. Só entra depois do #57. |
 | Loja | `cursor/ui-loja` | `scenes/ui/loja/`, `scripts/ui/loja/` |
 | Forja | `cursor/ui-forja` | `scenes/ui/forja/`, `scripts/ui/forja/` |
 | Mochila | `cursor/ui-mochila` | `scenes/ui/mochila/`, `scripts/ui/mochila/` |
@@ -27,6 +27,8 @@ A base atual é `cursor/integracao-lobby-forja-economia-e6e7`. Os painéis novos
 | Modos | `cursor/ui-modos-jogo` | `scenes/ui/modos/`, `scripts/ui/modos/` |
 
 A Forja antiga segue em `scenes/forge/Forge.tscn` e `ui/forja/`. A Mochila jogável de hoje ainda é `scenes/ui/Bag.tscn`, aberta pela aba `mochila` de `ui/lobby/lobby_tabs.gd`. O painel novo do PR #58 não liga o Lobby.
+
+Hoje coexistem dois painéis Herói: `Heroi.tscn` do #57 e `HeroPanel.tscn` do #64. O botão HERÓI ainda abre o do #57. Na unificação fica o `HeroPanel` do #64, e o roteador passa a chamar `HeroPanelFactory.open_overlay`. O seletor que fica é `HeroClassSelect`, com as 6 classes; o seletor das Habilidades cede a ele. A referência usada é `docs/referencias/p4_heroi_personagem.png`. `05_heroi_personagem.png` não existe.
 
 Os managers ficam em `scripts/systems/`. O autoload da forja chama-se `ForgeSys`.
 
@@ -108,7 +110,7 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 4. Só depois: tema único, ícones e polimento visual.
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
-A ordem dos merges está no checklist do `STATUS_UNIFICACAO.md`. O #57 corrigido entra primeiro. O #64 precisa de rebase.
+Ordem de merge final: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 só entra depois do #57. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
 ## Como o usuário pode validar o progresso atual
 

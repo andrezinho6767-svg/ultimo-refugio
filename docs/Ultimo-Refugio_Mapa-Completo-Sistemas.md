@@ -359,11 +359,15 @@ Custo do nível q+1: fragmentos = `1 + floor(q/4)` · ouro = `100*(q+1)`
 ## 3.9 Evolução por Estrelas (só slots NOVOS)
 Status: 🔴
 
+*A evolução por estrelas faz parte da Forja Espiritual. No Lobby Altar isso corresponde à aba forja_espiritual, não ao painel do PR #62.
+
 Até 10 estrelas. Cada estrela = **+20%** atributos (exceto vel em algumas builds).  
 Custo da estrela e+1: fragmentos = `3 + e*3` · ouro = `300*(e+1)`
 
 ## 3.10 Evolução de Raridade (só itens Divinos r=5)
 Status: 🟡
+
+*A evolução de raridade faz parte da Forja Espiritual. A tela atual é a aba forja_espiritual do Lobby Altar. O painel do PR #62 não cobre esta evolução.
 
 | De → Para | Exige + | XP do item | Essência | Mult |
 |-----------|---------|------------|----------|------|
@@ -375,6 +379,8 @@ Status: 🟡
 
 ## 3.11 Compose Espiritual (+13 a +20)
 Status: 🟡
+
+*O compose +13 a +20 é a Forja Espiritual, par da Forja Normal (+1 a +12). A aba jogável no altar é forja_espiritual. O painel do PR #62 não substitui essa aba.
 
 Depois do +12 só sobe com **Pontos Espirituais**.
 

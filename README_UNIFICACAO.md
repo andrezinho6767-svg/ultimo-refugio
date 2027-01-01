@@ -110,7 +110,7 @@ O snippet completo está na seção J do status.
 - Tema antigo da base: `ui/theme/panel_theme.gd`, alpha **0.30**. O binder ainda aplica 0.30 na Bag e no `CharacterEquipment`.
 - Painéis novos: alpha 0.70, cada frente com tema próprio. O candidato a tema único é `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. A Mochila usa `themes/mochila_theme.tres`, também 0.70.
 - Prints reais: `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A pasta `docs/referencias/ui_prints/` não existe. A Mochila usa `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`.
-- Capturas do estado atual, só no PR #65: `docs/referencias/capturas_estado_atual/` (`lobby_altar`, `mochila_inventario`, `heroi_stats`, `loja`, `forja_espiritual`, `forja_anorma`). O arquivo `forja_anorma.png` mostra a Forja Normal.
+- Capturas do estado atual, só no PR #65: `docs/referencias/capturas_estado_atual/` (`lobby_altar`, `mochila_inventario`, `heroi_stats`, `loja`, `forja_espiritual`, `forja_anorma`) e o README dessa pasta. O arquivo `forja_anorma.png` mostra a Forja Normal. O único lobby jogável continua `scenes/lobby/Lobby.tscn`.
 - Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Os asteriscos marcam o que a UI já mostrou. As cores 🟢/🟡/🔴 já estão aplicadas. `docs/mapa/` não existe.
 
 ## Continuar depois da unificação

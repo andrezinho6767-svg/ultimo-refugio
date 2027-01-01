@@ -2,7 +2,7 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe asteriscos e linhas `Status:`, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 22:09 UTC** (`git fetch --all --prune` + GitHub). O #57 corrigido continua em `9b5370d`. O #64 continua sujo contra essa correção. Entrou o PR #65 de capturas, branch `cursor/ui-capturas` @ `fb0ddf6`.
+- Verificação: **2027-01-01 22:12 UTC** (`git fetch` + GitHub). O #57 corrigido continua em `9b5370d`. O #64 continua sujo contra essa correção. O PR #65 de capturas, branch `cursor/ui-capturas` @ `fb0ddf6`, está aberto e merge limpo.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
@@ -134,7 +134,7 @@ Estimativa. As horas somam as linhas da seção B. A Mochila nova do #58 entra c
 |---|---|---|---|
 | Personagem (classes, habilidades, metamorfose, nível, trajes) | 🟡 | 21 h | base; `cursor/ui-painel-heroi`, `cursor/ui-habilidades` |
 | Equipamento (slots, raridade, fórmula, sets) | 🟡 | 16 h | base; `cursor/ui-painel-heroi` |
-| Forja e consumíveis | 🟡 | 96 h | base; `cursor/ui-forja` |
+| Forja e consumíveis | 🟡 | 96 h | base; `cursor/ui-forja`. Forja Normal é o +1 a +12. Forja Espiritual (§3.8–§3.11) é a aba `forja_espiritual` do altar |
 | Combate (UPS, combos do mapa) | 🔴 | 32 h | base |
 | Modos | 🟡 | 126 h | base; `cursor/ui-modos-jogo` |
 | Loteria | 🟡 | 4 h | base; aba no `cursor/ui-loja` |
@@ -558,13 +558,19 @@ A Forja Espiritual do mapa (§3.8–§3.11, roda Compose / Evolução / Refino) 
 
 Nenhuma função de evoluir estrela encontrada. A ação `estrelas` da Oficina antiga tem API vazia. `ItemStats` só lê `star` se o campo existir. Origem: base.
 
+Esta evolução faz parte da Forja Espiritual do mapa (§3.8–§3.11, roda Compose / Evolução / Refino). No Lobby, isso corresponde à aba `forja_espiritual`, não ao painel do #62.
+
 #### 3.10 Evolução de Raridade — 🟡
 
 Lógica 🟢: `evolve_rarity` com requisitos +9/+11/+12, XP e essência do mapa. UI 🟡: ação na Oficina antiga. Origem: base.
 
+Também é Forja Espiritual. A tela atual é a aba `forja_espiritual` do Lobby Altar. O painel do #62 não cobre esta evolução.
+
 #### 3.11 Compose Espiritual (+13 a +20) — 🟡
 
 Lógica 🟢 para o compose: `compose_spiritual` e a tabela `COMPOSE_PONTOS` batem com o mapa. Quebra para pontos ou 3 fragmentos: 🔴, sem função. UI 🟡. Origem: base.
+
+O compose +13 a +20 é a Forja Espiritual, par da Forja Normal (+1 a +12). `scripts/ui/ForgeUI.gd` rotula “Forja Espiritual (+13 a +20)”. A aba jogável no altar é `forja_espiritual`. O painel do #62 não substitui essa aba.
 
 ### 4. COMBATE EM RUN
 
@@ -840,7 +846,7 @@ Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compos
 
 ## C) Inventário de referências para o pacote final
 
-Reconferido em 22:09 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches de UI e nesta branch. As capturas do #65 estão só em `cursor/ui-capturas` e ainda não estão na base nem nesta branch. As 9 refs têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
+Reconferido em 22:12 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches de UI e nesta branch. O PR #65 (`cursor/ui-capturas` @ `fb0ddf6`) acrescenta `docs/referencias/capturas_estado_atual/`: seis PNG 1920×1080, o README dessa pasta e o script `scenes/ui/tools/capture_estado_atual.gd`. Esses arquivos ainda não estão na base nem nesta branch, e o commit não traz `.png.import`. As 9 refs anteriores têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -858,6 +864,8 @@ Reconferido em 22:09 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches d
 | `docs/referencias/capturas_estado_atual/loja.png` | Loja do #60 sobre o altar, abas Mercado / Oficina / Loteria / Moedas | Loja | presente só no #65 |
 | `docs/referencias/capturas_estado_atual/forja_espiritual.png` | Aba Forja Espiritual do altar, texto de Refino, Evolução e Compose | Forja Espiritual | presente só no #65. Não é o painel #62 |
 | `docs/referencias/capturas_estado_atual/forja_anorma.png` | Nome do arquivo enganoso. A imagem mostra o painel #62, seção Aprimorar, Forja Normal +1 a +12 | Forja Normal | presente só no #65 |
+| `docs/referencias/capturas_estado_atual/README.md` | Descreve cada captura, a origem e o par Forja Normal / Forja Espiritual | referências | presente só no #65 |
+| `scenes/ui/tools/capture_estado_atual.gd` | Script que gerou as capturas. Precisa de display e das factories dos painéis | ferramentas | presente só no #65 |
 | `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | Mapa oficial escrito: regras, pedras, gemas, materiais | todos | presente na base e nas 7 branches de UI |
 | `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | caminho citado em pedido anterior | todos | **ausente** em todas as refs conferidas; não criar agora |
 | `docs/referencias/ui_prints/` | pasta citada no pedido, no changelog da Mochila e no do Herói | prints | **ausente** em 22:01 UTC nas 9 refs. O lugar esperado, se um dia existir, é esse caminho. Os prints reais estão um nível acima, em `docs/referencias/p1`…`p8` |
@@ -1517,6 +1525,7 @@ Conferido na base em 22:04 UTC, salvo quando a linha diz outra branch.
 | Dependência | Caminho | Existe? |
 |---|---|---|
 | Prints de referência | `docs/referencias/p1` … `p8` | sim, na base e nas branches de UI |
+| Capturas do estado atual | `docs/referencias/capturas_estado_atual/` | só no PR #65, branch `cursor/ui-capturas`. Ainda não estão na base nem nesta branch |
 | Pasta `ui_prints` | `docs/referencias/ui_prints/` | não |
 | Mapa | `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | sim. `docs/mapa/` não existe |
 | Tema global | `themes/main_theme.tres` | sim, na base |

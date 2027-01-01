@@ -4,6 +4,12 @@ Guia curto da consolidação dos painéis. O detalhe, o índice e o checklist es
 
 Esta preparação não altera código do jogo. O mapa oficial continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. A pasta `docs/mapa/` não existe.
 
+## Regra permanente do Lobby
+
+Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobby.tscn`: altar 3D com botões flutuantes estilo AR. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades abrem como overlay com cerca de 30% de transparência (alpha 0.70) por cima desse altar, ligados aos botões que já existem.
+
+A primeira entrega do PR #57 desviou esse altar. A correção publicada em `9b5370d` mantém o Lobby Altar. LOJA abre a Loja original. HERÓI abre o overlay do personagem. A Oficina abre por `AbrirOficina` e `OficinaBtn`. O mapa botão → painel da unificação está em `LobbyPainelRouter.ROTAS_UNIFICACAO` e no status.
+
 ## Regra do mapa
 
 Só a branch `cursor/ui-status-unificacao` edita o mapa. As outras frentes não mexem nesse arquivo, para não gerar conflito entre branches.
@@ -25,8 +31,11 @@ A base atual é `cursor/integracao-lobby-forja-economia-e6e7`. Os painéis novos
 | Mochila | `cursor/ui-mochila` | `scenes/ui/mochila/`, `scripts/ui/mochila/` |
 | Habilidades | `cursor/ui-habilidades` | `scenes/ui/habilidades/`, `scripts/ui/habilidades/` |
 | Modos | `cursor/ui-modos-jogo` | `scenes/ui/modos/`, `scripts/ui/modos/` |
+| Capturas | `cursor/ui-capturas` | `docs/referencias/capturas_estado_atual/`. PR #65. Não é painel e não altera o Lobby. |
 
 A Forja antiga segue em `scenes/forge/Forge.tscn` e `ui/forja/`. A Mochila jogável de hoje ainda é `scenes/ui/Bag.tscn`, aberta pela aba `mochila` de `ui/lobby/lobby_tabs.gd`. O painel novo do PR #58 não liga o Lobby.
+
+Forja Normal é o nome real do aprimoramento +1 a +12 (`scripts/ui/ForgeUI.gd`). Não existe “Forja Anorma”. A Forja Espiritual do mapa (§3.8–§3.11) é a aba `forja_espiritual` do Lobby Altar, não o painel do #62.
 
 Hoje coexistem dois painéis Herói: `Heroi.tscn` do #57 e `HeroPanel.tscn` do #64. O botão HERÓI ainda abre o do #57. Na unificação fica o `HeroPanel` do #64, e o roteador passa a chamar `HeroPanelFactory.open_overlay`. O seletor que fica é `HeroClassSelect`, com as 6 classes; o seletor das Habilidades cede a ele. A referência usada é `docs/referencias/p4_heroi_personagem.png`. `05_heroi_personagem.png` não existe.
 
@@ -65,6 +74,19 @@ Já reexecutados: #57 corrigido 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0, #
 
 ## Ligar um painel novo ao Lobby
 
+O botão já existe no Lobby Altar. O painel entra como overlay. A cena do lobby não muda.
+
+| Botão existente | Unificação |
+|---|---|
+| `NavTab_jogar`, `Tab_jogar`, `NavLutar`, `NavAbrirModos` | Modos, `modos_jogo_factory.gd` (#59) |
+| `NavTab_heroi`, `Tab_heroi` | Herói, `HeroPanelFactory` (#64) |
+| `NavTab_itens`, `Tab_mochila` | Mochila, `mochila_factory.gd` (#58) |
+| `NavTab_loja`, `Tab_loja` | Loja, `loja_factory.gd` (#60) |
+| `NavTab_forja`, `Tab_ferreiro`, `NavForjar` | Forja Normal, `forja_factory.gd` (#62) |
+| `Tab_habilidades` | Habilidades, `habilidades_factory.gd` (#61) |
+| `AbrirOficina`, `OficinaBtn` | Oficina. A aba Oficina da Loja chama `open_oficina` |
+| `Tab_forja_espiritual` | Continua a aba Forja Espiritual do altar |
+
 O botão ITENS é `NavTab_itens`. Hoje ele abre a Bag antiga. O painel novo entra pelo roteador, no padrão do #57, ou pela factory isolada do #58.
 
 ```gdscript
@@ -88,6 +110,7 @@ O snippet completo está na seção J do status.
 - Tema antigo da base: `ui/theme/panel_theme.gd`, alpha **0.30**. O binder ainda aplica 0.30 na Bag e no `CharacterEquipment`.
 - Painéis novos: alpha 0.70, cada frente com tema próprio. O candidato a tema único é `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. A Mochila usa `themes/mochila_theme.tres`, também 0.70.
 - Prints reais: `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A pasta `docs/referencias/ui_prints/` não existe. A Mochila usa `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`.
+- Capturas do estado atual, só no PR #65: `docs/referencias/capturas_estado_atual/` (`lobby_altar`, `mochila_inventario`, `heroi_stats`, `loja`, `forja_espiritual`, `forja_anorma`). O arquivo `forja_anorma.png` mostra a Forja Normal.
 - Mapa: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Os asteriscos marcam o que a UI já mostrou. As cores 🟢/🟡/🔴 já estão aplicadas. `docs/mapa/` não existe.
 
 ## Continuar depois da unificação
@@ -96,7 +119,7 @@ O snippet completo está na seção J do status.
 2. Não editar systems, data nem `project.godot` numa tarefa só de UI, salvo API marcada como falta na seção G.
 3. Validar com import headless, validate do painel e o aceite do Lobby. Conferir alpha 0.70 no painel aberto.
 4. Documentar a frente em `CHANGELOG_UI.md` e atualizar `STATUS_UNIFICACAO.md` com o que foi medido.
-5. Referências só em `docs/referencias/p1` a `p8`.
+5. Referências em `docs/referencias/p1` a `p8`. As capturas do #65 ficam em `docs/referencias/capturas_estado_atual/` quando essa branch entrar.
 
 ## Dependências
 
@@ -104,14 +127,14 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 
 ## Próximos passos recomendados após a unificação
 
-1. Religar o Lobby: LOJA abre a Loja; a aba Oficina abre a Oficina.
+1. Manter o Lobby Altar e ligar os botões existentes: LOJA abre a Loja; a aba Oficina abre a Oficina; os outros painéis entram como overlay.
 2. Ligar os sinais aos managers. Venda de material e quebra esperam API.
 3. Tirar os mocks e validar o Lobby.
 4. Só depois: tema único, ícones e polimento visual.
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
-Ordem de merge final: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 só entra depois do #57. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+Ordem de merge final: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 só entra depois do #57, e o rebase conserva o roteador de `9b5370d`. O #65 pode entrar fora dessa fila. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
 ## Como o usuário pode validar o progresso atual
 
-Abrir os PRs #63, #57, #64, #60, #62, #58, #61 e #59 e olhar as capturas no corpo de cada um. Em cada branch, depois do import headless, rodar o `validate_*.gd` listado no status. No #57, abrir `scenes/lobby/Lobby.tscn`: LOJA abre a Loja original e o altar continua. Os outros painéis novos ainda não estão ligados ao Lobby. Os comandos git da unificação estão na seção D do status.
+Abrir os PRs #63, #57, #64, #60, #62, #58, #61, #59 e #65 e olhar as capturas no corpo de cada um. Em cada branch, depois do import headless, rodar o `validate_*.gd` listado no status. No #57, abrir `scenes/lobby/Lobby.tscn`: o altar e os medalhões AR continuam, LOJA abre a Loja original e HERÓI abre o overlay. Os outros painéis novos ainda não estão ligados ao Lobby. Os comandos git da unificação estão na seção D do status.

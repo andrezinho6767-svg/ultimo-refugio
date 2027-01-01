@@ -2,77 +2,104 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe asteriscos e linhas `Status:`, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 22:06 UTC** (`git fetch --all --prune` + GitHub). #61, #62 e #64 continuam no remoto, nos mesmos heads. Esta passada aplicou as cores no mapa real e alinhou o README.
+- Verificação: **2027-01-01 22:09 UTC** (`git fetch --all --prune` + GitHub). O #57 corrigido continua em `9b5370d`. O #64 continua sujo contra essa correção. Entrou o PR #65 de capturas, branch `cursor/ui-capturas` @ `fb0ddf6`.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
 - Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa. As mudanças de UI entram com asterisco. Nesta passada, cada item numerado recebeu 🟢/🟡/🔴, sem reescrever a descrição do jogo. O caminho pedido `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` não existe; as cores foram aplicadas em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
+## Regra permanente do Lobby
+
+Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobby.tscn`: altar 3D, herói e botões flutuantes estilo AR. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades abrem como overlay com cerca de 30% de transparência (alpha 0.70) por cima desse altar, ligados aos botões que já existem. Um lobby paralelo, uma cena nova de hub ou a troca do visual AR quebram a unificação.
+
 ## Resumo executivo
 
-Estado geral: preparação. O #57 corrigido mantém o Lobby Altar. LOJA volta a abrir a Loja original. A Oficina abre por AbrirOficina e OficinaBtn.
+Estado geral: preparação. O #57 em `9b5370d` mantém o Lobby Altar. LOJA abre a Loja original. A Oficina abre por `AbrirOficina` e `OficinaBtn`. HERÓI abre o overlay do personagem.
 Mapa, seções 1–12: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4). Os 41 itens têm status. Lacunas de cobertura estão listadas na seção B.
-PRs: #57 agora em `9b5370d`, merge limpo, validador 52/0. #60 merge limpo, validador 48/0. #64 ficou atrás do #57 novo e conflita em `CHANGELOG_UI.md`. #17 continua sujo.
+PRs: #57 merge limpo, validador 52/0. #60 merge limpo, validador 48/0. #64 ficou no #57 antigo `6213aa0` e conflita em `CHANGELOG_UI.md`. #65 só traz capturas. #17 continua sujo.
 Validadores reexecutados: #57 52/0, #58 45/0, #59 44 OK, #60 48/0, #61 40/0, #64 39/0. O #62 não repetiu 88/0.
-Riscos principais: rebase do #64, `CHANGELOG_UI.md` add/add, binder em alpha 0.30, e duas regras de gema se o #20 entrar.
-Referências reais: `docs/referencias/p1` a `p8`. `docs/referencias/ui_prints/` não existe.
-Próximo passo: unificação a partir de `32fe830`, merge do #57 corrigido, rebase do #64, depois Loja #60 com a aba Oficina abrindo a Oficina.
+Riscos principais: rebase do #64 sem devolver o roteador antigo, `CHANGELOG_UI.md` add/add, binder em alpha 0.30, e duas regras de gema se o #20 entrar.
+Referências reais: `docs/referencias/p1` a `p8`, mais as capturas do #65 em `docs/referencias/capturas_estado_atual/`. `docs/referencias/ui_prints/` não existe.
+Próximo passo: unificação a partir de `32fe830`, merge do #57 corrigido, rebase do #64 mantendo o roteador de `9b5370d`, depois ligar cada painel aos botões existentes do altar.
 
 ## Pendências críticas
 
-- O #64 está sujo contra o #57 corrigido. Sem rebase, o merge do Herói para em `CHANGELOG_UI.md`.
+- O #64 está sujo contra o #57 corrigido. Sem rebase, o merge do Herói para em `CHANGELOG_UI.md`. O rebase precisa manter o roteador de `9b5370d`. O roteador antigo, ainda presente no #64, religa LOJA à Oficina.
 - `CHANGELOG_UI.md` nasce em várias branches. Cada merge precisa juntar seções, sem substituir o arquivo.
 - O validador do #62 não repetiu 88/0 em árvore limpa. A Forja nova não entra como validada.
 - O #17 continua sujo. Não mesclar antes de ligar a Mochila.
 - O #20 traz graus de gema 1–5, fora do mapa. Não misturar com a regra de 3 graus.
-- Os painéis novos, fora Oficina e Herói do #57, ainda não estão ligados ao Lobby.
+- Os painéis novos, fora Oficina e Herói do #57, ainda não estão ligados aos botões existentes do Lobby Altar.
+- Qualquer frente que crie lobby novo, troque `scenes/lobby/Lobby.tscn` por outra cena de hub ou cubra o altar com uma tela opaca fica fora da unificação.
 - O binder ainda repõe alpha 0.30 na Bag e no `CharacterEquipment`.
 - Venda de material e quebra de item não têm API. Não ligar esses botões ao save.
 
 ## Índice
 
-1. [Resumo executivo](#resumo-executivo)
-2. [Pendências críticas](#pendências-críticas)
-3. [Checklist executável](#checklist-executável-topo)
-4. [Lista priorizada de PRs](#lista-priorizada-de-prs-e-branches)
-5. [Tabela resumida de status](#tabela-resumida-de-status)
-6. [A) Status por branch](#a-status-por-branch)
-7. [Revisão de PRs](#revisão-de-prs)
-8. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
-9. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
-10. [Riscos de conflito](#riscos-de-conflito-entre-branches)
-11. [Riscos restantes e mitigações](#riscos-restantes-e-mitigações)
-12. [D) Plano de consolidação](#d-plano-de-consolidação)
-13. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
-14. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
-15. [G) Integração com systems](#g-pontos-de-integração-com-systems)
-16. [H) Performance de UI](#h-performance-e-organização-de-ui)
-17. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
-18. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
-19. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
-20. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
-21. [Como testar os painéis após a unificação](#como-testar-os-painéis-após-a-unificação)
-22. [Dependências externas](#dependências-externas)
-23. [Próximos passos recomendados após a unificação](#próximos-passos-recomendados-após-a-unificação)
-24. [Como o usuário pode validar o progresso atual](#como-o-usuário-pode-validar-o-progresso-atual)
+1. [Regra permanente do Lobby](#regra-permanente-do-lobby)
+2. [Resumo executivo](#resumo-executivo)
+3. [Pendências críticas](#pendências-críticas)
+4. [Mapeamento botão → painel](#mapeamento-botão--painel)
+5. [Checklist executável](#checklist-executável-topo)
+6. [Lista priorizada de PRs](#lista-priorizada-de-prs-e-branches)
+7. [Tabela resumida de status](#tabela-resumida-de-status)
+8. [A) Status por branch](#a-status-por-branch)
+9. [Revisão de PRs](#revisão-de-prs)
+10. [B) Status no mapa oficial](#b-status-no-mapa-oficial)
+11. [C) Referências, e divergências de caminho e de alpha](#c-inventário-de-referências-para-o-pacote-final)
+12. [Riscos de conflito](#riscos-de-conflito-entre-branches)
+13. [Riscos restantes e mitigações](#riscos-restantes-e-mitigações)
+14. [D) Plano de consolidação](#d-plano-de-consolidação)
+15. [E) Pastas propostas](#e-estrutura-de-pastas-proposta-para-o-projeto-unificado)
+16. [F) Validação headless](#f-checklist-de-validação-pós-merge-godot-headless)
+17. [G) Integração com systems](#g-pontos-de-integração-com-systems)
+18. [H) Performance de UI](#h-performance-e-organização-de-ui)
+19. [I) Branches e PRs antigos](#i-branches-e-prs-antigos)
+20. [J) Como ligar um botão do Lobby](#j-como-ligar-um-botão-do-lobby-a-um-painel)
+21. [K) Recursos visuais prioritários](#k-recursos-visuais-prioritários-que-faltam)
+22. [L) Como continuar depois da unificação](#l-fluxo-para-continuar-depois-da-unificação)
+23. [Como testar os painéis após a unificação](#como-testar-os-painéis-após-a-unificação)
+24. [Dependências externas](#dependências-externas)
+25. [Próximos passos recomendados após a unificação](#próximos-passos-recomendados-após-a-unificação)
+26. [Como o usuário pode validar o progresso atual](#como-o-usuário-pode-validar-o-progresso-atual)
+
+## Mapeamento botão → painel
+
+Lido em `LobbyPainelRouter.ROTAS_UNIFICACAO` no #57 `9b5370d`, e conferido nos nomes reais da base: `NavTab_*` em `ui/nav/top_bar.gd`, `Tab_*` em `ui/lobby/ar_tab_icon.gd`, `NavLutar` e `NavForjar` em `ui/nav/bottom_hud.gd`, `NavAbrirModos` em `ui/nav/nav_boot.gd`, `AbrirOficina` em `ui/forja/altar_panel.gd`, `OficinaBtn` em `ui/bag/bag_overlay_factory.gd`.
+
+O roteador, nesta branch, só liga HERÓI e a Oficina. Os outros botões continuam no fluxo original do altar até a unificação. Nenhum desses destinos cria lobby novo.
+
+| Botão que já existe no Lobby Altar | Hoje, no #57 corrigido | Na unificação |
+|---|---|---|
+| `NavTab_jogar`, `Tab_jogar`, `NavLutar`, `NavAbrirModos` | Modos já existentes (`ui/modos/`) | `modos_jogo_factory.gd` do #59, overlay |
+| `NavTab_heroi`, `Tab_heroi` | Herói (`scenes/ui/Heroi.tscn`) | `HeroPanelFactory` do #64, overlay |
+| `NavTab_itens`, `Tab_mochila` | Mochila já existente (`Bag.tscn`) | `mochila_factory.gd` do #58, overlay |
+| `NavTab_loja`, `Tab_loja` | Loja original | `loja_factory.gd` do #60, overlay |
+| `NavTab_forja`, `Tab_ferreiro`, `NavForjar` | Forja do Altar já existente (Ferreiro / Forja Normal) | `forja_factory.gd` do #62, overlay |
+| `Tab_habilidades` | Habilidades já existentes | `habilidades_factory.gd` do #61, overlay |
+| `AbrirOficina`, `OficinaBtn` | Oficina Pedras/Gemas/Materiais | Manter. A aba Oficina da Loja #60 emite `open_workshop_requested` e chama `open_oficina` |
+| `Tab_forja_espiritual` | Aba Forja Espiritual do altar (mapa §3.8–§3.11) | Continua no altar. Não é o painel do #62 |
+
+A barra superior não tem aba Habilidades. Habilidades abre pelo medalhão AR `Tab_habilidades`. A Forja Espiritual também não entra nas 7 rotas de `ROTAS_UNIFICACAO`.
 
 ## Checklist executável (topo)
 
-Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge.
+Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge. Em nenhum passo se cria ou se substitui o Lobby Altar.
 
-1. [ ] `git fetch --all --prune`. Anotar o SHA. Em 22:05 UTC: #57 `9b5370d`, #58 `85ef2c2`, #59 `8e079ff`, #60 `427eef2`, #61 `438bad8`, #62 `b2e67f2`, #64 `9ccbd80`. O #64 continua empilhado no #57 antigo `6213aa0`.
-2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`.
+1. [ ] `git fetch --all --prune`. Anotar o SHA. Em 22:09 UTC: #57 `9b5370d`, #58 `85ef2c2`, #59 `8e079ff`, #60 `427eef2`, #61 `438bad8`, #62 `b2e67f2`, #64 `9ccbd80`, #65 `fb0ddf6`. O #64 continua empilhado no #57 antigo `6213aa0`.
+2. [ ] Criar a branch de unificação a partir de `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`. A cena do Lobby continua `scenes/lobby/Lobby.tscn`.
 3. [ ] No mapa, manter os asteriscos e as cores já aplicadas. Não reescrever a descrição do jogo.
 4. [ ] Decidir os PRs antigos ainda abertos antes de misturar regra: #17 (slot/ícone, conflito com a base) e #20 (gemas em graus 1–5, fora do mapa). Não fechar nada nesta preparação.
-5. [ ] Merge do #57 corrigido (`9b5370d`). A revalidação deu 52 pass e 0 fail. Renomear o `OficinaPanel` novo se o nome ainda colidir com a Oficina antiga.
-6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`. Os temas próprios das outras frentes saem depois.
-7. [ ] Rebase do #64 no #57 corrigido e merge. O #64 não entra antes do #57. Depois, o roteador troca `Heroi.tscn` por `HeroPanelFactory`. Fica um seletor: `HeroClassSelect`.
-8. [ ] Merge da Loja (#60). LOJA abre a Loja do #60. A aba Oficina emite `open_workshop_requested` e chama `open_oficina`. A Loja original em texto só sai depois dessa troca.
-9. [ ] Merge da Forja (#62). Manter `scenes/forge/Forge.tscn` e `ui/forja/` até a troca. Ligar `action_requested` aos managers da seção G. Corrigir o parse de `class_name` antes de aceitar o validador.
-10. [ ] Merge de Habilidades (#61), Mochila (#58) e Modos (#59), um de cada vez. Juntar `CHANGELOG_UI.md` sem apagar seção.
-11. [ ] Depois de cada merge: import headless, grep de UID e o checklist da seção F.
-12. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
-13. [ ] As cores da seção B já estão no mapa real. Na unificação, só atualizar a cor se o estado mudar.
+5. [ ] Merge do #57 corrigido (`9b5370d`). Conferir que o altar, os medalhões AR e o HUD continuam, e que LOJA abre a Loja original. Renomear o `OficinaPanel` novo se o nome ainda colidir com a Oficina antiga.
+6. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`, alpha 0.70. Os temas próprios das outras frentes saem depois.
+7. [ ] Rebase do #64 no #57 corrigido e merge. O #64 não entra antes do #57. O rebase mantém o roteador de `9b5370d`. Depois, o roteador troca `Heroi.tscn` por `HeroPanelFactory`. Fica um seletor: `HeroClassSelect`.
+8. [ ] Merge da Loja (#60). `NavTab_loja` e `Tab_loja` abrem a Loja do #60 em overlay. A aba Oficina emite `open_workshop_requested` e chama `open_oficina`. A Loja original em texto só sai depois dessa troca.
+9. [ ] Merge da Forja (#62). `NavTab_forja`, `Tab_ferreiro` e `NavForjar` passam a abrir o painel novo em overlay. Manter `scenes/forge/Forge.tscn` e `ui/forja/` até a troca. A aba `forja_espiritual` continua no altar. Ligar `action_requested` aos managers da seção G. Corrigir o parse de `class_name` antes de aceitar o validador.
+10. [ ] Merge de Habilidades (#61), Mochila (#58) e Modos (#59), um de cada vez. Ligar `Tab_habilidades`, `NavTab_itens` / `Tab_mochila` e os botões de JOGAR aos overlays. Juntar `CHANGELOG_UI.md` sem apagar seção.
+11. [ ] O #65 pode entrar a qualquer momento: só imagens, README e o script de captura. Não altera o Lobby.
+12. [ ] Depois de cada merge: import headless, grep de UID e o checklist da seção F. Conferir que `scenes/lobby/Lobby.tscn` continua sendo a cena do altar.
+13. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
+14. [ ] As cores da seção B já estão no mapa real. Na unificação, só atualizar a cor se o estado mudar.
 
 ---
 
@@ -86,15 +113,16 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 1 | #63 | `cursor/ui-status-unificacao` | Só documentação e asteriscos do mapa. Não entra no merge do jogo. |
 | 2 | #17 | `cursor/fix-mochila-icones-37cc` | Aberto e sujo (`mergeable: false`). Decidir antes de ligar a Mochila. Não mesclar no estado atual. |
 | 3 | #20 | `cursor/sistema-gemas-v99-8544` | Agora merge limpo contra a base atual. Ainda traz graus 1–5, fora do mapa. Decidir a regra antes de ligar fusão e encaixe. Não entra na fila de UI. |
-| 4 | #57 | `cursor/ui-paineis-funcionais` @ `9b5370d` | Primeiro merge de UI. Correção publicada: LOJA abre a Loja original; Oficina pelos botões já existentes. Validador 52/0. |
-| 5 | #64 | `cursor/ui-painel-heroi` @ `9ccbd80` | GitHub em 22:05 UTC: `mergeable: false`, `dirty`. Base ainda é o #57 antigo `6213aa0`. Rebase antes do merge. Validador 39/0. |
-| 6 | #60 | `cursor/ui-loja` @ `427eef2` | Merge limpo. Validador 48/0. Entra antes de trocar a Loja original. LOJA abre esta Loja; a aba Oficina chama `open_oficina`. |
-| 7 | #62 | `cursor/ui-forja` @ `b2e67f2` | Merge limpo. Painel isolado. A Forja antiga continua até a troca. O validador não repetiu 88/0 em árvore limpa. |
+| 4 | #57 | `cursor/ui-paineis-funcionais` @ `9b5370d` | Primeiro merge de UI. Mantém o Lobby Altar. LOJA abre a Loja original. Oficina pelos botões já existentes. HERÓI abre overlay. Validador 52/0. |
+| 5 | #64 | `cursor/ui-painel-heroi` @ `9ccbd80` | GitHub em 22:09 UTC: `mergeable: false`, `dirty`. Base ainda é o #57 antigo `6213aa0`. Rebase antes do merge, mantendo o roteador corrigido. Validador 39/0. |
+| 6 | #60 | `cursor/ui-loja` @ `427eef2` | Merge limpo. Validador 48/0. Entra antes de trocar a Loja original. LOJA abre esta Loja em overlay; a aba Oficina chama `open_oficina`. |
+| 7 | #62 | `cursor/ui-forja` @ `b2e67f2` | Merge limpo. Painel isolado da Forja Normal. A Forja antiga continua até a troca. A Forja Espiritual do altar não é este painel. O validador não repetiu 88/0 em árvore limpa. |
 | 8 | #58 | `cursor/ui-mochila` @ `85ef2c2` | Merge limpo. Validador isolado 45/0. ITENS ainda abre `Bag.tscn`. |
 | 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Validador 40 pass e 0 fail. Não liga o Lobby. |
 | 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
+| — | #65 | `cursor/ui-capturas` @ `fb0ddf6` | Só capturas. Merge limpo contra a base. Pode entrar fora da fila dos painéis. Não altera o Lobby. |
 
-Ordem de merge final das 7 frentes, todas com PR: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 não entra antes do #57. Depois: religar Lobby, HERÓI passa a abrir `HeroPanel` do #64, unificar o seletor de classe, tema em 0.70 e validar. As cores já estão no mapa.
+Ordem de merge final das 7 frentes, todas com PR: #57, rebase e merge do #64, #60, #62, #58, #61, #59. O #64 não entra antes do #57. O #65 não entra nessa fila. Depois de cada merge de painel: ligar o botão existente do altar ao overlay, sem criar lobby. HERÓI passa a abrir `HeroPanel` do #64, unificar o seletor de classe, tema em 0.70 e validar. As cores já estão no mapa.
 
 ---
 
@@ -115,7 +143,7 @@ Estimativa. As horas somam as linhas da seção B. A Mochila nova do #58 entra c
 | Passe | 🔴 | 16 h | base |
 | Drops | 🔴 | 16 h | base |
 | Economia | 🟡 | 6 h | base |
-| Lobby | 🟡 | 6 h | base; `cursor/ui-paineis-funcionais` |
+| Lobby | 🟡 | 6 h | base; `cursor/ui-paineis-funcionais`. O altar permanece; os painéis entram como overlay |
 | Oficina de compra | 🟡 | dentro de Economia e Lobby | `cursor/ui-paineis-funcionais` |
 | Herói | 🟡 | dentro de Personagem e Equipamento | `cursor/ui-painel-heroi` |
 | Mochila | 🟡 | quebra 16 h, à parte do compose | `cursor/ui-mochila` |
@@ -128,7 +156,7 @@ Soma das 41 linhas do mapa: **365 h**, estimativa.
 
 ## A) Status por branch
 
-Fetch em 2027-01-01 22:05 UTC. As 7 branches de UI estão no remoto: #57 a #61, `cursor/ui-painel-heroi` (#64) e `cursor/ui-forja` (#62). O #57 está em `9b5370d`. O validador do #64 deu 39/0.
+Fetch em 2027-01-01 22:09 UTC. As 7 branches de UI estão no remoto: #57 a #61, `cursor/ui-painel-heroi` (#64) e `cursor/ui-forja` (#62). O #57 está em `9b5370d`. O validador do #64 deu 39/0. A branch `cursor/ui-capturas` (#65) também está no remoto e não é frente de painel.
 
 | # | Branch | Remoto | Último commit inspecionado | PR |
 |---|---|---|---|---|
@@ -142,7 +170,7 @@ Fetch em 2027-01-01 22:05 UTC. As 7 branches de UI estão no remoto: #57 a #61, 
 
 ### 1. `cursor/ui-paineis-funcionais` — PR #57, correção publicada em `9b5370d`
 
-Correção lida em 22:04 UTC. O head passou de `6213aa0` para `9b5370d` (“Corrigir o Lobby Altar e o mapeamento dos botões”). O Lobby continua `scenes/lobby/Lobby.tscn`. Não há lobby novo. **LOJA** voltou a abrir a Loja original. A Oficina abre por `AbrirOficina` e `OficinaBtn`. HERÓI abre o overlay do personagem. A revalidação deu **52 pass, 0 fail**. O texto abaixo descreve a primeira entrega e fica como histórico; o estado atual é esta correção.
+Correção relida em 22:09 UTC. O head continua `9b5370d` (“Corrigir o Lobby Altar e o mapeamento dos botões”). A primeira entrega, `6213aa0`, desviou o Lobby Altar: religou LOJA à Oficina e reescreveu cliques da barra e dos medalhões. A correção desfaz isso. O Lobby continua `scenes/lobby/Lobby.tscn`. O diff de `Lobby.tscn` contra a base só acrescenta o nó `LobbyPainelRouter`. Não há lobby novo nem lobby paralelo. **LOJA** abre a Loja original. A Oficina abre por `AbrirOficina` e `OficinaBtn`. HERÓI abre o overlay do personagem, alpha 0.70, por cima do altar. O mapa das 7 frentes está em `LobbyPainelRouter.ROTAS_UNIFICACAO`. A revalidação anterior deu **52 pass, 0 fail**. O texto abaixo descreve a primeira entrega e fica como histórico; o estado atual é esta correção.
 
 Releitura anterior, head `6213aa0`: Diff contra a base: 19 arquivos, +1463 / −1.
 
@@ -181,12 +209,12 @@ O validador **não clica** em `NavTab_loja` nem em `NavTab_heroi`: chama `router
 
 **Pontos do #57 para a unificação, relidos no PR e no diff:**
 
-- Histórico da primeira entrega: LOJA abria a Oficina. A correção `9b5370d` devolveu LOJA à Loja original. Na unificação, a aba Oficina do #60 chama `open_oficina`.
+- Histórico da primeira entrega: LOJA abria a Oficina e o clique do altar foi reescrito. A correção `9b5370d` manteve o Lobby Altar e devolveu LOJA à Loja original. Na unificação, a aba Oficina do #60 chama `open_oficina`. Os outros painéis entram pelos botões da tabela de mapeamento, sempre como overlay.
 - Tema compartilhado candidato: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`, alpha 0.70. O #64 do Herói já reutiliza esse par. A Forja e a Loja criaram temas próprios.
 - `scenes/ui/validate_oficina_heroi.gd` e `scenes/ui/capture_oficina_heroi.gd` ficaram em `scenes/ui/`. Podem ir para uma pasta de ferramentas na unificação. O capture precisa de display.
 - Pendências de economia, lidas no código e no `CHANGELOG_UI.md` do #57: Pedras +6 a +12 e gemas sem oferta no `EconomyManager` (`shop_id` vazio); venda de materiais sem API — o botão Vender só informa a pendência e não altera o save.
 
-**Riscos de conflito:** ver seção própria. Os principais são `CHANGELOG_UI.md`, tema 0.30 vs 0.70, nome `OficinaPanel` duplicado, e LOJA deixando de abrir a loja em texto de `lobby_tabs.gd`.
+**Riscos de conflito:** ver seção própria. Os principais são `CHANGELOG_UI.md`, tema 0.30 vs 0.70, nome `OficinaPanel` duplicado, e o rebase do #64 devolver o roteador antigo, que religa LOJA à Oficina.
 
 ### 4. `cursor/ui-mochila` — PR #58, estrutura isolada, sem Lobby
 
@@ -257,7 +285,7 @@ Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de confl
 | `cursor/ui-modos-jogo` | `ui/modos/modos_panel.gd` já abre pelo botão Modos / aba JOGAR. Campanha e Sobrevivência caem em `scenes/combat/Combat.tscn`. | Torre, Titã, Arena, Arena Espiritual, Ascensão e Mundo Aberto: `cena_do_modo` devolve vazio e o botão mostra **Em breve**. Não há cenas `scenes/torre`, `arena`, `titan`, `ascensao`, `mundo`. |
 | `cursor/ui-mochila` | `ui/bag/bag_overlay_factory.gd` abre `scenes/ui/Bag.tscn`. `BagUI.gd` tem grade, filtros, equipar, vender, usar. | Ver a seção própria do #58 abaixo. O painel novo não substitui `Bag.tscn` nesta branch. PR #17 continua aberto e em conflito com a base. |
 | `cursor/ui-forja` | Ver seção própria acima. A Forja antiga continua na base e na branch. | Painel novo é visual e isolado. |
-| `cursor/ui-loja` | Aba `loja` de `lobby_tabs.gd` monta texto e abre `scenes/ui/Shop.tscn`. | PR #60: abas Mercado, Oficina, Loteria e Moedas. A aba Oficina só emite `open_workshop_requested`. Não liga o Lobby. Conflito de produto com o #57, que faz LOJA abrir a Oficina direto. |
+| `cursor/ui-loja` | Aba `loja` de `lobby_tabs.gd` monta texto e abre `scenes/ui/Shop.tscn`. | PR #60: abas Mercado, Oficina, Loteria e Moedas. A aba Oficina só emite `open_workshop_requested`. Não liga o Lobby. O #57 corrigido deixa LOJA na Loja original. Na unificação, LOJA abre a Loja do #60 e a aba Oficina chama `open_oficina`. |
 | `cursor/ui-habilidades` | `ui/skills/skills_panel.gd` lista 4 slots, níveis 0–3, seleção incluindo Monge em `skills_v99.gd`. `SkillSystem.upgrade` delega a `HabilidadesManager.upar`. | Ver a seção própria do #61 abaixo. O painel novo não substitui `ui/skills/`. |
 
 ### 3. `cursor/ui-modos-jogo` — PR #59, estrutura isolada, sem Lobby
@@ -300,9 +328,9 @@ Commit `427eef2f9fa7f63b60edbfd2ae8dfc5eaa97075a`. Diff contra a base: 21 arquiv
 
 ### 2. `cursor/ui-painel-heroi` — PR #64, último painel, base no #57
 
-Head `9ccbd80`. Base do PR: `cursor/ui-paineis-funcionais`, não a base geral. O merge-base ainda é `6213aa0`, anterior à correção `9b5370d`. GitHub: `mergeable: false`, `dirty`. **O #64 só entra depois do #57**, e só depois do rebase.
+Head `9ccbd80`. Base do PR: `cursor/ui-paineis-funcionais`, não a base geral. O merge-base ainda é `6213aa0`, anterior à correção `9b5370d`. GitHub em 22:09 UTC: `mergeable: false`, `dirty`. **O #64 só entra depois do #57**, e só depois do rebase.
 
-Diff contra o #57: 27 arquivos, +1585. Não altera `Lobby.tscn` nem o roteador.
+O #64 não editou `Lobby.tscn` nem `LobbyPainelRouter.gd` depois de `6213aa0`. O conflito de merge com o #57 corrigido, visto em `git merge-tree`, fica em `CHANGELOG_UI.md`. Mesmo assim o rebase precisa conservar o roteador de `9b5370d`. O arquivo que o #64 ainda carrega é o roteador antigo: `BOTOES_OFICINA` aponta para `NavTab_loja` e `Tab_loja`. Se esse arquivo voltar, LOJA deixa de abrir a Loja e o altar perde o mapeamento corrigido.
 
 - Reutiliza `scripts/ui/PainelTema.gd` e `themes/painel_overlay.tres`, alpha 0.70. Não cria tema próprio.
 - Painel novo: `scenes/ui/HeroPanel.tscn`, `scripts/ui/HeroPanel.gd`, `HeroPanelFactory.open_overlay`.
@@ -334,11 +362,11 @@ func open_heroi() -> Control:
 
 Revisão só documental. Nada foi comentado nem aprovado no GitHub.
 
-PRs abertos em 2027-01-01 22:01 UTC (11):
+PRs abertos em 2027-01-01 22:09 UTC (12):
 
 | PR | Base | Head | Papel |
 |---|---|---|---|
-| [#57](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/57) | integração | `cursor/ui-paineis-funcionais` | Oficina e ligação LOJA/HERÓI |
+| [#57](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/57) | integração | `cursor/ui-paineis-funcionais` | Overlay de Oficina e Herói sobre o Lobby Altar. LOJA permanece na Loja original |
 | [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) | integração | `cursor/ui-mochila` | Mochila isolada; diff revisado nesta rodada |
 | [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) | integração | `cursor/ui-modos-jogo` | Modos isolados; diff revisado; validador 44 OK e 0 fail |
 | [#60](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/60) | integração | `cursor/ui-loja` | Loja; aba Oficina é atalho |
@@ -349,6 +377,7 @@ PRs abertos em 2027-01-01 22:01 UTC (11):
 | [#16](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/16) | `main` | integração | base da unificação |
 | [#17](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/17) | integração (SHA antigo `d6567e3`) | `cursor/fix-mochila-icones-37cc` | conflito com a base atual |
 | [#20](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/20) | integração (SHA antigo `d6567e3`) | `cursor/sistema-gemas-v99-8544` | lógica de gemas |
+| [#65](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/65) | integração | `cursor/ui-capturas` | capturas do estado atual sobre o Lobby Altar; merge limpo |
 
 ### PR #57 — Painéis funcionais
 
@@ -359,10 +388,9 @@ PRs abertos em 2027-01-01 22:01 UTC (11):
 **Qualidade verificada.**
 
 - Parse headless dos 4 scripts novos: exit 0.
-- Validação reexecutada: **57 pass, 1 fail**. O fail é o alpha do Herói (0.30). O texto do PR (58/0) está desatualizado em relação a esta execução.
-- O teste não clica nos botões; só confere que `NavTab_loja` e `NavTab_heroi` existem e depois chama o roteador.
-- O teste não cobre ESC, apesar do CHANGELOG dizer que ESC fecha.
-- `_process` do roteador religa botões por 24 frames e desconecta handlers anteriores. Isso compete com `ui/nav/nav_boot.gd` e `ui/nav/top_bar.gd`.
+- Validação da primeira entrega, head `6213aa0`: **57 pass, 1 fail**. O fail era o alpha do Herói (0.30). A correção `9b5370d` mediu **52 pass, 0 fail** nesta máquina.
+- O validador corrigido carrega `Lobby.tscn`, confere `LobbyTabs` e a barra superior, emite o clique de HERÓI e de `AbrirOficina`, e confere que LOJA continua no fluxo da Loja. A medição anterior desta branch, 52/0, foi feita nesse head.
+- `_process` do roteador religa os botões e troca a Oficina antiga pela nova quando o script é `oficina_panel.gd`. Isso compete com o fluxo original do altar e precisa continuar sem criar outra cena de lobby.
 - `HeroiPanel._process` reaplica estilo todo frame para vencer o binder. Frágil.
 - `Oficina.tscn` e `Heroi.tscn` são cascas: o layout inteiro nasce no script.
 
@@ -373,7 +401,7 @@ PRs abertos em 2027-01-01 22:01 UTC (11):
 - Tema novo `themes/painel_overlay.tres` + `PainelTema.gd` duplica `ui/theme/panel_theme.gd` e `themes/main_theme.tres`. Alphas diferentes: 0.70 contra 0.30.
 - Herói novo só reempacota `CharacterEquipment`, que a aba Herói de `lobby_tabs.gd` já abre.
 
-**Comportamento de produto.** LOJA passa a abrir a Oficina de Pedras/Gemas/Materiais, no lugar da loja antiga em texto. Na base, `nav_boot.gd` mapeia `loja` → aba `loja`. Depois do #57 esse caminho deixa de ser o do botão LOJA. O PR #60 espera que a aba Oficina da Loja seja só um atalho. Os dois desenhos não podem valer ao mesmo tempo sem uma rota explícita.
+**Comportamento de produto, estado atual `9b5370d`.** O Lobby Altar permanece. LOJA abre a Loja original. HERÓI abre o overlay do personagem. A Oficina abre por `AbrirOficina` e `OficinaBtn`. A primeira entrega fazia LOJA abrir a Oficina; isso ficou só como histórico. Na unificação, LOJA abre a Loja do #60 e a aba Oficina chama `open_oficina`. O roteador não cria lobby novo.
 
 **Pendências de economia do #57.** Pedras +6 a +12 sem `shop_id`; gemas sem oferta de compra no `EconomyManager`; venda sem API.
 
@@ -494,6 +522,8 @@ Lógica 🟢 no manager: `SetManager.melhor_combinacao` e limiares 3/5/8. O pró
 
 Lógica 🟢: `ForgeManager.refine` / `forge` sem falha; `data/materials.json` tem `PEDRA_CUSTO` e `PEDRA_FUSAO` iguais ao mapa; `fuse_stones` usa a razão. UI 🟡: altar `ui/forja/altar_panel.gd` chama forja; a referência `p7` (roda) não está reproduzida no altar lido. A branch `cursor/ui-forja` (PR #62) acrescenta um painel visual com as cinco seções, ainda sem chamar os managers. A Forja antiga continua. Compra +6..+12 ausente no catálogo da loja (CHANGELOG do #57).
 
+Nome real: **Forja Normal (+1 a +12)**, rótulo de `scripts/ui/ForgeUI.gd`. É o par da Forja Espiritual. Não existe tela chamada “Forja Anorma”. A captura `docs/referencias/capturas_estado_atual/forja_anorma.png` do #65 mostra o painel do #62 na seção Aprimorar (+), com o altar atrás. No Lobby, FORJA / `Tab_ferreiro` / `NavForjar` abrem hoje o altar do Ferreiro. Na unificação esses botões abrem o overlay do #62, sem trocar o lobby.
+
 #### 3.2 Pedra Encaixada — 🟡
 
 Lógica 🟢: `polish_pd` com `PD_BONUS` e `PD_CHANCE` do mapa, pedra gasta na falha. UI 🟡: a Oficina antiga lista a ação `pd`; o painel novo do #57 não é essa tela. Origem: base.
@@ -521,6 +551,8 @@ Lógica 🟡: `ForgeManager.upgrade_quality` cobra Jade `5×(N+1)` e fragmentos 
 #### 3.8 Refino (Forja Espiritual) — 🟡
 
 Lógica 🟡: `forge_spiritual` sobe até 20 com fragmentos `1+floor(q/4)` e ouro `100×(q+1)`. Constantes legadas `SPIRIT_MAX := 10` e `REFINE_BONUS := 0.12` ainda estão no mesmo arquivo. `RefinoManager` é uma segunda API, chance 1.0. UI 🟡. Origem: base.
+
+A Forja Espiritual do mapa (§3.8–§3.11, roda Compose / Evolução / Refino) corresponde à aba `forja_espiritual` do Lobby Altar, medalhão `Tab_forja_espiritual`. A captura `forja_espiritual.png` do #65 mostra essa aba em texto, com o altar atrás. O painel do #62 tem uma seção Refino, e não substitui essa aba. `ForgeUI.gd` também rotula “Forja Espiritual (+13 a +20)”.
 
 #### 3.9 Evolução por Estrelas — 🔴
 
@@ -628,7 +660,7 @@ Lógica 🟢: `EconomyManager` autoload; ouro, cristais, jade, PB, pontos, fragm
 
 ### 12. LOBBY / NAVEGAÇÃO — 🟡
 
-A base tem 15 abas em `lobby_tab_catalog.gd` e barra superior JOGAR / HERÓI / ITENS / LOJA / FORJA / JORNADA / PRÊMIOS (`ui/nav/top_bar.gd`). Isso não é o dock “Início · Torre · Set · Ferreiro · Mais” da seção 12; é a navegação posterior das referências. A correção do #57 mantém o Lobby Altar: LOJA abre a Loja original e HERÓI abre o overlay do personagem. Ferreiro abre o altar; Forja Espiritual ainda é texto + botão da Oficina antiga. Origem: base + #57.
+A base tem 15 abas em `lobby_tab_catalog.gd` e barra superior JOGAR / HERÓI / ITENS / LOJA / FORJA / JORNADA / PRÊMIOS (`ui/nav/top_bar.gd`). Isso não é o dock “Início · Torre · Set · Ferreiro · Mais” da seção 12; é a navegação posterior das referências. O único lobby jogável é `scenes/lobby/Lobby.tscn`. A correção do #57 mantém esse altar: LOJA abre a Loja original, HERÓI abre o overlay do personagem, e a Oficina abre por `AbrirOficina` e `OficinaBtn`. Ferreiro abre o altar da Forja Normal. Forja Espiritual continua a aba `forja_espiritual`. Os outros painéis novos ainda não estão ligados. O mapeamento completo está no topo deste arquivo. Origem: base + #57 `9b5370d`.
 
 ### 13. CHECKLIST DE PORTAÇÃO 1:1
 
@@ -706,7 +738,7 @@ Itens que a base ou o #57 têm e que a estrutura do mapa não nomeia como seçã
 | Oficina | 🟡 duas telas com o mesmo nome de nó | 🟡 compra parcial no #57 | 🟡 | base + #57 |
 | Herói | 🟡 `CharacterEquipment`; alpha 0.30 no #57 | 🟡 classe gravada no save | 🟡 | base + #57 |
 | Mochila | 🟡 Bag antiga no Lobby; painel novo do #58 isolado, 45/0, alpha 0.70 | 🟡 inventário; quebra ausente | 🟡 | base + #58 |
-| Loja | 🟡 #57 faz LOJA abrir a Oficina; #60 tem Loja isolada com aba Oficina de atalho | 🟢 `buy_shop_item` | 🟡 | base + #57 + #60 |
+| Loja | 🟡 #57 corrigido deixa LOJA na Loja original; #60 tem Loja isolada com aba Oficina de atalho | 🟢 `buy_shop_item` | 🟡 | base + #57 + #60 |
 | Habilidades | 🟡 painel antigo no Lobby; painel novo do #61 isolado, 40/0 | 🟡 manager; compile falhou na worktree limpa | 🟡 | base + #61 |
 | Modos | 🟡 painel antigo no Lobby; painel novo do #59 isolado, 44 OK e 0 fail | 🟡 `ModeManager` + energia | 🟡 | base + #59 |
 | Economia | 🟡 aba em texto | 🟢 `EconomyManager` | 🟡 | base |
@@ -808,7 +840,7 @@ Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compos
 
 ## C) Inventário de referências para o pacote final
 
-Reconferido em 22:01 UTC com `git ls-tree` na base, nas 7 branches de UI e nesta branch. As 9 refs têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
+Reconferido em 22:09 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches de UI e nesta branch. As capturas do #65 estão só em `cursor/ui-capturas` e ainda não estão na base nem nesta branch. As 9 refs têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -820,6 +852,12 @@ Reconferido em 22:01 UTC com `git ls-tree` na base, nas 7 branches de UI e nesta
 | `docs/referencias/p6_itens_meuset_equipamentos.png` | Meu Set com faixa Equipamentos aberta | Mochila, Herói | presente |
 | `docs/referencias/p7_forja_espiritual.png` | FORJA → Forja Espiritual: Compose, Evolução, Refino | Forja | presente |
 | `docs/referencias/p8_jogar_modos.png` | JOGAR: Campanha, Titã, Mundo Aberto, Ascensão, Sobrevivência, Arena, Arena Espiritual, cenários | Modos | presente |
+| `docs/referencias/capturas_estado_atual/lobby_altar.png` | Lobby Altar sozinho, medalhões AR e HUD. PR #65 | Lobby | presente só na branch `cursor/ui-capturas` |
+| `docs/referencias/capturas_estado_atual/mochila_inventario.png` | Mochila do #58 sobre o altar, Luvas dos Imortais +20 | Mochila | presente só no #65 |
+| `docs/referencias/capturas_estado_atual/heroi_stats.png` | Painel Herói do #64 sobre o altar | Herói | presente só no #65 |
+| `docs/referencias/capturas_estado_atual/loja.png` | Loja do #60 sobre o altar, abas Mercado / Oficina / Loteria / Moedas | Loja | presente só no #65 |
+| `docs/referencias/capturas_estado_atual/forja_espiritual.png` | Aba Forja Espiritual do altar, texto de Refino, Evolução e Compose | Forja Espiritual | presente só no #65. Não é o painel #62 |
+| `docs/referencias/capturas_estado_atual/forja_anorma.png` | Nome do arquivo enganoso. A imagem mostra o painel #62, seção Aprimorar, Forja Normal +1 a +12 | Forja Normal | presente só no #65 |
 | `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | Mapa oficial escrito: regras, pedras, gemas, materiais | todos | presente na base e nas 7 branches de UI |
 | `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | caminho citado em pedido anterior | todos | **ausente** em todas as refs conferidas; não criar agora |
 | `docs/referencias/ui_prints/` | pasta citada no pedido, no changelog da Mochila e no do Herói | prints | **ausente** em 22:01 UTC nas 9 refs. O lugar esperado, se um dia existir, é esse caminho. Os prints reais estão um nível acima, em `docs/referencias/p1`…`p8` |
@@ -890,13 +928,14 @@ Divergências a registrar:
 
 1. **`CHANGELOG_UI.md`.** A base não tem o arquivo. #57, #60 e #62 criam o arquivo inteiro: conflito add/add. O #64 já acrescenta uma seção em cima do #57. Resolução: um arquivo com uma seção por frente.
 2. **Tema / StyleBox.** Base: `ui/theme/panel_theme.gd` com alpha 0.30. Os painéis novos usam 0.70, cada um com tema próprio: #57 `painel_overlay.tres`, #58 `mochila_theme.tres`, #59 `modos_jogo_theme.tres`, #60 `loja_mercado_theme.tres`, #61 `habilidades_panel.tres`, #62 `forja_panel_theme.tres`. O candidato a tema único continua sendo o par do #57. O binder visual reaplica 0.30 na Bag antiga e no `CharacterEquipment`.
-3. **Botões do Lobby.** A correção do #57 (`9b5370d`) devolveu LOJA à Loja original. O #60 não liga o Lobby e trata a aba Oficina como atalho `open_workshop_requested`. Na unificação, LOJA abre a Loja do #60; a aba Oficina chama `open_oficina`. FORJA ainda abre o altar antigo; o painel do #62 não está ligado.
+3. **Botões do Lobby Altar.** A correção do #57 (`9b5370d`) manteve o altar e devolveu LOJA à Loja original. O #60 não liga o Lobby e trata a aba Oficina como atalho `open_workshop_requested`. Na unificação, os botões da tabela de mapeamento abrem os overlays. LOJA abre a Loja do #60; a aba Oficina chama `open_oficina`. FORJA ainda abre o altar antigo; o painel do #62 não está ligado. A aba Forja Espiritual continua no altar.
 4. **Nome `OficinaPanel`.** Base e #57 usam o mesmo nome para telas diferentes. O roteador do #57 apaga o outro. Resolução: nomes distintos (`OficinaCompraPanel` vs `OficinaOperacoesPanel`) antes do merge das outras frentes.
-5. **Duas seleções de classe.** Herói (`character_equipment.gd`, JSON com Monk) e Habilidades (`skills_v99.gd` com Monk; manager sem Monk). Resolução: um componente, uma lista de classes.
-6. **Gemas da Oficina vs Gemas da Forja.** #57 funde e mostra estoque. Forja encaixa e abre soquete. PR #20 traz `GemaManager` com graus 1–5. Resolução: uma API de fusão e uma de encaixe; não ativar as duas tabelas.
-7. **`Lobby.tscn`.** Só o #57 adicionou o nó do roteador. Branches futuras que editem a mesma cena conflitam. Resolução: o roteador fica; as outras frentes só registram painéis nele.
-8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. O #58 não edita esses arquivos. O cruzamento do #58 com o Lobby é futuro: `lobby_tabs.gd` ainda aponta a aba `mochila` para `bag_overlay_factory.gd` e `Bag.tscn`.
-9. **UID do Godot.** Ver o bloco de UID no plano. Na varredura de 21:49 UTC, nenhum `uid://` novo das 7 branches apontava para dois caminhos diferentes. O risco aparece ao mover arquivo, ao repetir `.uid` e ao cache `.godot/` versionado.
+5. **Lobby paralelo.** A regra permanente proíbe criar ou substituir o lobby. O #57 corrigido só acrescenta `LobbyPainelRouter` em `scenes/lobby/Lobby.tscn`. O #64 não editou essa cena. As outras frentes de painel também não. Qualquer merge que troque a cena do hub, esconda os medalhões AR ou abra o painel como cena cheia sai do plano.
+6. **Duas seleções de classe.** Herói (`character_equipment.gd`, JSON com Monk) e Habilidades (`skills_v99.gd` com Monk; manager sem Monk). Resolução: um componente, uma lista de classes.
+7. **Gemas da Oficina vs Gemas da Forja.** #57 funde e mostra estoque. Forja encaixa e abre soquete. PR #20 traz `GemaManager` com graus 1–5. Resolução: uma API de fusão e uma de encaixe; não ativar as duas tabelas.
+8. **`Lobby.tscn`.** Só o #57 adicionou o nó do roteador. Branches futuras que editem a mesma cena conflitam. Resolução: o roteador fica; as outras frentes só registram painéis nele. A cena do altar não é substituída.
+9. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. O #58 não edita esses arquivos. O cruzamento do #58 com o Lobby é futuro: `lobby_tabs.gd` ainda aponta a aba `mochila` para `bag_overlay_factory.gd` e `Bag.tscn`.
+10. **UID do Godot.** Ver o bloco de UID no plano. Na varredura de 21:49 UTC, nenhum `uid://` novo das 7 branches apontava para dois caminhos diferentes. O risco aparece ao mover arquivo, ao repetir `.uid` e ao cache `.godot/` versionado.
 
 ---
 
@@ -907,7 +946,8 @@ Probabilidade e impacto são leitura do estado atual, não medição de produç�
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
 | `CHANGELOG_UI.md` nasce em várias branches | alta | médio | No primeiro merge, ficar com o arquivo do #57 e acrescentar uma seção por frente. Não aceitar o arquivo inteiro da branch seguinte. |
-| #64 ficou no #57 antigo e o #60 ainda não está no Lobby | alta | alto | Rebase do #64 no `9b5370d`. Depois do #60, LOJA abre a Loja nova e a aba Oficina chama `open_oficina`. |
+| #64 ficou no #57 antigo e ainda carrega o roteador que religa LOJA à Oficina | alta | alto | Rebase do #64 no `9b5370d`, conservando o roteador corrigido. Depois do #60, LOJA abre a Loja nova e a aba Oficina chama `open_oficina`. |
+| Uma frente criar lobby novo ou trocar o altar | média | alto | Recusar o merge. O hub continua `scenes/lobby/Lobby.tscn`. Os painéis entram só como overlay nos botões existentes. |
 | Binder repõe alpha 0.30 | alta | médio | Um tema só, `painel_overlay.tres` em 0.70. O binder deixa de repintar o painel aberto. Revalidar o Herói. |
 | Nome `OficinaPanel` duplicado | alta | alto | Renomear o painel de compra do #57 antes dos outros merges. |
 | #17 sujo em `BagUI.gd` e `ForgePanel.gd` | alta | médio | Não mesclar o #17. Rebase e nova decisão antes de trocar `Bag.tscn`. |
@@ -927,19 +967,21 @@ O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` 
 
 Ordem segura, passo a passo:
 
-1. **Congelar SHAs.** Fetch em 22:05 UTC. Anotar: #57 `9b5370d`, #64 `9ccbd80`, #60 `427eef2`, #62 `b2e67f2`, #58 `85ef2c2`, #61 `438bad8`, #59 `8e079ff`.
-2. **Mapa.** As cores já estão aplicadas. Durante os merges, acrescentar asterisco quando uma frente publicar mudança nova e atualizar a linha `Status:` se o estado mudar. Não reescrever regras, pedras, gemas ou materiais.
-3. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
-4. **Merge #57.** Resolver `Lobby.tscn` mantendo o roteador. Renomear o `OficinaPanel` novo. Não apagar `ui/oficina/` nem a aba loja em texto até existir rota de Mercado.
-5. **`CHANGELOG_UI.md`.** Manter o arquivo do #57 e acrescentar seções. Não substituir o arquivo inteiro.
-6. **Herói (`cursor/ui-painel-heroi`).** Se a branch trouxer outra ficha, ficar com uma só. O wrapper do #57 pode permanecer como casca se a ficha continuar sendo `CharacterEquipment`. Uma seleção de classe.
-7. **Habilidades.** Ligar o painel ao mesmo seletor de classe. Decidir Monk: dados e UI já mostram; `HabilidadesManager` recusa. Não criar segundo seletor.
-8. **Mochila.** Não mesclar o PR #17 sem resolver `BagUI.gd` / `ForgePanel.gd`. Quebrar continua pendência de sistema se a branch só fizer placeholder.
-9. **Forja (#62).** Manter a Forja antiga até a troca. Ligar `action_requested` a ForgeSys, BencaoManager, QualidadeManager e RefinoManager. Unificar `themes/forja_panel_theme.tres` no tema compartilhado. Gemas desta Forja encaixam; gemas da Oficina compram ou fundem. Corrigir o parse de `class_name` em árvore limpa antes de aceitar o validador.
-10. **Loja (#60).** A correção do #57 já devolveu LOJA à Loja original. Na unificação, LOJA abre a Loja do #60. A aba Oficina dispara `open_oficina`.
-11. **Modos.** Manter Em breve onde não há cena. Não inventar cena de Titã, Arena, Torre, Ascensão ou Mundo Aberto no merge de UI.
-12. **PRs laterais #17 e #20.** Fora da fila das 7 frentes. #17 só depois de rebase na base atual. #20 só depois de decidir se a regra de gema é a do mapa (3 graus) ou a do PR (5 graus).
-13. **UID, em cada merge e depois de cada mudança de pasta.**
+1. **Congelar SHAs.** Fetch em 22:09 UTC. Anotar: #57 `9b5370d`, #64 `9ccbd80`, #60 `427eef2`, #62 `b2e67f2`, #58 `85ef2c2`, #61 `438bad8`, #59 `8e079ff`, #65 `fb0ddf6`.
+2. **Lobby.** A cena continua `scenes/lobby/Lobby.tscn`. Não criar lobby novo e não substituir o altar. Cada painel abre como overlay alpha 0.70 pelos botões da tabela de mapeamento.
+3. **Mapa.** As cores já estão aplicadas. Durante os merges, acrescentar asterisco quando uma frente publicar mudança nova e atualizar a linha `Status:` se o estado mudar. Não reescrever regras, pedras, gemas ou materiais.
+4. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
+5. **Merge #57.** Resolver `Lobby.tscn` mantendo o altar e o roteador de `9b5370d`. Conferir LOJA na Loja original, HERÓI em overlay e Oficina em `AbrirOficina` / `OficinaBtn`. Renomear o `OficinaPanel` novo. Não apagar `ui/oficina/` nem a aba loja em texto até existir rota de Mercado.
+6. **`CHANGELOG_UI.md`.** Manter o arquivo do #57 e acrescentar seções. Não substituir o arquivo inteiro.
+7. **Herói (`cursor/ui-painel-heroi`).** Rebase no #57 corrigido, conservando o roteador de `9b5370d`. Se a branch trouxer outra ficha, ficar com uma só. O botão HERÓI passa a abrir `HeroPanelFactory` em overlay. Uma seleção de classe.
+8. **Habilidades.** Ligar `Tab_habilidades` ao overlay. Ligar o painel ao mesmo seletor de classe. Decidir Monk: dados e UI já mostram; `HabilidadesManager` recusa. Não criar segundo seletor.
+9. **Mochila.** Ligar `NavTab_itens` e `Tab_mochila` ao overlay. Não mesclar o PR #17 sem resolver `BagUI.gd` / `ForgePanel.gd`. Quebrar continua pendência de sistema se a branch só fizer placeholder.
+10. **Forja (#62).** Ligar `NavTab_forja`, `Tab_ferreiro` e `NavForjar` ao overlay da Forja Normal. Manter a Forja antiga até a troca. A aba `forja_espiritual` continua no altar e não vira o painel do #62. Ligar `action_requested` a ForgeSys, BencaoManager, QualidadeManager e RefinoManager. Unificar `themes/forja_panel_theme.tres` no tema compartilhado. Gemas desta Forja encaixam; gemas da Oficina compram ou fundem. Corrigir o parse de `class_name` em árvore limpa antes de aceitar o validador.
+11. **Loja (#60).** A correção do #57 já devolveu LOJA à Loja original. Na unificação, `NavTab_loja` e `Tab_loja` abrem a Loja do #60 em overlay. A aba Oficina dispara `open_oficina`.
+12. **Modos.** Ligar `NavTab_jogar`, `Tab_jogar`, `NavLutar` e `NavAbrirModos` ao overlay. Manter Em breve onde não há cena. Não inventar cena de Titã, Arena, Torre, Ascensão ou Mundo Aberto no merge de UI.
+13. **Capturas (#65).** Pode mesclar fora da fila. Só acrescenta `docs/referencias/capturas_estado_atual/` e `scenes/ui/tools/capture_estado_atual.gd`.
+14. **PRs laterais #17 e #20.** Fora da fila das 7 frentes. #17 só depois de rebase na base atual. #20 só depois de decidir se a regra de gema é a do mapa (3 graus) ou a do PR (5 graus).
+15. **UID, em cada merge e depois de cada mudança de pasta.**
     - Risco: `uid://` dentro de `.tscn` / `.tres`; arquivo `.uid` ao lado de cada `.gd`; `ext_resource` com uid de outro arquivo; dois arquivos com o mesmo uid; cache `.godot/` velho escondendo `class_name` novo. A base versiona `.godot/` (há `.godot/editor/` e `.godot/.gdignore` no tree).
     - Varredura de 21:49 UTC: 0 colisões de caminho entre os uid novos das 7 branches. Os `.tscn` novos do #57, #62 e #64 lidos não trazem `uid=` no cabeçalho; o Godot atribui no import.
     - Resolver: não copiar `.uid` de um script para outro. Ao mover, levar o `.uid` junto e atualizar o `path=` do `ext_resource`. Se o uid quebrar, apagar o `.uid` do arquivo movido e rodar o import headless para o Godot gerar outro. Não commitar um `.godot/` gerado numa máquina e usado noutra sem reimportar.
@@ -967,7 +1009,7 @@ PY
 ```
 
     Saída vazia = nenhum uid repetido. Qualquer linha é conflito e precisa ser resolvida antes do merge seguinte.
-14. **Validação final.** Seguir a seção F. Não mesclar `main` no meio desta fila. O PR #16 continua sendo a integração da base, separado da unificação dos painéis.
+16. **Validação final.** Seguir a seção F. Conferir que o altar continua e que cada botão da tabela abre um overlay. Não mesclar `main` no meio desta fila. O PR #16 continua sendo a integração da base, separado da unificação dos painéis.
 
 ### Comandos git de ponta a ponta
 
@@ -995,7 +1037,7 @@ Esse rebase é na branch do Herói, não na unificação. Depois do rebase, o me
 
 Em cada merge: uma seção por frente em `CHANGELOG_UI.md`; import headless; validate do painel que entrou; grep de UID da seção D. Não mesclar #17 nem #20 nesta fila. Não mesclar `main`.
 
-Depois dos merges: religar Lobby (LOJA abre a Loja do #60; aba Oficina chama `open_oficina`), unificar tema em 0.70, rodar os comandos de "Como testar os painéis após a unificação", e atualizar `Status:` no mapa só se o estado mudar.
+Depois dos merges: manter `scenes/lobby/Lobby.tscn`, ligar os botões existentes da tabela de mapeamento aos overlays, LOJA abre a Loja do #60, a aba Oficina chama `open_oficina`, unificar tema em 0.70, rodar os comandos de "Como testar os painéis após a unificação", e atualizar `Status:` no mapa só se o estado mudar. Não criar lobby novo.
 
 ---
 
@@ -1086,17 +1128,19 @@ godot --headless --path . -s res://scenes/ui/habilidades/validate_habilidades_pa
 godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 ```
 
-O validate do #57 precisa passar a clicar no botão. Hoje ele chama o roteador.
+O validate do #57 corrigido já carrega o altar e emite cliques de HERÓI e de `AbrirOficina`. Na unificação, o aceite abaixo continua valendo para os outros botões.
 
 Aceite no Lobby, depois da religação:
 
+- A cena continua `scenes/lobby/Lobby.tscn`. O altar, os medalhões AR e o HUD permanecem visíveis atrás do overlay.
 - JOGAR abre Modos.
 - HERÓI abre o painel Herói, um só.
 - ITENS abre a Mochila.
 - LOJA abre a Loja, não a Oficina direto.
 - A aba Oficina da Loja abre a Oficina.
-- FORJA abre a Forja. Enquanto a troca não acontecer, o altar antigo ainda pode ser o destino; registrar qual dos dois abriu.
-- Fechar e ESC fecham o painel e o Lobby continua.
+- FORJA abre a Forja Normal. Enquanto a troca não acontecer, o altar antigo ainda pode ser o destino; registrar qual dos dois abriu.
+- A aba Forja Espiritual continua no altar.
+- Fechar e ESC fecham o painel e o Lobby Altar continua.
 - Abrir de novo não duplica o painel.
 - O fundo do painel fica no alpha único (0.70, se esse for o escolhido), inclusive no Herói.
 - O log do import e dos validates não mostra `Failed loading resource`, `Unable to open file` nem `Parse Error` dos scripts novos. Avisos antigos de `QuantityPanel`, `MissoesManager` e `HabilidadesManager` já apareceram nas worktrees limpas; separar esses do que o merge novo introduzir.
@@ -1300,6 +1344,7 @@ Só inventário. Nada foi fechado, comentado ou apagado no GitHub. Conferido em 
 | #17 | `cursor/fix-mochila-icones-37cc` | Ainda aberto. Corrige slot Nil e ícones. Conflita com a base em `BagUI.gd` e `ForgePanel.gd`. Considerar depois de rebase, antes de ligar a Mochila nova. |
 | #20 | `cursor/sistema-gemas-v99-8544` | Ainda aberto. Gemas em graus 1–5. O mapa usa outra regra de grau. Decidir a regra antes de ligar fusão e encaixe. Não misturar com o painel da Forja sem essa decisão. |
 | #63 | `cursor/ui-status-unificacao` | Este documento. |
+| #65 | `cursor/ui-capturas` | Capturas do altar e dos overlays. Não é frente de painel. Pode mesclar fora da fila. |
 
 ### Branch sem PR que ainda pode ter arquivo útil
 
@@ -1321,7 +1366,7 @@ Branches `feature/*` sem PR, com sistemas que a base já contém (`ArvoreLinhage
 
 ## J) Como ligar um botão do Lobby a um painel
 
-Dois padrões reais já estão no código. O #57 religa o botão no roteador. A Mochila deixa uma factory isolada, sem tocar o Lobby.
+A ligação usa o botão que já existe no Lobby Altar. O painel abre como overlay. A cena do lobby não muda. Dois padrões reais já estão no código. O #57 religa o botão no roteador. A Mochila deixa uma factory isolada, sem tocar o Lobby. A tabela botão → painel está no topo deste arquivo.
 
 Hoje o botão ITENS é `NavTab_itens`. `ui/nav/nav_boot.gd` manda `"itens"` para a aba `"mochila"`. `ui/lobby/lobby_tabs.gd` abre essa aba com `res://ui/bag/bag_overlay_factory.gd`, que instancia `scenes/ui/Bag.tscn`.
 
@@ -1383,7 +1428,7 @@ static func open_overlay(host: Node, items: Array = []) -> Control:
 
 Na unificação, ITENS chama essa factory e deixa de chamar `bag_overlay_factory.gd`. `Bag.tscn` só sai depois que Equipar, Usar e Vender da Bag antiga tiverem destino no painel novo. O #58 não tem botão Usar nem Vender.
 
-LOJA, no desenho unificado, abre a Loja. A aba Oficina da Loja emite `open_workshop_requested` e o roteador chama `open_oficina`. O #57 hoje faz LOJA abrir a Oficina direto; essa rota muda na unificação.
+LOJA, no #57 corrigido e no desenho unificado, abre a Loja. A aba Oficina da Loja emite `open_workshop_requested` e o roteador chama `open_oficina`. A primeira entrega do #57 fazia LOJA abrir a Oficina; a correção `9b5370d` desfez isso.
 
 ---
 
@@ -1461,7 +1506,7 @@ godot --path . --scene res://scenes/lobby/Lobby.tscn
 
 Resultados já reexecutados nesta máquina: #57 corrigido 52/0, #58 45/0, #59 44 OK e 0 fail, #60 48/0, #61 40/0. O #62 não terminou em árvore limpa. O #64 deu 39 pass e 0 fail na branch atual, ainda baseada no #57 antigo.
 
-No Lobby, depois da religação: LOJA abre a Loja; a aba Oficina abre a Oficina; HERÓI, ITENS, FORJA e JOGAR abrem um painel cada; ESC fecha e o altar continua.
+No Lobby, depois da religação: a cena continua `scenes/lobby/Lobby.tscn`; LOJA abre a Loja; a aba Oficina abre a Oficina; HERÓI, ITENS, FORJA, JOGAR e Habilidades abrem um overlay cada; ESC fecha e o altar continua.
 
 ---
 
@@ -1491,7 +1536,7 @@ Conferido na base em 22:04 UTC, salvo quando a linha diz outra branch.
 
 Funcional primeiro. Visual depois.
 
-1. Religar o Lobby: LOJA abre a Loja do #60; a aba Oficina chama `open_oficina`; HERÓI, ITENS, FORJA, JOGAR e Habilidades passam às factories novas, um de cada vez.
+1. Manter o Lobby Altar e ligar os botões existentes: LOJA abre a Loja do #60; a aba Oficina chama `open_oficina`; HERÓI, ITENS, FORJA, JOGAR e Habilidades passam às factories novas, um de cada vez, sempre como overlay.
 2. Ligar os sinais aos managers da seção G. Compra, fusão, loteria e conversão já têm API. Venda de material e quebra esperam API nova.
 3. Tirar o mock da Mochila e das Habilidades. Alimentar com `InventorySys` e `HabilidadesManager`.
 4. Rebase e validação: import, parse, validates e o aceite do Lobby. O #62 só conta depois de repetir o validador.
@@ -1536,4 +1581,4 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 O que já foi medido aqui: #57 52/0, #64 39/0, #60 48/0, #58 45/0, #61 40/0, #59 44 OK e 0 fail. O #62 não terminou em árvore limpa. Esses validates não abrem o Lobby, salvo o do #57, que confere o altar depois de fechar.
 
-No jogo, abrir `scenes/lobby/Lobby.tscn` na branch do #57: LOJA deve abrir a Loja original, HERÓI o painel de personagem, e o altar continua visível. Os outros painéis novos ainda não estão ligados ao Lobby.
+No jogo, abrir `scenes/lobby/Lobby.tscn` na branch do #57: o altar e os medalhões AR continuam; LOJA abre a Loja original; HERÓI abre o painel de personagem em overlay; a Oficina abre por `AbrirOficina` na Forja. Os outros painéis novos ainda não estão ligados ao Lobby. As capturas do #65 mostram o altar e os overlays de Mochila, Herói, Loja, Forja Espiritual e Forja Normal.

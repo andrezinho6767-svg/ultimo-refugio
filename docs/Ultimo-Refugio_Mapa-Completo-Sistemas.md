@@ -193,6 +193,7 @@ Status: 🟡
 
 *Oficina do PR #57 lista Pedras +1 a +12, compra pelo EconomyManager quando há shop_id e funde pelo ForgeSys. Pedras +6 a +12 ficam sem oferta.
 *Painel Forja do PR #62 tem a seção Aprimorar (+) em placeholder, sem chamar ForgeSys e sem abrir pelo Lobby.
+*A Forja Normal (+1 a +12) é o nome real dessa forja. Não existe tela chamada Forja Anorma. No Lobby Altar, FORJA abre hoje o Ferreiro. Na unificação o painel do #62 entra como overlay nesse botão, sem criar lobby novo.
 
 **Regra de ouro:** para ir de **+N → +(N+1)** gasta-se **Pedra +(N+1)**.
 
@@ -343,6 +344,7 @@ Custo do nível N+1:
 Status: 🟡
 
 *Painel Forja do PR #62 tem a seção Refino com escolha de atributo em placeholder.
+*A Forja Espiritual das seções 3.8 a 3.11 corresponde à aba forja_espiritual do Lobby Altar. O painel do PR #62 não substitui essa aba.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -820,7 +822,10 @@ Start: 300 ouro, 20 cristais.
 Status: 🟡
 
 *PR #57, head 9b5370d: correção publicada. O Lobby continua sendo o altar existente, sem lobby novo. LOJA volta a abrir a Loja original. HERÓI abre o painel de personagem em overlay. A Oficina abre pelos botões AbrirOficina e OficinaBtn.
+*Implementado abertura dos painéis Oficina e Herói como overlay sobre o Lobby Altar existente, com 30% de transparência.
+*Regra permanente da unificação: nunca criar ou substituir o lobby. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades ligam-se aos botões existentes do Lobby Altar como overlay.
 *PR #57: a validação da correção deu 52 pass e 0 fail. Fundo da Oficina em alpha 0.70.
+*PR #65 guarda capturas do altar e dos overlays em docs/referencias/capturas_estado_atual/. Essas imagens ainda não estão na branch de status.
 *Painel Herói do PR #64 usa alpha 0.70, reutiliza PainelTema e painel_overlay.tres, e ainda não está ligado ao botão HERÓI. O botão continua abrindo o painel do #57. A referência usada é p4_heroi_personagem.png.
 *Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
 *Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.

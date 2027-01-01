@@ -13,7 +13,8 @@ var _sheet: Dictionary = {}
 
 func _ready() -> void:
 	name = "HeroCombatSheet"
-	custom_minimum_size = Vector2(248, 0)
+	custom_minimum_size = Vector2(168, 0)
+	clip_contents = true
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_stylebox_override("panel", Catalog.inner_box(0.46))
 	if _power == null:
@@ -51,6 +52,8 @@ func _build() -> void:
 	title.name = "SheetTitle"
 	title.text = "FICHA DE COMBATE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Catalog.style_label(title, 15, Color(1.0, 0.90, 0.55, 1.0))
 	root.add_child(title)
 
@@ -104,6 +107,8 @@ func _build_row(linha: Dictionary) -> Control:
 	var nome := Label.new()
 	nome.text = str(linha.get("nome", stat_id))
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.clip_text = true
+	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nome.tooltip_text = str(linha.get("dica", ""))
 	Catalog.style_label(nome, 12, Color(0.90, 0.88, 0.80, 0.95))
 	row.add_child(nome)

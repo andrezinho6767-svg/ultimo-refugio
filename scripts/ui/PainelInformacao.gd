@@ -112,7 +112,7 @@ static func _card_moeda(host: Node, eco: Node, moeda: String) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Moeda_%s" % moeda
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(0, 88)
+	card.custom_minimum_size = Vector2(0, 72)
 	Tema.apply_inner(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

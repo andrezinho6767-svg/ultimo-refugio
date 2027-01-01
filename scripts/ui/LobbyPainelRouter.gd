@@ -158,6 +158,8 @@ var _host: Control
 var _oficina: Control = null
 var _aberto: String = ""
 var _fechando: bool = false
+var _trocando: bool = false
+const Tema := preload("res://scripts/ui/PainelTema.gd")
 var _forja_indice: int = -1
 
 
@@ -216,8 +218,10 @@ func mapa_icones_laterais() -> Dictionary:
 
 
 func open_oficina(aba: String = "pedras") -> Control:
+	_trocando = true
 	_fechar_overlays_alheios()
 	_fechar_paineis_novos()
+	_trocando = false
 	_ensure_layer()
 	if _oficina != null and is_instance_valid(_oficina):
 		if _oficina.has_method("mostrar_aba"):
@@ -247,8 +251,10 @@ func open_rota(rota_id: String) -> Control:
 		return open_oficina("pedras")
 	if not ROTAS.has(rota_id):
 		return null
+	_trocando = true
 	_fechar_overlays_alheios()
 	_fechar_paineis_novos()
+	_trocando = false
 	_ensure_layer()
 	var spec: Dictionary = ROTAS[rota_id]
 	var painel: Control = null
@@ -277,6 +283,7 @@ func open_rota(rota_id: String) -> Control:
 			painel = MochilaFactory.open_overlay(_host, _itens_mochila())
 			if painel != null and painel.has_method("mostrar_aba"):
 				painel.call("mostrar_aba", str(spec.get("aba", "bag")))
+			_ligar_mochila(painel)
 		"habilidades":
 			painel = HabilidadesFactory.open_overlay(_host)
 			_preparar_habilidades(painel)
@@ -301,8 +308,17 @@ func open_rota(rota_id: String) -> Control:
 func close_panel(panel_id: String = "") -> void:
 	if _fechando:
 		return
-	_fechando = true
 	var alvo := panel_id if panel_id != "" else _aberto
+	var painel := _painel_visivel_atual()
+	if not _trocando and painel != null and is_instance_valid(painel) and painel.visible:
+		_fechando = true
+		Tema.sair(painel, _concluir_fechamento.bind(alvo))
+		return
+	_concluir_fechamento(alvo)
+
+
+func _concluir_fechamento(alvo: String) -> void:
+	_fechando = true
 	if alvo == "" or alvo == "oficina":
 		_fechar_oficina()
 	if alvo == "" or alvo != "oficina":
@@ -310,6 +326,22 @@ func close_panel(panel_id: String = "") -> void:
 	_fechar_overlays_alheios()
 	_aberto = ""
 	_fechando = false
+
+
+func _painel_visivel_atual() -> Control:
+	if _aberto == "oficina" and _oficina != null and is_instance_valid(_oficina):
+		return _oficina
+	if _aberto in ["moedas", "cronicas", "contas"]:
+		var lobby := get_parent()
+		if lobby != null:
+			return lobby.find_child("TabPanelHost", true, false) as Control
+	if _host == null:
+		return null
+	for nome in ["DailyPanel", "TrajesPanel", "LotteryPanel", "RankingPanel", "MissionsPanel", "ModosJogoPanel", "HeroPanel", "LojaMercadoPanel", "MochilaPanel", "HabilidadesPanelNovo", "ForjaPanel", "OficinaPanel"]:
+		var painel := _host.find_child(nome, true, false) as Control
+		if painel != null and painel.visible:
+			return painel
+	return null
 
 
 func painel_aberto() -> String:
@@ -447,6 +479,7 @@ func _posicionar_coluna(lobby: Node, ids: PackedStringArray, x: float, topo: flo
 		if btn == null:
 			continue
 		var y := topo + passo * float(i)
+		btn.custom_minimum_size = tam
 		btn.position = Vector2(x, y)
 		btn.size = tam
 		btn.pivot_offset = tam * 0.5
@@ -572,6 +605,31 @@ func _preparar_heroi(painel: Control) -> void:
 	if painel.has_method("apply_combat_sheet"):
 		var CatalogoHeroi := preload("res://scripts/ui/HeroPanelCatalog.gd")
 		painel.call("apply_combat_sheet", CatalogoHeroi.sheet_do_lobby(get_parent()))
+
+
+func _ligar_mochila(painel: Control) -> void:
+	if painel == null or painel.has_meta("mochila_equip_ligado"):
+		return
+	if painel.has_signal("item_equip_requested"):
+		painel.connect("item_equip_requested", _on_mochila_equipar)
+	painel.set_meta("mochila_equip_ligado", true)
+
+
+func _on_mochila_equipar(item_id: String) -> void:
+	var painel := _host.find_child("MochilaPanel", true, false) if _host != null else null
+	var item := {}
+	if painel != null and painel.has_method("get_items"):
+		for row in painel.call("get_items"):
+			if row is Dictionary and str((row as Dictionary).get("uid", "")) == item_id:
+				item = row
+				break
+	var indice := int(item.get("inv_index", -1))
+	var slot := str(item.get("slot", ""))
+	var equip := get_node_or_null("/root/ItemEquip")
+	if equip != null and equip.has_method("equip_from_inventory") and indice >= 0 and slot != "":
+		equip.call("equip_from_inventory", indice, slot)
+	if painel != null and painel.has_method("set_items"):
+		painel.call("set_items", _itens_mochila())
 
 
 func _preparar_loja(painel: Control) -> void:
@@ -896,4 +954,16 @@ func _itens_mochila() -> Array:
 			for item in bag:
 				if item is Dictionary:
 					out.append(item)
+	var eq: Variant = _save().get("eq", {})
+	if eq is Dictionary:
+		for slot in (eq as Dictionary).keys():
+			var peca: Variant = (eq as Dictionary)[slot]
+			if not (peca is Dictionary) or (peca as Dictionary).is_empty():
+				continue
+			var row: Dictionary = (peca as Dictionary).duplicate(true)
+			row["equipado"] = true
+			row["slot"] = str(row.get("slot", slot))
+			if str(row.get("uid", "")) == "":
+				row["uid"] = "eq_%s" % str(slot)
+			out.append(row)
 	return out

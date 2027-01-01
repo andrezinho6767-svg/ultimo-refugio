@@ -9,6 +9,7 @@ const GOLD_BRIGHT := Color(1.0, 0.90, 0.55, 0.98)
 const TEXT := Color(0.96, 0.93, 0.84, 1.0)
 const TEXT_DIM := Color(0.78, 0.74, 0.66, 0.88)
 const SCENE_DIM := Color(0.04, 0.05, 0.08, 0.18)
+const TRANSICAO := 0.15
 
 static var _theme: Theme
 
@@ -124,6 +125,105 @@ static func style_label(lbl: Label, title: bool = false) -> void:
 		return
 	lbl.add_theme_font_size_override("font_size", 22 if title else 16)
 	lbl.add_theme_color_override("font_color", GOLD_BRIGHT if title else TEXT)
+
+
+static func tocar_ui(host: Node, tipo: String) -> void:
+	## Não há arquivos de clique, hover, abrir ou fechar. O gancho usa o som procedural já existente.
+	if tipo == "hover":
+		return
+	var som := load("res://scripts/visual/VisualUISound.gd")
+	if som == null or host == null:
+		return
+	var kind := "click"
+	if tipo == "open" or tipo == "abrir":
+		kind = "open"
+	elif tipo == "close" or tipo == "fechar":
+		kind = "close"
+	som.play(host, kind)
+
+
+static func encaixar(painel: Control) -> void:
+	if painel == null or painel.get_viewport() == null:
+		return
+	var vp := painel.get_viewport().get_visible_rect().size
+	if vp.x < 100.0 or vp.y < 100.0:
+		return
+	var margem_x := 28.0 if vp.x < 1100.0 else (56.0 if vp.x < 1400.0 else 72.0)
+	var margem_topo := 32.0 if vp.y < 640.0 else 52.0
+	var margem_base := 6.0 if vp.y < 640.0 else 12.0
+	var shell := _casco(painel)
+	if shell == null:
+		return
+	var max_w := maxf(280.0, vp.x - margem_x * 2.0)
+	var max_h := maxf(220.0, vp.y - margem_topo - margem_base)
+	if shell.anchor_left == 0.5 and shell.anchor_right == 0.5:
+		var pedido := shell.get_combined_minimum_size()
+		var w := minf(maxf(shell.offset_right - shell.offset_left, pedido.x), max_w)
+		var h := minf(maxf(shell.offset_bottom - shell.offset_top, pedido.y), max_h)
+		shell.offset_left = -w * 0.5
+		shell.offset_right = w * 0.5
+		shell.offset_top = -h * 0.5
+		shell.offset_bottom = h * 0.5
+		return
+	if shell.anchor_right < 0.99 or shell.anchor_bottom < 0.99:
+		var w := minf(shell.size.x, max_w)
+		var h := minf(shell.size.y, max_h)
+		shell.size = Vector2(w, h)
+		shell.position = Vector2((vp.x - w) * 0.5, margem_topo)
+		return
+	shell.offset_left = margem_x
+	shell.offset_right = -margem_x
+	shell.offset_top = margem_topo
+	shell.offset_bottom = -margem_base
+
+
+static func _casco(painel: Control) -> Control:
+	if painel is Panel or painel is PanelContainer:
+		return painel
+	for filho in painel.get_children():
+		if not (filho is Control):
+			continue
+		var nome := str(filho.name)
+		if nome.ends_with("Shell") or nome in ["TabPanel", "Panel", "Shell"]:
+			return filho as Control
+	return painel.find_child("TabPanel", true, false) as Control
+
+
+static func entrar(painel: Control) -> void:
+	if painel == null:
+		return
+	if painel.has_meta("overlay_saindo"):
+		painel.remove_meta("overlay_saindo")
+	painel.pivot_offset = painel.size * 0.5
+	painel.modulate.a = 0.0
+	painel.scale = Vector2(0.96, 0.96)
+	var tw := painel.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(painel, "modulate:a", 1.0, TRANSICAO)
+	tw.tween_property(painel, "scale", Vector2.ONE, TRANSICAO).set_trans(Tween.TRANS_SINE)
+	tocar_ui(painel, "open")
+
+
+static func sair(painel: Control, ao_fim: Callable) -> void:
+	if painel == null or not is_instance_valid(painel):
+		if ao_fim.is_valid():
+			ao_fim.call()
+		return
+	if painel.has_meta("overlay_saindo"):
+		return
+	painel.set_meta("overlay_saindo", true)
+	painel.pivot_offset = painel.size * 0.5
+	var tw := painel.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(painel, "modulate:a", 0.0, TRANSICAO)
+	tw.tween_property(painel, "scale", Vector2(0.96, 0.96), TRANSICAO).set_trans(Tween.TRANS_SINE)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(painel) and painel.has_meta("overlay_saindo"):
+			painel.remove_meta("overlay_saindo")
+		if ao_fim.is_valid():
+			ao_fim.call()
+	)
+	tocar_ui(painel, "close")
 
 
 static func fmt_int(n: int) -> String:

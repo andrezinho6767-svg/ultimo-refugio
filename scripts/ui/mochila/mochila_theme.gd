@@ -23,7 +23,7 @@ const OK := Color(0.46, 0.86, 0.62, 1.0)
 const FONT_TITLE := 22
 const FONT_BODY := 17
 const FONT_MIN := 16
-const SLOT_SIZE := Vector2(72, 72)
+const SLOT_SIZE := Vector2(60, 60)
 const GRID_COLUMNS := 8
 const MIN_SLOTS := 40
 

@@ -91,6 +91,9 @@ func select_section(section_id: String) -> void:
 	_section = section_id
 	if _personagem != null:
 		_personagem.visible = section_id == Catalog.SECTION_PERSONAGEM
+		var rolagem := _personagem.get_parent() as CanvasItem
+		if rolagem != null and str(rolagem.name) == "HeroPersonagemScroll":
+			rolagem.visible = _personagem.visible
 	if _habilidades != null:
 		_habilidades.visible = section_id == Catalog.SECTION_HABILIDADES
 	if _trajes != null:
@@ -167,7 +170,15 @@ func _build() -> void:
 	root.add_child(_build_header())
 
 	_personagem = _build_personagem()
-	root.add_child(_personagem)
+	var rolagem := ScrollContainer.new()
+	rolagem.name = "HeroPersonagemScroll"
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.custom_minimum_size = Vector2(0, 160)
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_personagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.add_child(_personagem)
+	root.add_child(rolagem)
 
 	_habilidades = _build_placeholder_section(
 		"HabilidadesSection",
@@ -264,7 +275,7 @@ func _build_personagem() -> Control:
 func _build_actions() -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "HeroActions"
-	panel.custom_minimum_size = Vector2(176, 0)
+	panel.custom_minimum_size = Vector2(148, 0)
 	panel.add_theme_stylebox_override("panel", Catalog.inner_box(0.42))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)

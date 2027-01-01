@@ -6,6 +6,24 @@ Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60
 
 Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
 
+## Meu Set intacto, aba Equipar e tooltip de comparação
+
+A aba Meu Set continua com a grade, os filtros e a faixa EQUIPAMENTOS. O layout da referência p9 entrou como terceira aba, **Equipar**, no mesmo toggle: Meu Set | Bag | Equipar. O nome Equipar combina com a ação da tela, que veste o item da bag no slot. Guarda-Roupa ficaria só com aparência.
+
+Equipar mostra os sets à esquerda, o herói com slots nas laterais e as armas embaixo, e a grade dos itens da bag compatíveis com o slot, com paginação e o botão Equipar.
+
+O hover na Bag, no Meu Set e em Equipar abre `TooltipComparacao`: item novo, item equipado e a diferença de atributos em verde, vermelho ou cinza. O detalhe da Bag e do Meu Set repete essa comparação sem mudar o layout.
+
+## Medalhões AR, transição e resoluções
+
+Os medalhões usam o shader holográfico do altar, com halo, sombra e pulso leve aplicados por `MedalhaAR`.
+
+Os overlays abrem com fade e escala em 0,15 s e fecham com o inverso, pelo `PainelTema`. Trocar de painel fecha o atual na hora, sem piscar o altar.
+
+Os painéis se encaixam em 1024x576, 1280x720 e 1920x1080. O validador confere se medalhões e painéis cabem em cada resolução.
+
+Não há arquivos de áudio de clique, hover, abrir ou fechar. Os ganchos ficam em `MedalhaAR` e `PainelTema`. Clique, abrir e fechar usam o som procedural já existente em `VisualUISound`. Hover fica só no gancho.
+
 ## Moedas, Crônicas, Contas e navegação
 
 Moedas lê o saldo no `EconomyManager` e mostra, para cada moeda do mapa §11, de onde ela vem e onde é gasta. Sem histórico no save, o painel diz que nenhum movimento foi registrado.

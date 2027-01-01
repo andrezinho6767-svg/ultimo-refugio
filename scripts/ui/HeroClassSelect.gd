@@ -78,7 +78,7 @@ func _build() -> void:
 	var prev := Button.new()
 	prev.name = "ClassPrev"
 	prev.text = "<"
-	prev.custom_minimum_size = Vector2(32, 56)
+	prev.custom_minimum_size = Vector2(28, 48)
 	Catalog.style_button(prev, false)
 	prev.pressed.connect(func() -> void: step(-1))
 	row.add_child(prev)
@@ -93,7 +93,7 @@ func _build() -> void:
 	var nxt := Button.new()
 	nxt.name = "ClassNext"
 	nxt.text = ">"
-	nxt.custom_minimum_size = Vector2(32, 56)
+	nxt.custom_minimum_size = Vector2(28, 48)
 	Catalog.style_button(nxt, false)
 	nxt.pressed.connect(func() -> void: step(1))
 	row.add_child(nxt)

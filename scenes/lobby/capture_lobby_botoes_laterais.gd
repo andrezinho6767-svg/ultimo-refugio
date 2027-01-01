@@ -21,18 +21,15 @@ func _wait(n: int) -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT_DIR)
-	for res in RESOLUCOES:
-		await _capturar_lobby(int(res["w"]), int(res["h"]), str(res["arquivo"]))
-	await _capturar_painel(1920, 1080, "Tab_moedas", "painel_moedas_overlay.png")
-	await _capturar_painel(1920, 1080, "Tab_cronicas", "painel_cronicas_overlay.png")
-	await _capturar_painel(1920, 1080, "Tab_contas", "painel_contas_overlay.png")
-	await _capturar_painel(1920, 1080, "Tab_mochila", "painel_mochila_overlay.png")
-	await _capturar_mochila_atual()
+	await _capturar_lobby(1024, 576, "lobby_ar_1024x576.png")
+	await _capturar_painel(1024, 576, "Tab_mochila", "painel_mochila_1024x576.png")
+	await _capturar_painel(1024, 576, "Tab_moedas", "painel_moedas_1024x576.png")
 	print("CAPTURE_OK")
 	quit(0)
 
 
 func _capturar_lobby(largura: int, altura: int, arquivo: String) -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DisplayServer.window_set_size(Vector2i(largura, altura))
 	if root != null:
 		root.size = Vector2i(largura, altura)
@@ -42,6 +39,7 @@ func _capturar_lobby(largura: int, altura: int, arquivo: String) -> void:
 
 
 func _capturar_painel(largura: int, altura: int, botao: String, arquivo: String) -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DisplayServer.window_set_size(Vector2i(largura, altura))
 	if root != null:
 		root.size = Vector2i(largura, altura)

@@ -93,7 +93,7 @@ func _build() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "OficinaGradeScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0, 180)
+	scroll.custom_minimum_size = Vector2(0, 96)
 	root.add_child(scroll)
 	_grade = GridContainer.new()
 	_grade.name = "OficinaGrade"
@@ -176,7 +176,7 @@ func _build_abas() -> Control:
 		var id := str(spec["id"])
 		var btn := Button.new()
 		btn.name = "Aba_%s" % id
-		btn.custom_minimum_size = Vector2(180, 92)
+		btn.custom_minimum_size = Vector2(160, 64)
 		btn.toggle_mode = false
 		Tema.style_button(btn)
 		var col := VBoxContainer.new()
@@ -185,7 +185,7 @@ func _build_abas() -> Control:
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
 		btn.add_child(col)
 		var icone := TextureRect.new()
-		icone.custom_minimum_size = Vector2(48, 48)
+		icone.custom_minimum_size = Vector2(36, 36)
 		icone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

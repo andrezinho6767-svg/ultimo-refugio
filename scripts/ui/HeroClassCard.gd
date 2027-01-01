@@ -13,7 +13,7 @@ var _selected: bool = false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(94, 62)
+	custom_minimum_size = Vector2(64, 46)
 	focus_mode = Control.FOCUS_ALL
 	text = ""
 	clip_contents = true
@@ -70,7 +70,8 @@ func _build() -> void:
 	_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Catalog.style_label(_nome, 10, Color(0.96, 0.93, 0.84, 1.0))
-	_nome.clip_text = false
+	_nome.clip_text = true
+	_nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(_nome)
 
 	_papel = Label.new()

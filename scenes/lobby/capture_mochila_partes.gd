@@ -40,6 +40,14 @@ func _run() -> void:
 	await _wait(8)
 	await _salvar("mochila_meu_set.png")
 
+	painel.call("mostrar_aba", "equipar")
+	await _wait(8)
+	var vista := painel.find_child("EquiparPainel", true, false)
+	if vista != null and vista.has_method("selecionar_slot"):
+		vista.call("selecionar_slot", "arma")
+	await _wait(6)
+	await _salvar("mochila_equipar.png")
+
 	painel.call("mostrar_aba", "bag")
 	painel.call("set_filter", "equipamento")
 	await _wait(8)

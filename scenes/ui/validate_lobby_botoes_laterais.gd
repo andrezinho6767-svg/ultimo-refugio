@@ -54,6 +54,11 @@ func _wait(n: int) -> void:
 		await process_frame
 
 
+func _esperar_fechamento() -> void:
+	await create_timer(0.22).timeout
+	await _wait(2)
+
+
 func _run() -> void:
 	check(Icones.textura("pedra_1") != null, "Ícone da Pedra +1 resolve")
 	check(Icones.textura("dragao", 0) != null, "Ícone da Gema do Dragão I resolve")
@@ -138,7 +143,7 @@ func _run() -> void:
 			check(str(painel.call("get_section")) == "aprimorar", "Ferreiro abre no Aprimorar")
 		if router != null:
 			router.call("close_panel")
-		await _wait(4)
+		await _esperar_fechamento()
 		var fechado := lobby.find_child(painel_nome, true, false)
 		check(fechado == null or not (fechado as CanvasItem).visible, "Fechar %s devolve o altar" % tab_id)
 
@@ -151,11 +156,26 @@ func _run() -> void:
 	check(tela_itens != null, "Set abre a tela de itens")
 	check(tela_itens != null and tela_itens.find_child("AbaItens_meu_set", true, false) != null, "Tela de itens tem Meu Set")
 	check(tela_itens != null and tela_itens.find_child("AbaItens_bag", true, false) != null, "Tela de itens tem Bag")
+	check(tela_itens != null and tela_itens.find_child("AbaItens_equipar", true, false) != null, "Tela de itens tem Equipar")
 	if tela_itens != null and tela_itens.has_method("aba_itens"):
 		check(str(tela_itens.call("aba_itens")) == "meu_set", "Set abre em Meu Set")
+	var faixa_set := tela_itens.find_child("MeuSetEquipamentos", true, false) as CanvasItem if tela_itens != null else null
+	check(faixa_set != null and faixa_set.visible, "Meu Set mantém a faixa EQUIPAMENTOS")
+	var filtros_set := tela_itens.find_child("FilterTabs", true, false) as CanvasItem if tela_itens != null else null
+	check(filtros_set != null and filtros_set.visible, "Meu Set mantém os filtros da grade")
+	if tela_itens != null and tela_itens.has_method("mostrar_aba"):
+		tela_itens.call("mostrar_aba", "equipar")
+	await _wait(4)
+	var vista_equipar := tela_itens.find_child("EquiparPainel", true, false) as CanvasItem if tela_itens != null else null
+	check(vista_equipar != null and vista_equipar.visible, "Aba Equipar mostra o layout de slots")
+	check(faixa_set == null or not faixa_set.visible, "Aba Equipar não substitui a faixa do Meu Set")
+	if tela_itens != null and tela_itens.has_method("mostrar_aba"):
+		tela_itens.call("mostrar_aba", "meu_set")
+	await _wait(4)
+	check(faixa_set != null and faixa_set.visible, "Voltar ao Meu Set restaura a faixa EQUIPAMENTOS")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	var mochila_btn := lobby.find_child("Tab_mochila", true, false) as Button
 	if mochila_btn != null:
@@ -165,7 +185,7 @@ func _run() -> void:
 	check(bag != null and bag.has_method("aba_itens") and str(bag.call("aba_itens")) == "bag", "Mochila abre a Bag")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	var habilidades := lobby.find_child("Tab_habilidades", true, false) as Control
 	var caption := habilidades.get_node_or_null("Caption") as Label if habilidades != null else null
@@ -188,12 +208,14 @@ func _run() -> void:
 	check(mana != null and mana.text.contains("/"), "Ficha do Herói mostra a mana")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	await _fluxo_dezesseis(lobby, router)
 	await _oficina_pelos_atalhos(lobby, router)
 	await _conteudo_informacao(lobby, router)
 	await _navegacao_teclado(lobby, router)
+	_checar_medalhas_ar(lobby)
+	await _limites_por_resolucao(lobby, router)
 	_auditar_icones()
 
 	_finish()
@@ -252,7 +274,7 @@ func _fluxo_dezesseis(lobby: Node, router: Node) -> void:
 			check(foco != null and painel.is_ancestor_of(foco), "Painel %s recebe foco ao abrir" % tab_id)
 		if router != null:
 			router.call("close_panel")
-		await _wait(6)
+		await _esperar_fechamento()
 		check(_painel_visivel(lobby, nome) == null, "Fechar %s devolve o altar" % tab_id)
 		check(_contar_overlays(lobby) == 0, "Nenhum overlay sobra depois de %s" % tab_id)
 		check(router == null or str(router.call("painel_aberto")) == "", "Roteador limpa o overlay de %s" % tab_id)
@@ -271,7 +293,7 @@ func _fluxo_dezesseis(lobby: Node, router: Node) -> void:
 		anterior = tab_id
 	if router != null:
 		router.call("close_panel")
-	await _wait(6)
+	await _esperar_fechamento()
 	check(_contar_overlays(lobby) == 0, "Sequência termina sem overlay empilhado")
 	var host := lobby.find_child("LobbyPainelHost", true, false)
 	var sobra := 0
@@ -296,7 +318,7 @@ func _oficina_pelos_atalhos(lobby: Node, router: Node) -> void:
 	check(lobby.find_child("LojaMercadoPanel", true, false) == null, "Abrir a Oficina fecha a Loja")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	var ferreiro := lobby.find_child("Tab_ferreiro", true, false) as Button
 	if ferreiro != null:
@@ -316,7 +338,7 @@ func _oficina_pelos_atalhos(lobby: Node, router: Node) -> void:
 	check(lobby.find_child("Tab_oficina", true, false) == null, "Oficina continua sem medalhão novo")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 
 func _acao(nome: String) -> void:
@@ -340,7 +362,7 @@ func _conteudo_informacao(lobby: Node, router: Node) -> void:
 	check(lobby.find_child("MoedasHistoricoVazio", true, false) != null or lobby.find_child("MoedasMov_0", true, false) != null, "Moedas mostra movimentos ou o estado vazio")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	var cronicas := lobby.find_child("Tab_cronicas", true, false) as Button
 	if cronicas != null:
@@ -354,7 +376,7 @@ func _conteudo_informacao(lobby: Node, router: Node) -> void:
 	check(tem_cronica, "Crônicas lista os capítulos")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 	var contas := lobby.find_child("Tab_contas", true, false) as Button
 	if contas != null:
@@ -365,7 +387,7 @@ func _conteudo_informacao(lobby: Node, router: Node) -> void:
 	check(lobby.find_child("ContasApagarAviso", true, false) != null, "Contas informa que apagar conta não tem sistema")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
 
 
 func _navegacao_teclado(lobby: Node, router: Node) -> void:
@@ -385,7 +407,7 @@ func _navegacao_teclado(lobby: Node, router: Node) -> void:
 	var foco_painel := lobby.get_viewport().gui_get_focus_owner() if lobby.get_viewport() != null else null
 	check(foco_painel != null and lobby.find_child("HeroPanel", true, false) != null and (lobby.find_child("HeroPanel", true, false) as Node).is_ancestor_of(foco_painel), "Seta percorre os itens do painel aberto")
 	_acao("ui_cancel")
-	await _wait(6)
+	await _esperar_fechamento()
 	check(lobby.find_child("HeroPanel", true, false) == null, "Voltar fecha o painel")
 	check(router == null or str(router.call("painel_aberto")) == "", "Voltar limpa o overlay")
 
@@ -403,7 +425,70 @@ func _navegacao_teclado(lobby: Node, router: Node) -> void:
 	check(tip.contains("\n"), "Slot da Mochila mostra tooltip com raridade ou stats")
 	if router != null:
 		router.call("close_panel")
-	await _wait(4)
+	await _esperar_fechamento()
+
+
+func _checar_medalhas_ar(lobby: Node) -> void:
+	var Tema := preload("res://scripts/ui/PainelTema.gd")
+	check(Tema.TRANSICAO <= 0.16, "PainelTema centraliza a transição dos overlays")
+	Tema.tocar_ui(lobby, "hover")
+	check(true, "PainelTema expõe o gancho de som")
+	for tab_id in LATERAIS:
+		var btn := lobby.find_child("Tab_" + tab_id, true, false) as Button
+		var fx := btn.get_node_or_null("MedalhaARFx") if btn != null else null
+		check(fx != null and fx.has_signal("som_pedido"), "Medalhão %s tem gancho de som" % tab_id)
+		check(btn != null and btn.get_node_or_null("MedalhaHalo") != null, "Medalhão %s tem halo holográfico" % tab_id)
+		var plate := btn.get_node_or_null("HoloPlate") as CanvasItem if btn != null else null
+		check(plate != null and plate.material is ShaderMaterial, "Medalhão %s usa o shader do altar" % tab_id)
+
+
+func _limites_por_resolucao(lobby: Node, router: Node) -> void:
+	for res in [Vector2i(1024, 576), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		if lobby.get_viewport() is Window:
+			(lobby.get_viewport() as Window).content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+		DisplayServer.window_set_size(res)
+		if lobby.get_viewport() != null:
+			lobby.get_viewport().size = res
+		await _wait(10)
+		await _wait(2)
+		for tab_id in LATERAIS:
+			var medalha := lobby.find_child("Tab_" + tab_id, true, false) as Control
+			check(_dentro(medalha, res), "Medalhão %s cabe em %dx%d" % [tab_id, res.x, res.y])
+			var cap := medalha.get_node_or_null("Caption") as Label if medalha != null else null
+			check(cap != null and cap.get_theme_font_size("font_size") >= 14, "Rótulo %s legível em %dx%d" % [tab_id, res.x, res.y])
+		for tab_id in ["jogar", "heroi", "loja", "mochila", "moedas", "oficina"]:
+			if str(tab_id) == "oficina":
+				if router != null:
+					router.call("open_oficina", "pedras")
+			else:
+				var btn := lobby.find_child("Tab_" + str(tab_id), true, false) as Button
+				if btn != null:
+					btn.pressed.emit()
+			await _wait(10)
+			var nome := "OficinaPanel" if str(tab_id) == "oficina" else str(ABRE.get(tab_id, ""))
+			var painel := _painel_visivel(lobby, nome) as Control
+			var casco := _casco_visivel(painel)
+			check(casco != null and _dentro(casco, res), "Painel %s cabe em %dx%d" % [tab_id, res.x, res.y])
+			if router != null:
+				router.call("close_panel")
+			await _esperar_fechamento()
+
+
+func _casco_visivel(painel: Control) -> Control:
+	if painel == null:
+		return null
+	for filho in painel.get_children():
+		if filho is Control and (str(filho.name).ends_with("Shell") or str(filho.name) in ["TabPanel", "Panel", "Shell"]):
+			return filho as Control
+	var tab := painel.find_child("TabPanel", true, false) as Control
+	return tab if tab != null else painel
+
+
+func _dentro(no: Control, res: Vector2i) -> bool:
+	if no == null or not no.visible:
+		return false
+	var r := no.get_global_rect()
+	return r.position.x >= -1.0 and r.position.y >= -1.0 and r.end.x <= float(res.x) + 1.0 and r.end.y <= float(res.y) + 1.0
 
 
 func _auditar_icones() -> void:

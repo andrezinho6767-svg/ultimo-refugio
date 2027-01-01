@@ -43,6 +43,10 @@ var _shell: PanelContainer
 var _aba_itens: String = "bag"
 var _aba_botoes: Dictionary = {}
 var _meu_set_box: Control
+var _equipar_view: Control
+var _tooltip: Control
+var _corpo: HBoxContainer
+var _filtros: Control
 
 
 func _ready() -> void:
@@ -78,6 +82,8 @@ func set_items(items: Array) -> void:
 	if _selected_id != "" and _find_item(_selected_id).is_empty():
 		_selected_id = ""
 	_refresh()
+	if _equipar_view != null and _equipar_view.visible and _equipar_view.has_method("definir"):
+		_equipar_view.call("definir", _items, _classe_atual())
 
 
 func get_items() -> Array[Dictionary]:
@@ -180,9 +186,11 @@ func _build() -> void:
 
 	root.add_child(_build_header())
 	root.add_child(_build_abas_itens())
-	root.add_child(_build_filters())
+	_filtros = _build_filters()
+	root.add_child(_filtros)
 
 	var body := HBoxContainer.new()
+	_corpo = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	root.add_child(body)
@@ -196,6 +204,11 @@ func _build() -> void:
 	_meu_set_box = _build_meu_set()
 	esquerda.add_child(_meu_set_box)
 	body.add_child(_build_detail_column())
+	var Equipar := preload("res://scripts/ui/mochila/meu_set_painel.gd")
+	_equipar_view = Equipar.new()
+	_equipar_view.visible = false
+	_equipar_view.equip_pedido.connect(_on_equipar_pedido)
+	root.add_child(_equipar_view)
 
 	_status = Label.new()
 	_status.name = "MochilaStatus"
@@ -203,6 +216,9 @@ func _build() -> void:
 	ThemeKit.style_label(_status, false, true)
 	_status.add_theme_font_size_override("font_size", ThemeKit.FONT_MIN)
 	root.add_child(_status)
+	var TooltipScene := preload("res://scenes/ui/TooltipComparacao.tscn")
+	_tooltip = TooltipScene.instantiate() as Control
+	add_child(_tooltip)
 
 
 func _build_header() -> Control:
@@ -231,7 +247,12 @@ func _build_header() -> Control:
 
 
 func mostrar_aba(aba: String) -> void:
-	_aba_itens = "meu_set" if aba == "meu_set" or aba == "itens" else "bag"
+	if aba == "meu_set" or aba == "itens":
+		_aba_itens = "meu_set"
+	elif aba == "equipar":
+		_aba_itens = "equipar"
+	else:
+		_aba_itens = "bag"
 	_aplicar_aba_itens()
 
 
@@ -244,7 +265,7 @@ func _build_abas_itens() -> Control:
 	row.name = "ItensTabs"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
-	for spec in [["meu_set", "Meu Set"], ["bag", "Bag"]]:
+	for spec in [["meu_set", "Meu Set"], ["bag", "Bag"], ["equipar", "Equipar"]]:
 		var btn := Button.new()
 		btn.name = "AbaItens_%s" % str(spec[0])
 		btn.text = str(spec[1])
@@ -284,9 +305,23 @@ func _aplicar_aba_itens() -> void:
 		var btn := _aba_botoes[id] as Button
 		if btn != null:
 			ThemeKit.style_button(btn, str(id) == _aba_itens)
+	var no_equipar := _aba_itens == "equipar"
 	if _meu_set_box != null:
 		_meu_set_box.visible = _aba_itens == "meu_set"
 		_preencher_meu_set()
+	if _equipar_view != null:
+		_equipar_view.visible = no_equipar
+		if no_equipar and _equipar_view.has_method("definir"):
+			_equipar_view.call("definir", _items, _classe_atual())
+	if _corpo != null:
+		_corpo.visible = not no_equipar
+	if _filtros != null:
+		_filtros.visible = not no_equipar
+	if _status != null:
+		var altura := get_viewport().get_visible_rect().size.y if get_viewport() != null else 720.0
+		_status.visible = not no_equipar and altura >= 640.0
+	if _close_btn != null:
+		_close_btn.text = "Fechar"
 	var caption := find_child("GridCaption", true, false) as Label
 	if caption != null:
 		caption.text = "ITENS" if _aba_itens == "bag" else "MEU SET"
@@ -299,8 +334,14 @@ func _aplicar_aba_itens() -> void:
 
 func _refresh_title() -> void:
 	var title := find_child("Title", true, false) as Label
-	if title != null:
-		title.text = "Bag" if _aba_itens == "bag" else "Meu Set"
+	if title == null:
+		return
+	if _aba_itens == "bag":
+		title.text = "Bag"
+	elif _aba_itens == "equipar":
+		title.text = "Equipar"
+	else:
+		title.text = "Meu Set"
 
 
 func _preencher_meu_set() -> void:
@@ -325,6 +366,8 @@ func _preencher_meu_set() -> void:
 		grade.add_child(slot)
 		slot.setup_item(item, str(item.get("uid", "")) == _selected_id)
 		slot.slot_pressed.connect(_on_slot_pressed)
+		slot.slot_hovered.connect(_on_slot_hovered)
+		slot.slot_unhovered.connect(_on_slot_unhovered)
 
 
 func _build_filters() -> Control:
@@ -398,7 +441,7 @@ func _build_detail_column() -> Control:
 	col.name = "DetailColumn"
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.custom_minimum_size = Vector2(340, 0)
+	col.custom_minimum_size = Vector2(240, 0)
 	col.add_theme_constant_override("separation", 6)
 
 	var caption := Label.new()
@@ -470,7 +513,7 @@ func _build_detail_column() -> Control:
 	_detail_stats.fit_content = false
 	_detail_stats.scroll_active = true
 	_detail_stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_stats.custom_minimum_size = Vector2(0, 160)
+	_detail_stats.custom_minimum_size = Vector2(0, 96)
 	inner.add_child(_detail_stats)
 
 	var actions := VBoxContainer.new()
@@ -493,7 +536,7 @@ func _make_action_button(node_name: String, caption: String, kind: String) -> Bu
 	var btn := Button.new()
 	btn.name = node_name
 	btn.text = caption
-	btn.custom_minimum_size = Vector2(0, 40)
+	btn.custom_minimum_size = Vector2(0, 32)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_button(btn, false, kind)
 	btn.disabled = true
@@ -540,6 +583,8 @@ func _add_slot(item: Dictionary, is_selected: bool) -> void:
 	slot.name = "Item_%s" % str(item.get("uid", "x"))
 	slot.setup_item(item, is_selected)
 	slot.slot_pressed.connect(_on_slot_pressed)
+	slot.slot_hovered.connect(_on_slot_hovered)
+	slot.slot_unhovered.connect(_on_slot_unhovered)
 	_grid.add_child(slot)
 	_slots.append(slot)
 
@@ -567,6 +612,34 @@ func _instantiate_slot() -> MochilaSlot:
 	push_warning("MochilaPanel: o root de MochilaSlot.tscn não é MochilaSlot")
 	node.queue_free()
 	return null
+
+
+func _on_slot_hovered(slot: MochilaSlot) -> void:
+	if slot == null or not slot.occupied:
+		return
+	mostrar_comparacao(slot.item)
+
+
+func _on_slot_unhovered(_slot: MochilaSlot) -> void:
+	if _tooltip != null and _tooltip.has_method("esconder"):
+		_tooltip.call("esconder")
+
+
+func mostrar_comparacao(item: Dictionary, ancora: Vector2 = Vector2.INF) -> void:
+	if _tooltip == null or not _tooltip.has_method("mostrar"):
+		return
+	var Tooltip := preload("res://scripts/ui/TooltipComparacao.gd")
+	var equipado := {}
+	if Model.is_equipment(item):
+		equipado = Tooltip.equipado_no_slot(_items, str(item.get("slot", "")))
+	var ponto := get_global_mouse_position() if ancora == Vector2.INF else ancora
+	_tooltip.call("mostrar", item, equipado, ponto)
+
+
+func _comparacao_bbcode(item: Dictionary) -> String:
+	var Tooltip := preload("res://scripts/ui/TooltipComparacao.gd")
+	var equipado: Dictionary = Tooltip.equipado_no_slot(_items, str(item.get("slot", "")))
+	return Tooltip.bbcode(item, equipado)
 
 
 func _on_slot_pressed(slot: MochilaSlot) -> void:
@@ -627,6 +700,8 @@ func _update_detail() -> void:
 		_detail_fill.color = Model.fill_color(item)
 		_detail_fill.color.a = 0.90
 	_detail_stats.text = _detail_bbcode(item)
+	if Model.is_equipment(item):
+		_detail_stats.text += "\n" + _comparacao_bbcode(item)
 
 
 func _detail_bbcode(item: Dictionary) -> String:
@@ -690,6 +765,22 @@ func _highlight_filters() -> void:
 
 func _on_filter_pressed(filter_id: String) -> void:
 	set_filter(filter_id)
+
+
+func _classe_atual() -> String:
+	var save := get_node_or_null("/root/SaveManager")
+	if save == null:
+		return "warrior"
+	var sd: Variant = save.get("save_data")
+	if sd is Dictionary:
+		return str((sd as Dictionary).get("classe", "warrior")).to_lower()
+	return "warrior"
+
+
+func _on_equipar_pedido(item_id: String) -> void:
+	_selected_id = item_id
+	item_equip_requested.emit(item_id)
+	_flash_status("Pedido: equipar %s" % item_id)
 
 
 func _on_equip_pressed() -> void:

@@ -9,6 +9,9 @@ const ESCALA_MIN := 1.15
 const ESCALA_MAX := 1.25
 const FONTE_ROTULO := 16
 const CONTORNO_ROTULO := 3
+const Tema := preload("res://scripts/ui/PainelTema.gd")
+
+signal som_pedido(tipo: String)
 
 var _botao: Button
 var _fase: float = 0.0
@@ -64,7 +67,10 @@ func _ligar(botao: Button) -> void:
 		_botao.button_up.connect(_on_press.bind(false))
 	_fase = float(_botao.get_index()) * 0.45
 	padronizar_rotulo()
+	_montar_halo()
 	_aplicar_visual()
+	if not _botao.pressed.is_connected(_on_clique):
+		_botao.pressed.connect(_on_clique)
 
 
 func padronizar_rotulo() -> void:
@@ -95,6 +101,7 @@ func _process(delta: float) -> void:
 	_fase += delta * 1.6
 	var bob := sin(_fase) * 3.0
 	_botao.position.y = _base_y + bob
+	_pulsar_holo()
 	var caption := _botao.get_node_or_null("Caption") as Label
 	if caption != null and caption.get_theme_font_size("font_size") != FONTE_ROTULO:
 		padronizar_rotulo()
@@ -103,6 +110,8 @@ func _process(delta: float) -> void:
 func _on_hover(ligado: bool) -> void:
 	_hover = ligado
 	_aplicar_visual()
+	if ligado:
+		_pedir_som("hover")
 
 
 func _on_foco(ligado: bool) -> void:
@@ -139,5 +148,54 @@ func _aplicar_visual() -> void:
 	var plate := _botao.get_node_or_null("HoloPlate") as CanvasItem
 	if plate != null and plate.material is ShaderMaterial:
 		var mat := plate.material as ShaderMaterial
-		mat.set_shader_parameter("border_width", 0.07 if (_hover or _foco) else 0.03)
+		mat.set_shader_parameter("border_width", 0.07 if (_hover or _foco) else 0.035)
 		mat.set_shader_parameter("gold_accent", Color(1.0, 0.92, 0.45) if _foco else Color(1.0, 0.86, 0.44))
+		mat.set_shader_parameter("glow_strength", 0.48 if (_hover or _foco) else 0.30)
+		mat.set_shader_parameter("scanline_strength", 0.07 if (_hover or _foco) else 0.045)
+	_botao.set_meta("medalha_ar_holo", true)
+
+
+func _montar_halo() -> void:
+	if _botao == null or _botao.get_node_or_null("MedalhaHalo") != null:
+		return
+	var halo := ColorRect.new()
+	halo.name = "MedalhaHalo"
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	halo.color = Color(0.45, 0.82, 1.0, 0.10)
+	halo.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	halo.offset_left = -34.0
+	halo.offset_right = 34.0
+	halo.offset_top = -4.0
+	halo.offset_bottom = 60.0
+	_botao.add_child(halo)
+	_botao.move_child(halo, 0)
+	var sombra := ColorRect.new()
+	sombra.name = "MedalhaSombra"
+	sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sombra.color = Color(0.02, 0.03, 0.06, 0.28)
+	sombra.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	sombra.offset_left = -26.0
+	sombra.offset_right = 26.0
+	sombra.offset_top = 8.0
+	sombra.offset_bottom = 62.0
+	_botao.add_child(sombra)
+	_botao.move_child(sombra, 0)
+
+
+func _pulsar_holo() -> void:
+	var halo := _botao.get_node_or_null("MedalhaHalo") as ColorRect
+	if halo == null:
+		return
+	var pulso := 0.08 + 0.05 * (0.5 + 0.5 * sin(_fase * 1.4))
+	if _hover or _foco:
+		pulso += 0.06
+	halo.color = Color(0.45, 0.82, 1.0, pulso)
+
+
+func _on_clique() -> void:
+	_pedir_som("click")
+
+
+func _pedir_som(tipo: String) -> void:
+	som_pedido.emit(tipo)
+	Tema.tocar_ui(_botao, tipo)

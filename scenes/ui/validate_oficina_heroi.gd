@@ -89,7 +89,7 @@ func _run() -> void:
 	check(loja != null, "Medalhão Loja abre o painel Loja")
 	check(lobby.get_node_or_null("Hero") != null, "Altar permanece com a Loja aberta")
 	router.call("close_panel", "loja")
-	await _wait(4)
+	await create_timer(0.22).timeout
 
 	var heroi_btn := lobby.find_child("Tab_heroi", true, false) as Button
 	if heroi_btn != null:
@@ -110,7 +110,7 @@ func _run() -> void:
 	check(back_heroi != null, "Herói tem botão Fechar")
 	if back_heroi != null:
 		back_heroi.pressed.emit()
-		await _wait(4)
+		await create_timer(0.22).timeout
 	check(lobby.find_child("HeroPanel", true, false) == null, "Fechar devolve o altar")
 
 	router.call("open_oficina", "pedras")
@@ -150,7 +150,7 @@ func _run() -> void:
 	check(voltar != null, "Oficina tem botão Voltar")
 	if voltar != null:
 		voltar.pressed.emit()
-		await _wait(4)
+		await create_timer(0.22).timeout
 	check(lobby.find_child("OficinaPanel", true, false) == null, "Voltar fecha a Oficina")
 	check(str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Fechar painéis mantém o Lobby Altar")
 	check(lobby.find_child("Tab_heroi", true, false) != null, "Medalhões AR continuam no altar depois de fechar")

@@ -12,6 +12,8 @@ static func aplicar(painel: Control, fechar: Callable) -> void:
 	_aplicar_alpha(painel)
 	_normalizar_fechar(painel, fechar)
 	_ligar_fundo(painel, fechar)
+	PainelTema.encaixar(painel)
+	PainelTema.entrar(painel)
 	_focar(painel)
 
 
@@ -35,8 +37,11 @@ static func _normalizar_fechar(painel: Control, fechar: Callable) -> void:
 	if btn.text.strip_edges() in ["Voltar", ""]:
 		btn.text = "Fechar"
 	if fechar.is_valid() and not btn.has_meta("overlay_fechar_ligado"):
-		if btn.pressed.get_connections().is_empty():
-			btn.pressed.connect(fechar)
+		for conn in btn.pressed.get_connections():
+			var cb: Callable = conn.get("callable", Callable())
+			if cb.is_valid():
+				btn.pressed.disconnect(cb)
+		btn.pressed.connect(fechar)
 		btn.set_meta("overlay_fechar_ligado", true)
 
 

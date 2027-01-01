@@ -71,3 +71,20 @@ godot --path . -s res://scenes/ui/capture_oficina_heroi.gd
 ## Blockers
 
 Nenhum blocker impede abrir, trocar abas e fechar os painéis. As pendências acima são de sistema/economia, fora das pastas permitidas nesta tarefa.
+
+## Painel Herói
+
+Trabalho da branch `cursor/ui-painel-heroi`, sobre a base da Oficina.
+
+- Nova cena isolada `scenes/ui/HeroPanel.tscn` com subcenas em `scenes/ui/hero/` para a ficha de combate, a seleção de classe e o quadro de equipamentos.
+- Layout alinhado à referência `docs/referencias/p4_heroi_personagem.png` (o arquivo `docs/referencias/ui_prints/05_heroi_personagem.png` ainda não está nesta base): ficha à esquerda, classes e slots no centro, ações à direita.
+- Ficha de combate com Poder de Batalha e grupos Sobrevivência, Ofensivo, Mobilidade e Progresso, todos com valores placeholder.
+- Quinze slots visuais (capacete, armadura, cinto, luvas, botas, arma, secundária, colar, anel, pulseira, asas, montaria, relíquia, mascote, acessório) e poses Auto / Parado / Andar / Atacar / Habilidade.
+- Seleção de classe com seis cartões (Guerreiro, Troiano, Arqueiro, Taoísta, Ninja, Monge), navegação anterior/próxima e prévia do retrato.
+- Sub-abas Personagem, Habilidades e Trajes. Habilidades e Trajes mostram só a estrutura visual.
+- Fundo do painel com cerca de 30% de transparência (alpha 0.70), reutilizando `PainelTema` e `themes/painel_overlay.tres`. Botão Fechar e ESC ocultam o painel.
+- Sem lógica de systems: valores placeholder, e os botões só emitem sinais.
+- Pontos de ligação para systems: `apply_combat_sheet`, `apply_equipment`, `apply_class_state`, `select_section`, `select_slot`, `preview_class`, `open`, `close`; sinais `closed`, `section_changed`, `class_previewed`, `class_confirm_requested`, `slot_selected`, `pose_selected`, `stat_focused`, `equip_best_requested`, `unequip_all_requested`, `evolution_tree_requested`.
+- `scripts/ui/HeroPanelFactory.gd` abre e fecha o overlay. O botão HERÓI do Lobby continua abrindo `Heroi.tscn` / `CharacterEquipment`, para não alterar o roteador da Oficina.
+- Validação em `scenes/ui/validate_hero_panel.gd` e captura em `scenes/ui/capture_hero_panel.gd`.
+- Arquivos que podem conflitar com `cursor/ui-paineis-funcionais`: `CHANGELOG_UI.md`. Os demais arquivos desta seção são novos.

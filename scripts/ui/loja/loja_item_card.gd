@@ -38,7 +38,8 @@ func setup(data: Dictionary) -> void:
 	_icon_glyph.text = str(item_data.get("glyph", "◇"))
 	_apply_icon(item_data.get("icone", null))
 	set_selected(_selected)
-	tooltip_text = "%s — %s" % [_name_lbl.text, _price_lbl.text]
+	tooltip_text = _tooltip_loja(item_data)
+	_pintar_raridade(str(item_data.get("raridade", "")))
 
 
 func set_selected(on: bool) -> void:
@@ -129,6 +130,29 @@ func _ensure_visuals() -> void:
 	col.add_child(_price_lbl)
 
 	set_selected(false)
+
+
+func _tooltip_loja(data: Dictionary) -> String:
+	var linhas: PackedStringArray = [
+		str(data.get("nome", item_id)),
+		"%s %s" % [str(data.get("preco", 0)), str(data.get("moeda", "ouro"))],
+	]
+	var raridade := str(data.get("raridade", ""))
+	if raridade != "":
+		linhas.append(raridade.capitalize())
+	var stats: Variant = data.get("stats", {})
+	if stats is Dictionary:
+		for key in (stats as Dictionary).keys():
+			linhas.append("%s +%s" % [str(key).capitalize(), str((stats as Dictionary)[key])])
+	return "\n".join(linhas)
+
+
+func _pintar_raridade(raridade: String) -> void:
+	var Model := load("res://scripts/ui/mochila/mochila_item_model.gd")
+	if Model == null or raridade == "":
+		return
+	var cor: Color = Model.rarity_color({"raridade": raridade})
+	_icon_fill.color = Color(cor.r, cor.g, cor.b, 0.35)
 
 
 func _apply_icon(icone: Variant) -> void:

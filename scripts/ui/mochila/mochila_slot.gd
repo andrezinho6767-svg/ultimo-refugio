@@ -85,7 +85,7 @@ func setup_item(raw: Dictionary, is_selected: bool = false) -> void:
 	var qtd := int(item.get("quantidade", 1))
 	_qty.text = ("x%d" % qtd) if qtd > 1 else ""
 	_equipped.text = "E" if bool(item.get("equipado", false)) else ""
-	tooltip_text = Model.display_name(item)
+	tooltip_text = _tooltip_item(item)
 	_apply_border(Model.rarity_color(item), selected, true)
 
 
@@ -177,6 +177,13 @@ func _apply_border(color: Color, is_selected: bool, is_occupied: bool) -> void:
 	add_theme_stylebox_override("pressed", sb)
 	add_theme_stylebox_override("disabled", sb)
 	add_theme_stylebox_override("focus", sb)
+
+
+func _tooltip_item(item: Dictionary) -> String:
+	var linhas: PackedStringArray = [Model.display_name(item), Model.rarity_label(item)]
+	for linha in Model.format_stats(item):
+		linhas.append(linha)
+	return "\n".join(linhas)
 
 
 func _on_pressed() -> void:

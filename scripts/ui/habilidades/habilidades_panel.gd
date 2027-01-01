@@ -209,6 +209,10 @@ func _refresh_slots() -> void:
 	_clear_children(_active_slots)
 	_clear_children(_passive_host)
 	var skills := _skills_of(_class_id)
+	if skills.is_empty():
+		_status.text = "Nenhuma habilidade nesta classe."
+		_refresh_detail()
+		return
 	if _selected_skill_id != "" and Mock.find_skill(skills, _selected_skill_id).is_empty():
 		_selected_skill_id = ""
 	var split := Mock.split_slots(skills)

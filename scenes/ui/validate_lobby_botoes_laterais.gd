@@ -192,6 +192,8 @@ func _run() -> void:
 
 	await _fluxo_dezesseis(lobby, router)
 	await _oficina_pelos_atalhos(lobby, router)
+	await _conteudo_informacao(lobby, router)
+	await _navegacao_teclado(lobby, router)
 	_auditar_icones()
 
 	_finish()
@@ -312,6 +314,93 @@ func _oficina_pelos_atalhos(lobby: Node, router: Node) -> void:
 	await _wait(8)
 	check(lobby.find_child("OficinaPanel", true, false) != null, "Link do Ferreiro abre a Oficina")
 	check(lobby.find_child("Tab_oficina", true, false) == null, "Oficina continua sem medalhão novo")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+
+func _acao(nome: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = nome
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	var solta := InputEventAction.new()
+	solta.action = nome
+	solta.pressed = false
+	Input.parse_input_event(solta)
+
+
+func _conteudo_informacao(lobby: Node, router: Node) -> void:
+	var moedas := lobby.find_child("Tab_moedas", true, false) as Button
+	if moedas != null:
+		moedas.pressed.emit()
+	await _wait(8)
+	check(lobby.find_child("Moeda_ouro", true, false) != null, "Moedas mostra o saldo de ouro")
+	check(lobby.find_child("MoedaGanha_ouro", true, false) != null, "Moedas mostra de onde vem o ouro")
+	check(lobby.find_child("MoedasHistoricoVazio", true, false) != null or lobby.find_child("MoedasMov_0", true, false) != null, "Moedas mostra movimentos ou o estado vazio")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+	var cronicas := lobby.find_child("Tab_cronicas", true, false) as Button
+	if cronicas != null:
+		cronicas.pressed.emit()
+	await _wait(8)
+	check(lobby.find_child("CronicasTitulo", true, false) != null, "Crônicas mostra o capítulo")
+	var tem_cronica := false
+	for node in lobby.find_children("Cronica_*", "PanelContainer", true, false):
+		tem_cronica = true
+		break
+	check(tem_cronica, "Crônicas lista os capítulos")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+	var contas := lobby.find_child("Tab_contas", true, false) as Button
+	if contas != null:
+		contas.pressed.emit()
+	await _wait(8)
+	check(lobby.find_child("ContasPerfil", true, false) != null, "Contas mostra o perfil")
+	check(lobby.find_child("ContasSlot_1", true, false) != null, "Contas mostra o slot de save")
+	check(lobby.find_child("ContasApagarAviso", true, false) != null, "Contas informa que apagar conta não tem sistema")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+
+func _navegacao_teclado(lobby: Node, router: Node) -> void:
+	var jogar := lobby.find_child("Tab_jogar", true, false) as Button
+	if jogar != null:
+		jogar.grab_focus()
+	await _wait(2)
+	_acao("ui_down")
+	await _wait(3)
+	var foco := lobby.get_viewport().gui_get_focus_owner() if lobby.get_viewport() != null else null
+	check(foco != null and str(foco.name) == "Tab_heroi", "Seta para baixo passa de Jogar para Herói")
+	_acao("ui_accept")
+	await _wait(10)
+	check(lobby.find_child("HeroPanel", true, false) != null, "Confirmar abre o medalhão em foco")
+	_acao("ui_down")
+	await _wait(3)
+	var foco_painel := lobby.get_viewport().gui_get_focus_owner() if lobby.get_viewport() != null else null
+	check(foco_painel != null and lobby.find_child("HeroPanel", true, false) != null and (lobby.find_child("HeroPanel", true, false) as Node).is_ancestor_of(foco_painel), "Seta percorre os itens do painel aberto")
+	_acao("ui_cancel")
+	await _wait(6)
+	check(lobby.find_child("HeroPanel", true, false) == null, "Voltar fecha o painel")
+	check(router == null or str(router.call("painel_aberto")) == "", "Voltar limpa o overlay")
+
+	var mochila := lobby.find_child("Tab_mochila", true, false) as Button
+	if mochila != null:
+		mochila.pressed.emit()
+	await _wait(8)
+	var slot := lobby.find_child("MochilaPanel", true, false)
+	var tip := ""
+	if slot != null:
+		for btn in slot.find_children("*", "Button", true, false):
+			if str((btn as Button).tooltip_text).contains("\n"):
+				tip = (btn as Button).tooltip_text
+				break
+	check(tip.contains("\n"), "Slot da Mochila mostra tooltip com raridade ou stats")
 	if router != null:
 		router.call("close_panel")
 	await _wait(4)

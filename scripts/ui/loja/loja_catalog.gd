@@ -162,7 +162,31 @@ static func normalize_item(raw: Dictionary) -> Dictionary:
 		"glyph": glyph,
 		"categoria": categoria,
 		"icone": raw.get("icone", _icone_de(item_id, categoria)),
+		"raridade": _raridade_de(raw),
+		"stats": _stats_de(raw),
 	}
+
+
+static func _raridade_de(raw: Dictionary) -> String:
+	if str(raw.get("raridade", "")) != "":
+		return str(raw.get("raridade", ""))
+	var entrega: Variant = raw.get("entrega", {})
+	if entrega is Dictionary:
+		var item: Variant = (entrega as Dictionary).get("item", {})
+		if item is Dictionary:
+			return str((item as Dictionary).get("raridade", ""))
+	return ""
+
+
+static func _stats_de(raw: Dictionary) -> Dictionary:
+	if raw.get("stats", {}) is Dictionary and not (raw.get("stats", {}) as Dictionary).is_empty():
+		return (raw.get("stats", {}) as Dictionary).duplicate(true)
+	var entrega: Variant = raw.get("entrega", {})
+	if entrega is Dictionary:
+		var item: Variant = (entrega as Dictionary).get("item", {})
+		if item is Dictionary and (item as Dictionary).get("stats", {}) is Dictionary:
+			return ((item as Dictionary).get("stats", {}) as Dictionary).duplicate(true)
+	return {}
 
 
 static func _icone_de(item_id: String, _categoria: String) -> Texture2D:

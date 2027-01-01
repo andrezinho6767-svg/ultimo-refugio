@@ -315,6 +315,13 @@ func _preencher_grade() -> void:
 	_limpar_grade()
 	_grade.columns = 4 if _aba == "gemas" else 6
 	var itens := Catalogo.itens_da_aba(_aba)
+	if itens.is_empty():
+		var vazio := Label.new()
+		vazio.name = "OficinaGradeVazia"
+		vazio.text = "Nenhum item nesta aba."
+		Tema.style_label(vazio, false)
+		_grade.add_child(vazio)
+		return
 	if _selecionado.is_empty() and not itens.is_empty():
 		_selecionado = itens[0]
 	for item in itens:
@@ -363,6 +370,8 @@ func _card_item(item: Dictionary) -> Button:
 	nome.add_theme_font_size_override("font_size", 12)
 	nome.add_theme_color_override("font_color", Tema.TEXT)
 	col.add_child(nome)
+	btn.tooltip_text = "%s\nVocê tem %s" % [str(item.get("nome", id)), Tema.fmt_int(Catalogo.quantidade(self, item))]
+	btn.focus_mode = Control.FOCUS_ALL
 	btn.pressed.connect(func() -> void:
 		_selecionado = item
 		_refresh()

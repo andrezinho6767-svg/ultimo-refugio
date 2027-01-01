@@ -6,6 +6,18 @@ Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60
 
 Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
 
+## Moedas, Crônicas, Contas e navegação
+
+Moedas lê o saldo no `EconomyManager` e mostra, para cada moeda do mapa §11, de onde ela vem e onde é gasta. Sem histórico no save, o painel diz que nenhum movimento foi registrado.
+
+Crônicas lista o capítulo sequencial do mapa §7.3 com progresso do `MissoesManager` quando ele responde, e os registros de lore. Sem progresso, a estrutura do mapa aparece em estado vazio.
+
+Contas mostra perfil, nível, XP, slots de save e versão. Apagar conta continua sem sistema ligado, e o painel informa isso.
+
+Setas e D-pad percorrem os medalhões e os itens do painel aberto. Confirmar abre e voltar fecha.
+
+A revisão de Oficina, Loja, Modos, Habilidades e Mochila acrescentou tooltip com raridade e stats, borda de raridade na Loja e estado vazio quando a lista não tem item.
+
 ## Overlays do fluxo original, Oficina e ícones
 
 Trajes, Loteria, Ranking e Missões abrem as cenas que já existiam (`Trajes.tscn`, `Lottery.tscn`, `Ranking.tscn`, `Missions.tscn`) como overlay sobre o lobby. Diário abre `Daily.tscn` no mesmo esquema, sem trocar de cena. Moedas, Crônicas e Contas continuam no painel de informação do altar, agora com o mesmo tema, Fechar, ESC e clique fora.

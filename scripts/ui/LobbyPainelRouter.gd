@@ -19,6 +19,7 @@ const RankingFactory := preload("res://ui/ranking/ranking_factory.gd")
 const MissionsFactory := preload("res://ui/missions/missions_factory.gd")
 const DailyScene := preload("res://scenes/ui/Daily.tscn")
 const Overlay := preload("res://scripts/ui/OverlayConsistencia.gd")
+const Navegacao := preload("res://scripts/ui/NavegacaoFoco.gd")
 
 const LAYER := 22
 
@@ -187,6 +188,10 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Navegacao.tratar(self, event):
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if _aberto != "":
 			close_panel(_aberto)

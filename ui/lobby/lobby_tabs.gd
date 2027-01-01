@@ -40,6 +40,7 @@ var _title: Label
 var _body: RichTextLabel
 var _actions: HBoxContainer
 var _extra: VBoxContainer
+var _extra_scroll: ScrollContainer
 var _status: Label
 var _icons: Dictionary = {}
 var _hero_panel: Control = null
@@ -263,10 +264,17 @@ func _build_shell() -> void:
 	_body.add_theme_color_override("default_color", Color(0.92, 0.95, 1.0))
 	vbox.add_child(_body)
 
+	_extra_scroll = ScrollContainer.new()
+	_extra_scroll.name = "TabExtraScroll"
+	_extra_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_extra_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_extra_scroll.visible = false
+	vbox.add_child(_extra_scroll)
 	_extra = VBoxContainer.new()
 	_extra.name = "TabExtra"
+	_extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_extra.add_theme_constant_override("separation", 6)
-	vbox.add_child(_extra)
+	_extra_scroll.add_child(_extra)
 
 	_status = Label.new()
 	_status.name = "TabStatus"
@@ -284,6 +292,7 @@ func _build_shell() -> void:
 func _show_panel(tab_id: String) -> void:
 	_clear_dynamic()
 	_status.text = ""
+	_usar_cards(tab_id in ["moedas", "cronicas", "contas"])
 	var spec := Catalog.tab_by_id(tab_id)
 	_title.text = String(spec.get("label", tab_id))
 	_panel_host.visible = true
@@ -520,44 +529,10 @@ func _fill_set() -> void:
 
 
 func _fill_moedas() -> void:
-	var sd := Catalog.save_data(self)
-	var mat: Dictionary = sd.get("mat", {})
-	var gem: Dictionary = sd.get("gem", {})
-	var gold_cfg: Variant = Catalog.load_json("res://data/gold.json")
-	var lines: PackedStringArray = []
-	lines.append("[b]Economia — mapa v99 §11[/b]")
-	lines.append("Ouro: %s    Cristais: %s    Jade: %s" % [Catalog.fmt_int(int(sd.get("ouro", 0))), Catalog.fmt_int(int(sd.get("cristais", 0))), Catalog.fmt_int(int(sd.get("jade", 0)))])
-	lines.append("PB: %s    Energia: %s    Pontos Espirituais: %s" % [Catalog.fmt_int(int(sd.get("pb", 0))), str(sd.get("energia", 0)), str(sd.get("pontos_espirituais", 0))])
-	lines.append("Início do mapa: 300 ouro e 20 cristais.")
-	lines.append("")
-	lines.append("[b]Ganha / gasta[/b]")
-	lines.append("• Ouro — batalhas, venda, missões, calendário / aprimorar, bênção, refino, loja")
-	lines.append("• Cristais — chefes, arena, missões, jackpot / itens raros, trajes, loteria")
-	lines.append("• Jade — fragmentos, passe / polimento")
-	lines.append("• PB — vitórias, arena, chefes, caixas, marcos / árvore")
-	lines.append("• Pontos Espirituais — quebrar itens / Compose +13 a +20")
-	lines.append("• Energia — tempo e passe / entrar em modos")
-	lines.append("• Fragmento Espiritual — fim de luta / refino, estrelas, polimento, trocas")
-	lines.append("• Essência — chefes ≥3º / evolução de raridade")
-	lines.append("")
-	lines.append("[b]Materiais[/b]")
-	for k in mat.keys():
-		lines.append("• %s: %s" % [str(k), str(mat[k])])
-	lines.append("")
-	lines.append("[b]Gemas[/b]")
-	for k in gem.keys():
-		lines.append("• %s: %s" % [str(k), str(gem[k])])
-	var graus: Variant = sd.get("gemas_por_grau", {})
-	if graus is Dictionary:
-		lines.append("")
-		lines.append("[b]Gemas por grau[/b]")
-		for tipo in (graus as Dictionary).keys():
-			lines.append("• %s: %s" % [str(tipo), str((graus as Dictionary)[tipo])])
-	if gold_cfg is Dictionary:
-		lines.append("")
-		lines.append("Ouro base por inimigo: %s    por chefe: %s" % [str(gold_cfg.get("base_por_inimigo", "-")), str(gold_cfg.get("base_por_chefe", "-"))])
-	_body.text = "\n".join(lines)
-	var oficina := _action_btn("Abrir Oficina v99")
+	var Info := preload("res://scripts/ui/PainelInformacao.gd")
+	Info.preencher_moedas(self, _extra)
+	var oficina := _action_btn("Abrir Oficina")
+	oficina.name = "AbrirOficina"
 	oficina.pressed.connect(_abrir_oficina)
 
 
@@ -655,30 +630,8 @@ func _fill_spirit() -> void:
 
 
 func _fill_cronicas() -> void:
-	var dialogues: Variant = Catalog.load_json("res://data/dialogues.json")
-	var stages: Variant = Catalog.load_json("res://data/stages.json")
-	var lines: PackedStringArray = []
-	lines.append("[b]Crônicas — mapa v99 §7.3[/b]")
-	var V99 := load("res://ui/missions/missions_v99.gd")
-	if V99 != null:
-		for row in V99.CHRONICLES:
-			lines.append("%d. %s · Nv. %s · %s %s" % [int(row.get("n", 0)), str(row.get("titulo", "")), str(row.get("nivel", 0)), str(row.get("tipo", "")), str(row.get("meta", 0))])
-	lines.append("")
-	lines.append("[b]Crônicas da Cidadela Crepuscular[/b]")
-	lines.append("Registros do santuário, da forja e das terras além do altar.")
-	lines.append("")
-	if dialogues is Dictionary:
-		for k in (dialogues as Dictionary).keys():
-			var d: Dictionary = dialogues[k]
-			lines.append("[b]%s[/b] — %s" % [str(d.get("npc", k)), str(d.get("texto", ""))])
-	lines.append("")
-	lines.append("[b]Terras[/b]")
-	if stages is Dictionary:
-		for k in (stages as Dictionary).keys():
-			var s: Dictionary = stages[k]
-			var extra := str(s.get("descricao", ""))
-			lines.append("• %s%s" % [str(s.get("nome", k)), (" — " + extra) if extra != "" else ""])
-	_body.text = "\n".join(lines)
+	var Info := preload("res://scripts/ui/PainelInformacao.gd")
+	Info.preencher_cronicas(self, _extra)
 
 
 func _fill_missoes() -> void:
@@ -761,23 +714,9 @@ func _fill_ranking() -> void:
 
 
 func _fill_contas() -> void:
-	var sd := Catalog.save_data(self)
-	var cfg: Variant = Catalog.load_json("res://data/save_config.json")
-	var ver: Variant = Catalog.load_json("res://data/version.json")
-	var lines: PackedStringArray = []
-	lines.append("[b]Conta local[/b]")
-	lines.append("Nome: %s" % str(sd.get("nome", "Herói")))
-	lines.append("Classe: %s    Nível: %s" % [Catalog.class_name_pt(sd), str(sd.get("nivel", 1))])
-	lines.append("Save: user://refugio_save.json")
-	if cfg is Dictionary:
-		lines.append("Slots configurados: %s    Auto-save: %s    Intervalo: %ss" % [
-			str(cfg.get("slots", 1)), str(cfg.get("auto_save", true)), str(cfg.get("intervalo", 60))
-		])
-	if ver is Dictionary:
-		lines.append("Versão: %s.%s.%s %s" % [str(ver.get("major", 0)), str(ver.get("minor", 0)), str(ver.get("patch", 0)), str(ver.get("build", ""))])
-	lines.append("")
-	lines.append("O protótipo usa um único arquivo de save. Os slots extras de data/save_config.json ficam reservados.")
-	_body.text = "\n".join(lines)
+	_clear_dynamic()
+	var Info := preload("res://scripts/ui/PainelInformacao.gd")
+	Info.preencher_contas(self, _extra)
 	var save_btn := _action_btn("Salvar agora")
 	save_btn.pressed.connect(func() -> void:
 		_persist_feedback("salvando")
@@ -1007,8 +946,8 @@ func _layout_panel() -> void:
 	var vp := Vector2(1280, 720)
 	if get_viewport() != null:
 		vp = get_viewport().get_visible_rect().size
-	var w := minf(760.0, vp.x - 180.0)
-	var h := minf(500.0, vp.y - 150.0)
+	var w := minf(860.0, vp.x - 160.0)
+	var h := minf(640.0, vp.y - 100.0)
 	_panel.size = Vector2(w, h)
 	_panel.position = Vector2((vp.x - w) * 0.5, 78.0)
 
@@ -1018,6 +957,16 @@ func _refresh_icon_states() -> void:
 		var icon: Button = _icons[id]
 		if icon != null and icon.has_method("set_active"):
 			icon.call("set_active", String(id) == _active_id)
+
+
+func _usar_cards(ativo: bool) -> void:
+	if _body != null:
+		_body.visible = not ativo
+		if ativo:
+			_body.text = ""
+	if _extra_scroll != null:
+		_extra_scroll.visible = true
+		_extra_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL if ativo else Control.SIZE_SHRINK_BEGIN
 
 
 func _clear_dynamic() -> void:

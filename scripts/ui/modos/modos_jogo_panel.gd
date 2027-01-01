@@ -223,6 +223,13 @@ func _preencher_cartoes() -> void:
 		child.queue_free()
 	_buttons.clear()
 	var modos := Catalog.modos()
+	if modos.is_empty():
+		var vazio := Label.new()
+		vazio.name = "ModosJogoVazio"
+		vazio.text = "Nenhum modo disponível."
+		ThemeKit.style_body(vazio, true)
+		_lista.add_child(vazio)
+		return
 	var i := 0
 	while i < modos.size():
 		var linha := HBoxContainer.new()

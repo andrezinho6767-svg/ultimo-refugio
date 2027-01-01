@@ -213,6 +213,24 @@ func spend_many(custos: Dictionary, motivo: String = "spend") -> Dictionary:
 	return _ok("Custo debitado", {"saldos": get_all_balances(), "custos": costs})
 
 
+func _destino_material(dst: String) -> bool:
+	var mats: Variant = data.get("materiais_troca", {})
+	return mats is Dictionary and (mats as Dictionary).has(dst)
+
+
+func _creditar_material(mat_id: String, qtd: int) -> Dictionary:
+	var save := _save()
+	if save == null:
+		return _fail("Sem save")
+	if not (save.save_data.get("mat", null) is Dictionary):
+		save.save_data["mat"] = {}
+	var mats: Dictionary = save.save_data["mat"]
+	mats[mat_id] = maxi(0, int(mats.get(mat_id, 0))) + qtd
+	if mat_id == "pedra":
+		mats["pedra_1"] = int(mats.get("pedra", 0))
+	return _ok("Material creditado", {"material": mat_id, "qtd": qtd})
+
+
 func conversion_row(de: String, para: String) -> Dictionary:
 	var src := canonical_id(de)
 	var dst := canonical_id(para)
@@ -266,7 +284,13 @@ func convert(de: String, para: String, quantidade_de: int) -> Dictionary:
 	var spend_res := spend_many({src: quantidade_de}, "conversao:%s" % conv_id)
 	if not bool(spend_res.get("ok", false)):
 		return spend_res
-	var add_res := add_many({dst: ganho}, "conversao:%s" % conv_id)
+	var add_res: Dictionary
+	if _moedas().has(dst):
+		add_res = add_many({dst: ganho}, "conversao:%s" % conv_id)
+	elif _destino_material(dst):
+		add_res = _creditar_material(dst, ganho)
+	else:
+		add_res = _fail("Destino de conversão desconhecido: %s" % dst)
 	if not bool(add_res.get("ok", false)):
 		add_many({src: quantidade_de}, "estorno_conversao:%s" % conv_id)
 		return add_res
@@ -384,14 +408,57 @@ func persist_to_save(_store_disk: bool = false) -> void:
 
 func reset_economy() -> void:
 	_ensure_ready()
+	var save := _save()
+	# O reset devolve moedas ao valor inicial e não apaga a mochila nem materiais que não são moeda.
+	var inv_guard: Variant = null
+	var mat_guard: Dictionary = {}
+	if save != null:
+		if save.save_data.get("inv", null) is Array:
+			inv_guard = (save.save_data["inv"] as Array).duplicate(true)
+		if save.save_data.get("mat", null) is Dictionary:
+			mat_guard = (save.save_data["mat"] as Dictionary).duplicate(true)
 	_saldos.clear()
 	for cid in currency_ids():
 		_saldos[cid] = int(currency_def(cid).get("inicial", 0))
-	var save := _save()
 	if save != null:
 		save.save_data[SAVE_KEY] = _empty_eco_block()
 	_write_balances_to_save()
+	if save != null:
+		if inv_guard is Array:
+			save.save_data["inv"] = inv_guard
+		if not mat_guard.is_empty():
+			if not (save.save_data.get("mat", null) is Dictionary):
+				save.save_data["mat"] = {}
+			var mats: Dictionary = save.save_data["mat"]
+			for chave in mat_guard:
+				if not _material_e_moeda(str(chave)):
+					mats[chave] = mat_guard[chave]
 	_persist_and_store()
+
+
+func _material_e_moeda(chave: String) -> bool:
+	for cid in currency_ids():
+		var pers: Dictionary = currency_def(cid).get("persistencia", {}) if currency_def(cid).get("persistencia", {}) is Dictionary else {}
+		if str(pers.get("tipo", "")) == "mat" and str(pers.get("chave", cid)) == chave:
+			return true
+		if bool(pers.get("espelho_mat", false)) and str(pers.get("chave", cid)) == chave:
+			return true
+	return false
+
+
+## Mapa 3.4: FRAG_PEDRA=5 e FRAG_PEROLA=40. destino = "pedra" ou "perola".
+func trocar_fragmentos(destino: String, vezes: int = 1) -> Dictionary:
+	var dst := destino.strip_edges().to_lower()
+	if dst in ["pedra", "pedra_1", "pedra+1"]:
+		dst = "pedra"
+	elif dst in ["perola", "pérola"]:
+		dst = "perola"
+	else:
+		return _fail("Destino de troca inválido")
+	if vezes <= 0:
+		return _fail("Quantidade deve ser positiva")
+	var precisa := 5 if dst == "pedra" else 40
+	return self.convert("frag", dst, precisa * vezes)
 
 
 func migrate_save_dict(save_dict: Dictionary) -> Dictionary:

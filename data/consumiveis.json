@@ -1,0 +1,519 @@
+{
+  "versao": "v99",
+  "descricao": "Catálogo completo de consumíveis: poções, HoT, buffs temporários, antídotos e restrições. Valores já existentes no repositório estão marcados em 'fonte'; o restante foi escolhido para o dono validar.",
+  "chave_save": "consumiveis",
+  "hotbar_slots": 4,
+  "hotbar_padrao": ["pocao_vida", "pocao_mana", "elixir_forca", "antidoto"],
+  "auto_uso_padrao": {
+    "ativo": false,
+    "hp_pct": 0.35,
+    "mana_pct": 0.2,
+    "id_vida": "pocao_vida",
+    "id_mana": "pocao_mana",
+    "intervalo": 0.5
+  },
+  "exige_vivo": true,
+  "exige_combate_padrao": true,
+  "permite_fora_de_combate": ["elixir_sabedoria", "elixir_fortuna", "elixir_caca"],
+  "grupos_cooldown": {
+    "pocoes": 3.0,
+    "elixires": 1.0,
+    "antidotos": 2.0,
+    "fortuna": 8.0,
+    "escudos": 6.0
+  },
+  "limites_fase": {
+    "global": 12,
+    "pocoes": 8,
+    "elixires": 4,
+    "antidotos": 4,
+    "fortuna": 2,
+    "escudos": 3
+  },
+  "tetos_modificadores": {
+    "atk": 1.0,
+    "def": 0.75,
+    "vel": 0.6,
+    "crit": 0.5,
+    "esquiva": 0.45,
+    "regen_vida": 12.0,
+    "regen_mana": 10.0,
+    "xp": 1.0,
+    "ouro": 1.0,
+    "drop": 0.75,
+    "precisao": 0.3,
+    "penetracao": 0.4
+  },
+  "aliases_inventario": {
+    "cura": "pocao_vida",
+    "heal": "pocao_vida",
+    "energia": "pocao_mana",
+    "mana": "pocao_mana",
+    "atk_buff": "elixir_forca",
+    "atk_temp": "elixir_forca",
+    "Poção de Vida": "pocao_vida",
+    "Poção de Mana": "pocao_mana",
+    "Poção de Força": "elixir_forca",
+    "Elixir de Força": "elixir_forca",
+    "Poção Maior": "pocao_vida_maior"
+  },
+  "restricoes_modo": {
+    "campanha": {},
+    "torre": {
+      "limite_fase_global": 10
+    },
+    "arena": {
+      "proibidos_categorias": ["fortuna"],
+      "limite_fase_global": 6,
+      "limites_fase": {"pocoes": 4, "elixires": 2, "fortuna": 0}
+    },
+    "sobrevivencia": {
+      "limite_fase_global": 16,
+      "limites_fase": {"pocoes": 12}
+    },
+    "chefes": {
+      "limite_fase_global": 10
+    },
+    "ascensao": {
+      "limite_fase_global": 10
+    },
+    "espiritual": {},
+    "tita": {
+      "limite_fase_global": 8,
+      "limites_fase": {"pocoes": 6, "elixires": 3}
+    },
+    "acampamento": {
+      "limite_fase_global": 20
+    },
+    "campanha_dificil": {
+      "limite_fase_global": 10
+    },
+    "torre_infernal": {
+      "limite_fase_global": 8,
+      "limites_fase": {"pocoes": 6}
+    },
+    "sobrevivencia_extrema": {
+      "limite_fase_global": 10,
+      "proibidos": ["elixir_imortalidade"],
+      "limites_fase": {"pocoes": 6, "elixires": 3}
+    },
+    "infinito": {
+      "alias_de": "sobrevivencia"
+    }
+  },
+  "itens": {
+    "pocao_vida": {
+      "nome": "Poção de Vida",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 1,
+      "tamanho": "pequena",
+      "preco_ouro": 35,
+      "fonte": "SaveManager starter valor 50; ShopItems/PR#11 preço 35 e entrega 60; catálogo usa 50 como valor de uso padrão e respeita 'valor' do item no inventário",
+      "efeitos": [{"tipo": "cura", "valor": 50}],
+      "aliases_efeito": ["cura", "heal"],
+      "aliases_nome": ["Poção de Vida"]
+    },
+    "pocao_vida_media": {
+      "nome": "Poção de Vida Média",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 70,
+      "efeitos": [{"tipo": "cura", "valor": 100}]
+    },
+    "pocao_vida_maior": {
+      "nome": "Poção de Vida Maior",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 3,
+      "tamanho": "grande",
+      "preco_ouro": 120,
+      "fonte": "data/shop_extra.json e recipes_extra.json citam pocao_maior / Poção Maior",
+      "efeitos": [{"tipo": "cura", "valor": 180}],
+      "aliases_nome": ["Poção Maior"]
+    },
+    "pocao_vida_percentual": {
+      "nome": "Poção de Vida Percentual",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 3,
+      "tamanho": "grande",
+      "preco_ouro": 140,
+      "efeitos": [{"tipo": "cura_pct", "valor": 0.35}]
+    },
+    "pocao_vida_regenerativa": {
+      "nome": "Poção Regenerativa",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 80,
+      "efeitos": [{"tipo": "hot_vida", "por_segundo": 8, "duracao": 8, "regra": "refresh"}]
+    },
+    "pocao_mana": {
+      "nome": "Poção de Mana",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 1,
+      "tamanho": "pequena",
+      "preco_ouro": 30,
+      "fonte": "SaveManager starter valor 30; ShopItems/PR#11 preço 30 e entrega 35; catálogo usa 30 e respeita 'valor' do inventário",
+      "efeitos": [{"tipo": "mana", "valor": 30}],
+      "aliases_efeito": ["energia", "mana"],
+      "aliases_nome": ["Poção de Mana"]
+    },
+    "pocao_mana_media": {
+      "nome": "Poção de Mana Média",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 60,
+      "efeitos": [{"tipo": "mana", "valor": 55}]
+    },
+    "pocao_mana_maior": {
+      "nome": "Poção de Mana Maior",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 3,
+      "tamanho": "grande",
+      "preco_ouro": 100,
+      "efeitos": [{"tipo": "mana", "valor": 90}]
+    },
+    "pocao_mana_regenerativa": {
+      "nome": "Poção de Mana Regenerativa",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 70,
+      "efeitos": [{"tipo": "hot_mana", "por_segundo": 4, "duracao": 8, "regra": "refresh"}]
+    },
+    "pocao_espiritual": {
+      "nome": "Poção Espiritual",
+      "categoria": "pocao",
+      "grupo_cooldown": "pocoes",
+      "grupo_limite": "pocoes",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 90,
+      "efeitos": [
+        {"tipo": "cura", "valor": 40},
+        {"tipo": "mana", "valor": 25}
+      ]
+    },
+    "pocao_escudo": {
+      "nome": "Poção de Escudo",
+      "categoria": "escudo",
+      "grupo_cooldown": "escudos",
+      "grupo_limite": "escudos",
+      "tier": 2,
+      "tamanho": "media",
+      "preco_ouro": 85,
+      "efeitos": [{"tipo": "escudo", "valor": 40, "duracao": 8}]
+    },
+    "elixir_forca": {
+      "nome": "Elixir de Força",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 50,
+      "fonte": "data/consumables.json elixir_forca 0.15/60s preço 50; data/buffs.json forca",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_forca",
+        "duracao": 60,
+        "regra": "maior",
+        "mods": {"atk": 0.15}
+      }],
+      "aliases_efeito": ["atk_buff", "atk_temp"],
+      "aliases_nome": ["Poção de Força", "Elixir de Força"]
+    },
+    "elixir_forca_maior": {
+      "nome": "Elixir de Força Maior",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 2,
+      "preco_ouro": 110,
+      "fonte": "data/buff_variants.json super_forca 0.30/30s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_forca",
+        "duracao": 30,
+        "regra": "maior",
+        "mods": {"atk": 0.3}
+      }]
+    },
+    "elixir_protecao": {
+      "nome": "Elixir de Proteção",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 50,
+      "fonte": "data/buffs.json protecao 0.15/60s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_protecao",
+        "duracao": 60,
+        "regra": "maior",
+        "mods": {"def": 0.15}
+      }]
+    },
+    "elixir_protecao_maior": {
+      "nome": "Elixir de Proteção Maior",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 2,
+      "preco_ouro": 110,
+      "fonte": "data/buff_variants.json super_protecao 0.30/30s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_protecao",
+        "duracao": 30,
+        "regra": "maior",
+        "mods": {"def": 0.3}
+      }]
+    },
+    "elixir_velocidade": {
+      "nome": "Elixir de Velocidade",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 45,
+      "fonte": "data/buffs.json velocidade 0.20/30s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_velocidade",
+        "duracao": 30,
+        "regra": "maior",
+        "mods": {"vel": 0.2}
+      }]
+    },
+    "elixir_velocidade_maior": {
+      "nome": "Elixir de Velocidade Maior",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 2,
+      "preco_ouro": 95,
+      "fonte": "data/buff_variants.json super_velocidade 0.40/15s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_velocidade",
+        "duracao": 15,
+        "regra": "maior",
+        "mods": {"vel": 0.4}
+      }]
+    },
+    "elixir_critico": {
+      "nome": "Elixir de Crítico",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 70,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_critico",
+        "duracao": 45,
+        "regra": "stack",
+        "stacks_max": 2,
+        "mods": {"crit": 0.08}
+      }]
+    },
+    "elixir_esquiva": {
+      "nome": "Elixir de Esquiva",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 70,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_esquiva",
+        "duracao": 30,
+        "regra": "refresh",
+        "mods": {"esquiva": 0.08}
+      }]
+    },
+    "elixir_regen": {
+      "nome": "Elixir de Regeneração",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 75,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_regen",
+        "duracao": 20,
+        "regra": "refresh",
+        "mods": {"regen_vida": 2.0, "regen_mana": 1.0}
+      }]
+    },
+    "elixir_furia": {
+      "nome": "Elixir de Fúria",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 2,
+      "preco_ouro": 90,
+      "fonte": "data/buffs.json furia atk 0.30 + vel 0.20 / 15s",
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_furia",
+        "duracao": 15,
+        "regra": "refresh",
+        "mods": {"atk": 0.3, "vel": 0.2}
+      }]
+    },
+    "elixir_precisao": {
+      "nome": "Elixir de Precisão",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 65,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_precisao",
+        "duracao": 30,
+        "regra": "refresh",
+        "mods": {"precisao": 0.08}
+      }]
+    },
+    "elixir_penetracao": {
+      "nome": "Elixir de Penetração",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 1,
+      "preco_ouro": 80,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_penetracao",
+        "duracao": 30,
+        "regra": "refresh",
+        "mods": {"penetracao": 0.08}
+      }]
+    },
+    "elixir_imortalidade": {
+      "nome": "Elixir da Última Luz",
+      "categoria": "buff",
+      "grupo_cooldown": "elixires",
+      "grupo_limite": "elixires",
+      "tier": 3,
+      "preco_ouro": 220,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_imortalidade",
+        "duracao": 6,
+        "regra": "maior",
+        "mods": {"def": 0.5, "regen_vida": 6.0}
+      }]
+    },
+    "elixir_sabedoria": {
+      "nome": "Elixir de Sabedoria",
+      "categoria": "fortuna",
+      "grupo_cooldown": "fortuna",
+      "grupo_limite": "fortuna",
+      "exige_combate": false,
+      "tier": 1,
+      "preco_ouro": 100,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_sabedoria",
+        "duracao": 90,
+        "regra": "refresh",
+        "mods": {"xp": 0.2}
+      }]
+    },
+    "elixir_fortuna": {
+      "nome": "Elixir de Fortuna",
+      "categoria": "fortuna",
+      "grupo_cooldown": "fortuna",
+      "grupo_limite": "fortuna",
+      "exige_combate": false,
+      "tier": 1,
+      "preco_ouro": 100,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_fortuna",
+        "duracao": 90,
+        "regra": "refresh",
+        "mods": {"ouro": 0.2}
+      }]
+    },
+    "elixir_caca": {
+      "nome": "Elixir de Caça",
+      "categoria": "fortuna",
+      "grupo_cooldown": "fortuna",
+      "grupo_limite": "fortuna",
+      "exige_combate": false,
+      "tier": 1,
+      "preco_ouro": 120,
+      "efeitos": [{
+        "tipo": "buff",
+        "id": "elixir_caca",
+        "duracao": 90,
+        "regra": "refresh",
+        "mods": {"drop": 0.15}
+      }]
+    },
+    "antidoto": {
+      "nome": "Antídoto",
+      "categoria": "antidoto",
+      "grupo_cooldown": "antidotos",
+      "grupo_limite": "antidotos",
+      "tier": 1,
+      "preco_ouro": 25,
+      "fonte": "data/debuffs.json veneno",
+      "efeitos": [{"tipo": "limpar", "status": ["veneno"]}]
+    },
+    "antidoto_completo": {
+      "nome": "Antídoto Completo",
+      "categoria": "antidoto",
+      "grupo_cooldown": "antidotos",
+      "grupo_limite": "antidotos",
+      "tier": 2,
+      "preco_ouro": 55,
+      "fonte": "data/debuffs.json veneno/lentidao/fraqueza",
+      "efeitos": [{"tipo": "limpar", "status": ["veneno", "lentidao", "fraqueza"]}]
+    },
+    "tonico_descongelante": {
+      "nome": "Tônico Descongelante",
+      "categoria": "antidoto",
+      "grupo_cooldown": "antidotos",
+      "grupo_limite": "antidotos",
+      "tier": 1,
+      "preco_ouro": 30,
+      "fonte": "data/status.json congelamento + data/debuffs.json lentidao",
+      "efeitos": [{"tipo": "limpar", "status": ["congelamento", "lentidao"]}]
+    },
+    "elixir_purificacao": {
+      "nome": "Elixir de Purificação",
+      "categoria": "antidoto",
+      "grupo_cooldown": "antidotos",
+      "grupo_limite": "antidotos",
+      "tier": 3,
+      "preco_ouro": 130,
+      "efeitos": [{"tipo": "limpar", "status": ["*"]}]
+    }
+  }
+}

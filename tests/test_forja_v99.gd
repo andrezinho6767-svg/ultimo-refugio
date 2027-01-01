@@ -190,14 +190,18 @@ func _test_fusion(save: Node, forge: Node) -> void:
 
 func _test_socket_and_gem(save: Node, forge: Node) -> void:
 	_fresh(save, forge)
-	save.save_data.mat["broca"] = 3
+	save.save_data.mat["perola"] = 1
+	save.save_data.mat["broca"] = 2
+	forge.set_socket_chance_forcada(0.0)
 	var s1: Dictionary = forge.open_socket(0)
 	var s2: Dictionary = forge.open_socket(0)
 	var s3: Dictionary = forge.open_socket(0)
-	check(bool(s1.get("success", false)) and bool(s2.get("success", false)), "Broca abre 2 soquetes")
+	forge.clear_socket_chance_forcada()
+	check(bool(s1.get("success", false)) and bool(s2.get("success", false)), "Pérola abre o 1º soquete e Broca abre o 2º")
 	check(not bool(s3.get("success", true)), "Terceiro soquete é recusado")
 	check(int(save.save_data.inv[0].get("sockets", 0)) == 2, "Item ficou com 2 soquetes")
-	check(int(save.save_data.mat.get("broca", 0)) == 1, "Consumiu 2 brocas")
+	check(int(save.save_data.mat.get("perola", 0)) == 0, "Consumiu 1 Pérola no 1º soquete")
+	check(int(save.save_data.mat.get("broca", 0)) == 1, "Consumiu 1 Broca no 2º soquete")
 	var g1: Dictionary = forge.insert_gem(0, "dragao")
 	var g2: Dictionary = forge.insert_gem(0, "furia")
 	var g3: Dictionary = forge.insert_gem(0, "fenix")
@@ -238,6 +242,7 @@ func _test_roundtrip(save: Node, forge: Node) -> void:
 	forge._set_stone_count(save.save_data, 1, 2)
 	forge._set_stone_count(save.save_data, 7, 4)
 	save.save_data.ouro = 5000
+	save.save_data.mat["perola"] = 1
 	save.save_data.mat["broca"] = 2
 	var rf: Dictionary = forge.forge(0)
 	check(bool(rf.get("success", false)), "Prepara item +1 para roundtrip")

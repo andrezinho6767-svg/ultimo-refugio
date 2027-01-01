@@ -3,6 +3,8 @@ extends Control
 ## Diárias/História seguem o mapa v99 §7. Semanais usam DailyMissions.
 ## Resgate real: DailyMissions.claim / claim_weekly. História em preview/TODO.
 
+signal closed
+
 const ThemeKit := preload("res://ui/theme/panel_theme.gd")
 const Scale := preload("res://ui/theme/ui_scale.gd")
 const Catalog := preload("res://ui/missions/missions_catalog.gd")
@@ -24,6 +26,7 @@ var _pending_claim_all: bool = false
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	theme = preload("res://scripts/ui/PainelTema.gd").shared_theme()
 	_build()
 	refresh()
 	var dm := get_node_or_null("/root/DailyMissions")
@@ -89,7 +92,7 @@ func _build() -> void:
 	shell.offset_top = 64
 	shell.offset_right = -18
 	shell.offset_bottom = -12
-	ThemeKit.style_panel(shell)
+	shell.add_theme_stylebox_override("panel", preload("res://scripts/ui/PainelTema.gd").panel_box())
 	add_child(shell)
 
 	var root := VBoxContainer.new()
@@ -107,8 +110,8 @@ func _build() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
 	var back := Button.new()
-	back.name = "BackBtn"
-	back.text = "Voltar"
+	back.name = "CloseBtn"
+	back.text = "Fechar"
 	ThemeKit.style_button(back)
 	back.pressed.connect(_go_back)
 	head.add_child(back)
@@ -514,6 +517,7 @@ func _progress(value: float, maximum: float) -> ProgressBar:
 
 
 func _go_back() -> void:
+	closed.emit()
 	if _overlay_host != null and is_instance_valid(_overlay_host) and _overlay_host.has_method("close_tab"):
 		_overlay_host.call("close_tab")
 		queue_free()

@@ -4,17 +4,6 @@ extends RefCounted
 const Icons := preload("res://ui/icons/IconCatalog.gd")
 const Palette := preload("res://ui/theme/class_palette.gd")
 
-const TOP_TABS: Array[Dictionary] = [
-	{"id": "jogar", "label": "JOGAR"},
-	{"id": "heroi", "label": "HERÓI"},
-	{"id": "itens", "label": "ITENS"},
-	{"id": "loja", "label": "LOJA"},
-	{"id": "forja", "label": "FORJA"},
-	{"id": "jornada", "label": "JORNADA"},
-	{"id": "premios", "label": "PRÊMIOS"},
-]
-
-
 static func save_data(host: Node) -> Dictionary:
 	if host == null:
 		return {}

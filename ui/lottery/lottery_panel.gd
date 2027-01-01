@@ -47,7 +47,7 @@ func _ready() -> void:
 	name = "LotteryPanel"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	theme = ThemeKit.shared_theme()
+	theme = preload("res://scripts/ui/PainelTema.gd").shared_theme()
 	ThemeBoot.ensure(get_tree())
 	_build()
 	_set_manager_state("carregando")
@@ -180,7 +180,7 @@ func _build() -> void:
 	shell.offset_top = 64
 	shell.offset_right = -20
 	shell.offset_bottom = -12
-	ThemeKit.style_panel(shell)
+	shell.add_theme_stylebox_override("panel", preload("res://scripts/ui/PainelTema.gd").panel_box())
 	add_child(shell)
 
 	var root := VBoxContainer.new()
@@ -214,8 +214,8 @@ func _build() -> void:
 	ThemeKit.style_label(_balance, false)
 	titles.add_child(_balance)
 	var back := Button.new()
-	back.name = "PanelBack"
-	back.text = "Voltar"
+	back.name = "CloseBtn"
+	back.text = "Fechar"
 	back.pressed.connect(_go_back)
 	ThemeKit.style_button(back, false)
 	head.add_child(back)

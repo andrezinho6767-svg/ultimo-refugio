@@ -279,6 +279,7 @@ Status: 🟡
 
 *Oficina do PR #57 lista materiais e compra os que têm shop_id. Vender informa que não há API no EconomyManager.
 *Mochila do PR #58 filtra Materiais, incluindo gemas, sobre mock local.
+*Implementado catálogo único de ícones de materiais.
 
 | ID | Nome | Compra | Uso |
 |----|------|--------|-----|
@@ -345,6 +346,7 @@ Status: 🟡
 
 *Painel Forja do PR #62 tem a seção Refino com escolha de atributo em placeholder.
 *A Forja Espiritual das seções 3.8 a 3.11 corresponde à aba forja_espiritual do Lobby Altar. O painel do PR #62 não substitui essa aba.
+*PR #66: o medalhão Tab_forja_espiritual abre o painel Forja na seção Refino, como overlay. Compose e Evolução ainda não estão nesse painel.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -835,7 +837,10 @@ Status: 🟡
 *Painel Herói do PR #64 usa alpha 0.70, reutiliza PainelTema e painel_overlay.tres, e ainda não está ligado ao botão HERÓI. O botão continua abrindo o painel do #57. A referência usada é p4_heroi_personagem.png.
 *Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
 *Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.
-*Painéis dos PRs #58, #59, #60, #61, #62 e #64 não ligam o Lobby.
+*Painéis dos PRs #58, #59, #60, #61, #62 e #64 não ligam o Lobby. Essa linha descreve as branches isoladas. No PR #66 esses painéis já abrem pelos medalhões.
+*Implementado ícones nos medalhões laterais do Lobby Altar e abertura dos painéis como overlay com 30% de transparência.
+*PR #66 integra os painéis dos PRs #57, #58, #59, #60, #61, #62 e #64 sobre o Lobby Altar original. Tab_jogar abre Modos, Tab_heroi abre Herói, Tab_loja abre Loja, Tab_mochila abre a Bag, Tab_habilidades abre Habilidades, Tab_ferreiro abre Aprimorar e Tab_forja_espiritual abre Refino.
+*Pendências do PR #66: Compose e Evolução na Forja Espiritual, ícones de fragmentos, consumíveis e gemas de grau 3 ou mais em fallback, e rótulo Habilidades cortado pela barra inferior.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

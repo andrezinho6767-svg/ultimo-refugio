@@ -5,69 +5,79 @@ Base: `cursor/integracao-lobby-forja-economia-e6e7`
 
 Este arquivo registra só o trabalho de UI desta branch. O `CHANGELOG.md` principal não foi alterado.
 
+## Correção do Lobby Altar
+
+A primeira entrega redirecionou o botão **LOJA** para a Oficina e reescreveu cliques da barra/medalhões. Isso desviava o Lobby Altar existente.
+
+O Lobby principal continua sendo `scenes/lobby/Lobby.tscn`: altar 3D, herói, medalhões AR de `LobbyTabs` e HUD já presentes na base. Não há lobby novo nem lobby paralelo. O `LobbyPainelRouter` só abre overlays por cima desse altar.
+
+- **LOJA** voltou a abrir a Loja original (`LobbyTabs.open_tab("loja")`).
+- **HERÓI** abre o painel Herói como overlay; Voltar/ESC devolvem o altar.
+- A Oficina abre pelos botões já existentes **AbrirOficina** (Forja) e **OficinaBtn** (Mochila), não pelo botão LOJA.
+- O altar, os medalhões AR e o HUD permanecem visíveis atrás do painel translúcido.
+
+## Mapeamento botão → painel
+
+| Botão existente | Painel nesta branch | Unificação |
+|---|---|---|
+| `NavTab_heroi`, `Tab_heroi` | Herói (`scenes/ui/Heroi.tscn`) | Trocar para `HeroPanelFactory` do PR #64 |
+| `AbrirOficina`, `OficinaBtn` | Oficina Pedras/Gemas/Materiais | Manter; a Loja do PR #60 deve emitir `open_workshop_requested` e chamar `open_oficina` |
+| `NavTab_loja`, `Tab_loja` | Loja original da base | `scripts/ui/loja/loja_factory.gd` do PR #60 |
+| `NavTab_forja`, `Tab_ferreiro`, `NavForjar` | Forja do Altar já existente | `scripts/ui/forja/forja_factory.gd` do PR #62 |
+| `NavTab_itens`, `Tab_mochila` | Mochila já existente | `scripts/ui/mochila/mochila_factory.gd` do PR #58 |
+| `NavTab_jogar`, `Tab_jogar`, `NavLutar` | Modos já existentes | `scripts/ui/modos/modos_jogo_factory.gd` do PR #59 |
+| `Tab_habilidades` | Habilidades já existentes | `scripts/ui/habilidades/habilidades_factory.gd` do PR #61 |
+
+As factories dos PRs #58–#62 e #64 **não** foram copiadas para esta branch. O mapa fica em `LobbyPainelRouter.ROTAS_UNIFICACAO`.
+
 ## O que foi feito
 
-- Os botões **LOJA** e **HERÓI** do Lobby (barra superior e medalhões `Tab_loja` / `Tab_heroi`) passam a abrir os painéis certos.
-- **LOJA** abre a Oficina com as abas **Pedras**, **Gemas** e **Materiais**.
-- **HERÓI** abre o painel Herói, reusando `CharacterEquipment`.
-- Cada painel tem **Voltar**, fecha com **ESC** e o mesmo botão do Lobby fecha o painel aberto.
-- Abrir de novo o mesmo painel reaproveita a instância; abrir o outro fecha o anterior. Não ficam painéis duplicados.
-- A navegação interna da Oficina troca o conteúdo da grade, marca a aba ativa e atualiza o rótulo `OficinaAbaAtiva`.
-- Fundo dos painéis com alpha **0.7** (~30% transparente), centralizado em `themes/painel_overlay.tres`. O painel Herói reaplica esse fundo porque o binder visual antigo insiste em 0.30 no `CharacterEquipment`.
-- Compra na Oficina usa `EconomyManager.buy_shop_item` quando o item existe no catálogo. Fusão de pedras/gemas chama `ForgeSys` quando o método existe.
+- Painel Oficina com abas Pedras, Gemas e Materiais, troca de conteúdo e aba ativa visível.
+- Painel Herói reusando `CharacterEquipment`, com Voltar/ESC e sem duplicata.
+- Fundo alpha **0.7** (~30% transparente) em `themes/painel_overlay.tres`.
+- Compra via `EconomyManager.buy_shop_item` quando o item existe no catálogo. Fusão chama `ForgeSys` quando o método existe.
 
 ## Arquivos tocados
 
-- `scenes/lobby/Lobby.tscn` — nó `LobbyPainelRouter`
-- `scenes/ui/Oficina.tscn` — cena do painel Oficina
-- `scenes/ui/Heroi.tscn` — cena do painel Herói
-- `scenes/ui/validate_oficina_heroi.gd` — validação headless
-- `scenes/ui/capture_oficina_heroi.gd` — captura dos painéis
-- `scripts/ui/LobbyPainelRouter.gd` — ligação dos botões, abrir/fechar, sem duplicata
-- `scripts/ui/OficinaPanel.gd` — layout, abas e ações da Oficina
-- `scripts/ui/OficinaCatalogo.gd` — catálogo visual de Pedras, Gemas e Materiais
-- `scripts/ui/HeroiPanel.gd` — overlay do Herói com tema 0.7
-- `scripts/ui/PainelTema.gd` — leitura do Theme/StyleBox compartilhado
-- `themes/painel_overlay.tres` — StyleBoxFlat com alpha 0.7
-- `CHANGELOG_UI.md` — este registro
+- `scenes/lobby/Lobby.tscn` — nó invisível `LobbyPainelRouter` sobre o altar existente
+- `scenes/ui/Oficina.tscn`, `scenes/ui/Heroi.tscn`
+- `scenes/ui/validate_oficina_heroi.gd`, `scenes/ui/capture_oficina_heroi.gd`
+- `scripts/ui/LobbyPainelRouter.gd`, `OficinaPanel.gd`, `OficinaCatalogo.gd`, `HeroiPanel.gd`, `PainelTema.gd`
+- `themes/painel_overlay.tres`
+- `CHANGELOG_UI.md`
 
 Não foram alterados `scripts/systems/`, `data/` nem `project.godot`.
 
 ## Como testar
 
-1. Abrir o projeto no Godot 4.8 e rodar `scenes/lobby/Lobby.tscn` (ou o fluxo normal até o Lobby).
-2. Clicar em **LOJA**: deve abrir a Oficina na aba Pedras, com o altar ainda visível atrás do painel translúcido.
-3. Clicar em **Gemas** e **Materiais**: a grade e o rótulo da aba ativa devem mudar; a aba selecionada fica destacada.
-4. Clicar em **Voltar** ou **ESC**: a Oficina fecha e o Lobby permanece.
-5. Clicar em **HERÓI**: abre o painel de personagem. **Voltar** / **ESC** fecham.
-6. Clicar de novo no mesmo botão com o painel aberto: o painel fecha, sem segunda cópia.
-7. Validação headless:
+1. Rodar `scenes/lobby/Lobby.tscn`. O altar, os medalhões AR e o HUD devem aparecer como na base.
+2. **LOJA** abre a Loja original, não a Oficina.
+3. **FORJA** / Ferreiro abre a Forja; **Oficina v99** abre a Oficina nova com as três abas.
+4. **HERÓI** abre o painel de personagem sobre o altar.
+5. **Voltar** / **ESC** fecham o overlay e devolvem o altar.
 
 ```bash
 godot --headless --path . --check-only --script res://scripts/ui/OficinaPanel.gd
 godot --headless --path . --check-only --script res://scripts/ui/HeroiPanel.gd
 godot --headless --path . --check-only --script res://scripts/ui/LobbyPainelRouter.gd
 godot --headless --path . -s res://scenes/ui/validate_oficina_heroi.gd
-```
-
-Resultado desta branch: scripts novos com parse OK; `validate_oficina_heroi.gd` → 58 pass, 0 fail. O `--check-only --quit` do projeto ainda lista erros antigos fora desta tarefa (`QuantityPanel`, `MissoesManager`, `HabilidadesManager`).
-
-8. Captura (precisa de display):
-
-```bash
 godot --path . -s res://scenes/ui/capture_oficina_heroi.gd
 ```
 
+Resultado desta correção: parse OK nos scripts novos; `validate_oficina_heroi.gd` → 52 pass, 0 fail.
+
 ## O que falta
 
-- A Loja antiga em texto (`LobbyTabs` aba `loja`) deixa de abrir pelo botão **LOJA**, que agora entra na Oficina. Mercado, Loteria e Moedas continuam nas rotas já existentes do Lobby.
-- Pedras +6 a +12 não estão no catálogo da loja (`EconomyManager`); o botão Comprar fica desligado nesses itens.
-- Gemas não têm oferta de compra no `EconomyManager`; a aba mostra quantidade e fusão.
-- Venda de materiais/pedras/gemas não tem API em `EconomyManager`. O botão Vender informa essa pendência e não altera o save.
-- Sub-abas visuais da referência (`Mercado | Oficina | Loteria | Moedas`) não foram recriadas; a Oficina abre direto nas três abas pedidas.
-- Ícones de `frag_menor`, `frag_medio` e `frag_maior` podem cair no fallback do `IconCatalog` se a arte não existir.
-- Não há autoload novo: o roteador vive na cena do Lobby, sem mudança em `project.godot`.
+- Ligar as factories dos PRs #58, #59, #60, #61, #62 e #64 no roteador, sem mudar o visual do altar.
+- A Loja do PR #60 deve abrir a Oficina pela aba Oficina (`open_workshop_requested`).
+- Pedras +6 a +12 e gemas sem oferta no `EconomyManager`.
+- Venda de materiais sem API.
+- Ícones de fragmentos de item podem cair no fallback do catálogo.
+
+## Efeito no PR #64
+
+O #64 usa esta branch como base. Depois desta correção, **HERÓI** continua abrindo `Heroi.tscn`. O #64 pode trocar essa rota para `HeroPanelFactory` sem recriar o Lobby. `CHANGELOG_UI.md` segue sendo o arquivo compartilhado que pode conflitar.
 
 ## Blockers
 
-Nenhum blocker impede abrir, trocar abas e fechar os painéis. As pendências acima são de sistema/economia, fora das pastas permitidas nesta tarefa.
+Nenhum blocker impede abrir a Oficina pelos botões existentes, abrir o Herói e fechar de volta ao altar.

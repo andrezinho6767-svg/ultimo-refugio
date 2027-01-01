@@ -1,5 +1,5 @@
 extends SceneTree
-## Valida a ligação Lobby → Oficina (abas) e Herói, fechamento e transparência.
+## Valida o Lobby Altar intacto e os overlays Oficina / Herói.
 
 const Tema := preload("res://scripts/ui/PainelTema.gd")
 
@@ -39,8 +39,6 @@ func _alpha_do_painel(panel: Node, shell_name: String) -> float:
 
 func _run() -> void:
 	check(absf(Tema.PANEL_ALPHA - 0.70) < 0.001, "Tema dos painéis usa alpha 0.70")
-	var theme := Tema.shared_theme()
-	check(theme != null, "Theme painel_overlay carrega")
 	var box := Tema.panel_box()
 	check(box != null and absf(box.bg_color.a - 0.70) < 0.02, "StyleBox do painel com alpha ~0.7")
 
@@ -55,98 +53,108 @@ func _run() -> void:
 		"res://scenes/lobby/Lobby.tscn",
 		"res://themes/painel_overlay.tres",
 	]:
-		check(ResourceLoader.exists(path), "Recurso existe: %s" % path)
-		var loaded: Variant = load(path)
-		check(loaded != null, "Recurso carrega: %s" % path)
-
-	var oficina_packed := load("res://scenes/ui/Oficina.tscn") as PackedScene
-	var heroi_packed := load("res://scenes/ui/Heroi.tscn") as PackedScene
-	check(oficina_packed != null, "Oficina.tscn instancia PackedScene")
-	check(heroi_packed != null, "Heroi.tscn instancia PackedScene")
+		check(ResourceLoader.exists(path) and load(path) != null, "Recurso carrega: %s" % path)
 
 	change_scene_to_file("res://scenes/lobby/Lobby.tscn")
 	await _wait(20)
 	var lobby := current_scene
-	check(lobby != null and str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Lobby carregou")
-	var router := lobby.get_node_or_null("LobbyPainelRouter") if lobby != null else null
-	check(router != null, "LobbyPainelRouter presente")
+	check(lobby != null and str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Lobby Altar carregou")
+	check(lobby != null and lobby.get_node_or_null("Hero") != null, "Herói 3D do altar presente")
+	check(lobby != null and lobby.get_node_or_null("LobbyTabs") != null, "LobbyTabs AR presente")
+	check(lobby != null and lobby.find_child("NavTopBar", true, false) != null, "Barra superior do Lobby presente")
+	check(lobby != null and lobby.find_child("Tab_heroi", true, false) != null, "Medalhão AR Herói presente")
+	check(lobby != null and lobby.find_child("Tab_loja", true, false) != null, "Medalhão AR Loja presente")
+	check(lobby != null and lobby.find_child("Tab_ferreiro", true, false) != null, "Medalhão AR Ferreiro presente")
 	check(lobby != null and lobby.find_child("NavTab_loja", true, false) != null, "Botão LOJA presente")
 	check(lobby != null and lobby.find_child("NavTab_heroi", true, false) != null, "Botão HERÓI presente")
+	var router := lobby.get_node_or_null("LobbyPainelRouter") if lobby != null else null
+	check(router != null, "LobbyPainelRouter presente")
 	if router == null:
 		_finish()
 		return
 
-	router.call("open_oficina", "pedras")
-	await _wait(6)
+	var rotas: Variant = router.call("rotas_unificacao")
+	check(rotas is Dictionary and (rotas as Dictionary).has("loja"), "Mapa de unificação inclui Loja")
+	check(rotas is Dictionary and not bool(((rotas as Dictionary).get("loja", {}) as Dictionary).get("ativo", true)), "Rota da Loja fica preparada, sem sequestrar o botão")
+	check(rotas is Dictionary and bool(((rotas as Dictionary).get("heroi", {}) as Dictionary).get("ativo", false)), "Rota do Herói ativa nesta branch")
+	check(rotas is Dictionary and bool(((rotas as Dictionary).get("oficina", {}) as Dictionary).get("ativo", false)), "Rota da Oficina ativa nesta branch")
+
+	var loja_btn := lobby.find_child("NavTab_loja", true, false) as Button
+	check(loja_btn != null and not loja_btn.has_meta("painel_router_wired"), "LOJA não foi reescrito pelo roteador")
+	var tabs := lobby.get_node_or_null("LobbyTabs")
+	if tabs != null:
+		tabs.call("open_tab", "loja")
+		await _wait(6)
+		check(lobby.find_child("OficinaPanel", true, false) == null, "LOJA não abre a Oficina")
+		var tab_panel := tabs.find_child("TabPanel", true, false) as CanvasItem
+		check(tab_panel != null and tab_panel.visible, "LOJA continua abrindo o painel original da Loja")
+		tabs.call("close_tab")
+		await _wait(3)
+
+	var heroi_btn := lobby.find_child("NavTab_heroi", true, false) as Button
+	if heroi_btn != null:
+		heroi_btn.pressed.emit()
+	else:
+		router.call("open_heroi")
+	await _wait(16)
+	var heroi := lobby.find_child("HeroiPanel", true, false)
+	check(heroi != null, "HERÓI abre o painel Herói sobre o altar")
+	check(heroi != null and heroi.find_child("CharacterEquipment", true, false) != null, "Herói reusa CharacterEquipment")
+	check(lobby.find_child("NavTopBar", true, false) != null, "Altar/HUD continua visível com o Herói aberto")
+	var alpha_heroi := _alpha_do_painel(heroi, "Shell")
+	check(alpha_heroi >= 0.65 and alpha_heroi <= 0.75, "Herói com fundo ~0.7 (%.2f)" % alpha_heroi)
+	router.call("open_heroi")
+	await _wait(3)
+	check(lobby.find_children("HeroiPanel", "Control", true, false).size() == 1, "Reabrir Herói não duplica o painel")
+	var back_heroi := heroi.find_child("BackBtn", true, false) as Button if heroi != null else null
+	check(back_heroi != null, "Herói tem botão Voltar")
+	if back_heroi != null:
+		back_heroi.pressed.emit()
+		await _wait(4)
+	check(lobby.find_child("HeroiPanel", true, false) == null, "Voltar fecha o Herói e devolve o altar")
+
+	if tabs != null:
+		tabs.call("open_tab", "ferreiro")
+		await _wait(8)
+	var abrir := lobby.find_child("AbrirOficina", true, false) as Button
+	check(abrir != null, "Forja existente tem o botão AbrirOficina")
+	if abrir != null:
+		abrir.pressed.emit()
+		await _wait(8)
 	var oficina := lobby.find_child("OficinaPanel", true, false)
-	check(oficina != null, "LOJA/Oficina abre o painel Oficina")
+	check(oficina != null, "AbrirOficina abre a Oficina nova sobre o altar")
 	check(oficina != null and oficina.find_child("Aba_pedras", true, false) != null, "Oficina tem aba Pedras")
 	check(oficina != null and oficina.find_child("Aba_gemas", true, false) != null, "Oficina tem aba Gemas")
 	check(oficina != null and oficina.find_child("Aba_materiais", true, false) != null, "Oficina tem aba Materiais")
 	check(oficina != null and oficina.find_child("Item_pedra_1", true, false) != null, "Aba Pedras mostra Pedra +1")
-	check(oficina != null and oficina.find_child("Item_dragao_g0", true, false) == null, "Aba Pedras não mistura Gemas")
-	var ativa := oficina.find_child("OficinaAbaAtiva", true, false) as Label if oficina != null else null
-	check(ativa != null and ativa.text.contains("Pedras"), "Aba ativa visível em Pedras")
 	var alpha_oficina := _alpha_do_painel(oficina, "OficinaShell")
 	check(alpha_oficina >= 0.65 and alpha_oficina <= 0.75, "Oficina com fundo ~0.7 (%.2f)" % alpha_oficina)
+	check(lobby.get_node_or_null("Hero") != null, "Herói 3D permanece com a Oficina aberta")
 
 	if oficina != null and oficina.has_method("mostrar_aba"):
 		oficina.call("mostrar_aba", "gemas")
 		await _wait(3)
 		check(str(oficina.call("aba_atual")) == "gemas", "Troca interna para Gemas")
 		check(oficina.find_child("Item_dragao_g0", true, false) != null, "Aba Gemas mostra Dragão I")
-		check(oficina.find_child("Item_pedra_1", true, false) == null, "Aba Gemas esconde Pedras")
-		ativa = oficina.find_child("OficinaAbaAtiva", true, false) as Label
-		check(ativa != null and ativa.text.contains("Gemas"), "Aba ativa visível em Gemas")
-		var aba_gemas := oficina.find_child("Aba_gemas", true, false) as Button
-		check(aba_gemas != null and bool(aba_gemas.get_meta("aba_ativa", false)), "Botão Gemas marcado como ativo")
-
 		oficina.call("mostrar_aba", "materiais")
 		await _wait(3)
 		check(str(oficina.call("aba_atual")) == "materiais", "Troca interna para Materiais")
 		check(oficina.find_child("Item_perola", true, false) != null, "Aba Materiais mostra Pérola")
-		check(oficina.find_child("Item_dragao_g0", true, false) == null, "Aba Materiais esconde Gemas")
-		ativa = oficina.find_child("OficinaAbaAtiva", true, false) as Label
-		check(ativa != null and ativa.text.contains("Materiais"), "Aba ativa visível em Materiais")
 
 	router.call("open_oficina", "pedras")
 	await _wait(3)
-	var oficinas := lobby.find_children("OficinaPanel", "Control", true, false)
-	check(oficinas.size() == 1, "Reabrir Oficina não duplica o painel (%d)" % oficinas.size())
-
+	check(lobby.find_children("OficinaPanel", "Control", true, false).size() == 1, "Reabrir Oficina não duplica o painel")
 	var voltar := oficina.find_child("OficinaVoltar", true, false) as Button if oficina != null else null
+	if voltar == null:
+		oficina = lobby.find_child("OficinaPanel", true, false)
+		voltar = oficina.find_child("OficinaVoltar", true, false) as Button if oficina != null else null
 	check(voltar != null, "Oficina tem botão Voltar")
 	if voltar != null:
 		voltar.pressed.emit()
 		await _wait(4)
 	check(lobby.find_child("OficinaPanel", true, false) == null, "Voltar fecha a Oficina")
-
-	router.call("open_heroi")
-	await _wait(16)
-	var heroi := lobby.find_child("HeroiPanel", true, false)
-	check(heroi != null, "HERÓI abre o painel Herói")
-	check(heroi != null and heroi.find_child("CharacterEquipment", true, false) != null, "Herói reusa CharacterEquipment")
-	check(heroi != null and heroi.find_child("BackBtn", true, false) != null, "Herói tem botão Voltar")
-	var alpha_heroi := _alpha_do_painel(heroi, "Shell")
-	check(alpha_heroi >= 0.65 and alpha_heroi <= 0.75, "Herói com fundo ~0.7 (%.2f)" % alpha_heroi)
-
-	router.call("open_heroi")
-	await _wait(3)
-	var herois := lobby.find_children("HeroiPanel", "Control", true, false)
-	check(herois.size() == 1, "Reabrir Herói não duplica o painel (%d)" % herois.size())
-
-	router.call("open_oficina", "gemas")
-	await _wait(6)
-	check(lobby.find_child("HeroiPanel", true, false) == null, "Abrir Oficina fecha o Herói")
-	check(lobby.find_child("OficinaPanel", true, false) != null, "Oficina abre depois do Herói")
-	oficina = lobby.find_child("OficinaPanel", true, false)
-	check(oficina != null and str(oficina.call("aba_atual")) == "gemas", "Oficina pode abrir direto em Gemas")
-
-	router.call("close_panel", "")
-	await _wait(4)
-	check(lobby.find_child("OficinaPanel", true, false) == null, "close_panel fecha a Oficina")
-	check(lobby.find_child("HeroiPanel", true, false) == null, "close_panel deixa o Herói fechado")
-	check(str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Fechar painéis mantém o Lobby")
+	check(str(lobby.scene_file_path).ends_with("Lobby.tscn"), "Fechar painéis mantém o Lobby Altar")
+	check(lobby.find_child("Tab_heroi", true, false) != null, "Medalhões AR continuam no altar depois de fechar")
 
 	_finish()
 

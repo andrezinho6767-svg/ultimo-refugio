@@ -1,19 +1,77 @@
 extends Node
-## Liga os botões do Lobby aos painéis Oficina e Herói.
-## Evita duplicata, fecha o overlay anterior e devolve o Lobby ao Voltar/ESC.
+## Overlay dos painéis sobre o Lobby Altar existente.
+## Não cria lobby novo e não troca o visual dos botões AR / HUD.
+## Nesta branch: HERÓI abre o painel Herói; a Oficina abre pelos botões
+## AbrirOficina / OficinaBtn já presentes na Forja e na Mochila.
+## LOJA, FORJA, ITENS, JOGAR e Habilidades permanecem no fluxo original
+## até a unificação com as factories das outras branches.
 
 const OficinaScene := preload("res://scenes/ui/Oficina.tscn")
 const HeroiScene := preload("res://scenes/ui/Heroi.tscn")
 
 const LAYER := 22
-const BOTOES_OFICINA: PackedStringArray = ["NavTab_loja", "Tab_loja"]
 const BOTOES_HEROI: PackedStringArray = ["NavTab_heroi", "Tab_heroi"]
+const BOTOES_OFICINA: PackedStringArray = ["AbrirOficina", "OficinaBtn"]
+
+## Mapa para a unificação. `ativo` só liga o que já existe nesta branch.
+## As factories abaixo ainda não estão neste checkout.
+const ROTAS_UNIFICACAO := {
+	"jogar": {
+		"botoes": ["NavTab_jogar", "Tab_jogar", "NavLutar", "NavAbrirModos"],
+		"painel": "Modos",
+		"factory": "res://scripts/ui/modos/modos_jogo_factory.gd",
+		"pr": 59,
+		"ativo": false,
+	},
+	"heroi": {
+		"botoes": ["NavTab_heroi", "Tab_heroi"],
+		"painel": "Heroi",
+		"factory": "res://scripts/ui/HeroPanelFactory.gd",
+		"pr": 64,
+		"ativo": true,
+	},
+	"mochila": {
+		"botoes": ["NavTab_itens", "Tab_mochila"],
+		"painel": "Mochila",
+		"factory": "res://scripts/ui/mochila/mochila_factory.gd",
+		"pr": 58,
+		"ativo": false,
+	},
+	"loja": {
+		"botoes": ["NavTab_loja", "Tab_loja"],
+		"painel": "Loja",
+		"factory": "res://scripts/ui/loja/loja_factory.gd",
+		"pr": 60,
+		"ativo": false,
+	},
+	"forja": {
+		"botoes": ["NavTab_forja", "Tab_ferreiro", "NavForjar"],
+		"painel": "Forja",
+		"factory": "res://scripts/ui/forja/forja_factory.gd",
+		"pr": 62,
+		"ativo": false,
+	},
+	"habilidades": {
+		"botoes": ["Tab_habilidades"],
+		"painel": "Habilidades",
+		"factory": "res://scripts/ui/habilidades/habilidades_factory.gd",
+		"pr": 61,
+		"ativo": false,
+	},
+	"oficina": {
+		"botoes": ["AbrirOficina", "OficinaBtn"],
+		"painel": "Oficina",
+		"factory": "res://scenes/ui/Oficina.tscn",
+		"pr": 57,
+		"ativo": true,
+		"nota": "Na unificação, a aba Oficina da Loja (#60) deve emitir open_workshop_requested e chamar open_oficina.",
+	},
+}
 
 var _layer: CanvasLayer
 var _host: Control
 var _oficina: Control = null
 var _heroi: Control = null
-var _tries: int = 0
 var _aberto: String = ""
 
 
@@ -28,9 +86,8 @@ func _boot() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _tries < 24:
-		_tries += 1
-		_rewire_buttons()
+	_rewire_buttons()
+	_substituir_oficina_antiga()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,15 +98,18 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
+func rotas_unificacao() -> Dictionary:
+	return ROTAS_UNIFICACAO.duplicate(true)
+
+
 func open_oficina(aba: String = "pedras") -> Control:
-	_fechar_lobby_tabs()
+	_fechar_overlays_alheios()
 	_fechar_heroi()
 	_ensure_layer()
 	if _oficina != null and is_instance_valid(_oficina):
 		if _oficina.has_method("mostrar_aba"):
 			_oficina.call("mostrar_aba", aba)
 		_aberto = "oficina"
-		_marcar_nav("loja")
 		return _oficina
 	_oficina = OficinaScene.instantiate() as Control
 	_oficina.name = "OficinaPanel"
@@ -61,12 +121,11 @@ func open_oficina(aba: String = "pedras") -> Control:
 	if _oficina.has_signal("closed") and not _oficina.is_connected("closed", _on_oficina_closed):
 		_oficina.connect("closed", _on_oficina_closed)
 	_aberto = "oficina"
-	_marcar_nav("loja")
 	return _oficina
 
 
 func open_heroi() -> Control:
-	_fechar_lobby_tabs()
+	_fechar_overlays_alheios()
 	_fechar_oficina()
 	_ensure_layer()
 	if _heroi != null and is_instance_valid(_heroi):
@@ -92,7 +151,6 @@ func close_panel(panel_id: String = "") -> void:
 		_fechar_heroi()
 	if _oficina == null and _heroi == null:
 		_aberto = ""
-		_marcar_nav("jogar")
 
 
 func painel_aberto() -> String:
@@ -117,10 +175,15 @@ func _rewire_buttons() -> void:
 	var lobby := get_parent()
 	if lobby == null:
 		return
-	for nome in BOTOES_OFICINA:
-		_ligar(lobby.find_child(nome, true, false) as Button, "oficina")
 	for nome in BOTOES_HEROI:
 		_ligar(lobby.find_child(nome, true, false) as Button, "heroi")
+	for nome in BOTOES_OFICINA:
+		_ligar_oficina_existente(lobby, nome)
+
+
+func _ligar_oficina_existente(lobby: Node, nome: String) -> void:
+	for node in lobby.find_children(nome, "Button", true, false):
+		_ligar(node as Button, "oficina")
 
 
 func _ligar(btn: Button, destino: String) -> void:
@@ -137,6 +200,23 @@ func _ligar(btn: Button, destino: String) -> void:
 	else:
 		btn.pressed.connect(_on_heroi_pressed)
 	btn.set_meta("painel_router_wired", true)
+
+
+func _substituir_oficina_antiga() -> void:
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	for node in lobby.find_children("OficinaPanel", "Control", true, false):
+		if node == _oficina:
+			continue
+		if _host != null and _host.is_ancestor_of(node):
+			continue
+		var script: Variant = node.get_script()
+		var path := str(script.resource_path) if script != null else ""
+		if path.ends_with("oficina_panel.gd"):
+			node.queue_free()
+			open_oficina("pedras")
+			return
 
 
 func _on_oficina_closed() -> void:
@@ -177,7 +257,7 @@ func _fechar_heroi() -> void:
 		_aberto = ""
 
 
-func _fechar_lobby_tabs() -> void:
+func _fechar_overlays_alheios() -> void:
 	var lobby := get_parent()
 	if lobby == null:
 		return
@@ -187,9 +267,6 @@ func _fechar_lobby_tabs() -> void:
 	var leftover := lobby.find_child("CharacterEquipment", true, false)
 	if leftover != null and (_heroi == null or not _heroi.is_ancestor_of(leftover)):
 		leftover.queue_free()
-	var oficina_antiga := lobby.find_child("OficinaPanel", true, false)
-	if oficina_antiga != null and oficina_antiga != _oficina:
-		oficina_antiga.queue_free()
 
 
 func _marcar_nav(tab_id: String) -> void:

@@ -1,0 +1,30 @@
+{
+  "versao": "v99",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seção 3.7",
+  "descricao": "Polimento / qualidade. QUALIDADE_BONUS = 0.05 (+5% vida e dano por nível). QUALIDADE_MAX = 5. Custo do nível N+1: Jade = 5×(N+1), Fragmentos Espirituais = 20×(N+1).",
+  "campo": "qualidade_nivel",
+  "campo_nome": "qualidade_nome",
+  "min": 0,
+  "max": 5,
+  "max_configuravel": 99,
+  "QUALIDADE_BONUS": 0.05,
+  "bonus_atributos": ["atk", "vida", "hp", "dano"],
+  "chance": 1.0,
+  "niveis": [
+    {"nivel": 0, "id": "bronze", "nome": "Bronze"},
+    {"nivel": 1, "id": "prata", "nome": "Prata"},
+    {"nivel": 2, "id": "ouro_q", "nome": "Ouro"},
+    {"nivel": 3, "id": "platina", "nome": "Platina"},
+    {"nivel": 4, "id": "diamante", "nome": "Diamante"},
+    {"nivel": 5, "id": "supremo", "nome": "Supremo"}
+  ],
+  "custo_formula": {
+    "jade": "5 * (N+1)",
+    "frag": "20 * (N+1)",
+    "N": "nível atual antes de subir"
+  },
+  "origem": {
+    "bonus_e_custo": "v99 seção 3.7",
+    "nomes": "A seção 3.7 do mapa não lista Bronze/Prata/Ouro/Platina/Diamante/Supremo. Os nomes vêm do pedido do dono; o máximo 5 é QUALIDADE_MAX da seção 3.7."
+  }
+}

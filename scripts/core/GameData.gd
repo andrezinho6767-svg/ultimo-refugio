@@ -7,6 +7,7 @@ var gems: Dictionary = {}
 var items: Dictionary = {}
 var consumables: Dictionary = {}
 var modes: Dictionary = {}
+var economia: Dictionary = {}
 
 func _ready() -> void:
 	classes = load_json("res://data/classes.json")
@@ -16,6 +17,7 @@ func _ready() -> void:
 	items = load_json("res://data/items.json")
 	consumables = load_json("res://data/consumables.json")
 	modes = load_json("res://data/modes.json")
+	economia = load_json("res://data/economia.json")
 
 func load_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):

@@ -98,5 +98,29 @@
       "atk": 3,
       "def": 1
     }
+  },
+  "orbe": {
+    "nome": "Orbe",
+    "stats": {
+      "atk": 6,
+      "vida": 20
+    },
+    "exc": true
+  },
+  "tomo": {
+    "nome": "Tomo",
+    "stats": {
+      "atk": 4,
+      "def": 4
+    },
+    "exc": true
+  },
+  "totem": {
+    "nome": "Totem",
+    "stats": {
+      "def": 6,
+      "vida": 30
+    },
+    "exc": true
   }
 }

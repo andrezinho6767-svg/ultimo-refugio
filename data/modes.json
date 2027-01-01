@@ -2,46 +2,55 @@
   "campanha": {
     "nome": "Campanha",
     "descricao": "Progressão linear (~300 fases)",
-    "energia": 5
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "torre": {
     "nome": "Torre do Abismo",
     "descricao": "Andares progressivos (~300)",
-    "energia": 8
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "arena": {
     "nome": "Arena",
     "descricao": "Combate PvP ou ranking",
-    "energia": 3
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "sobrevivencia": {
     "nome": "Sobrevivência",
     "descricao": "Ondas infinitas",
-    "energia": 10
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "chefes": {
     "nome": "Chefes Clássicos",
     "descricao": "Encontros especiais de boss",
-    "energia": 6
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "ascensao": {
     "nome": "Ascensão",
     "descricao": "Modo de ascensão",
-    "energia": 7
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "espiritual": {
     "nome": "Espiritual",
     "descricao": "Modo espiritual",
-    "energia": 5
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "tita": {
     "nome": "Titã",
     "descricao": "Super chefe",
-    "energia": 15
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   },
   "acampamento": {
     "nome": "Acampamento",
     "descricao": "Ondas configuráveis",
-    "energia": 4
+    "energia": 10,
+    "origem_energia": "v99 secao 5.1 ENERGIA_BASE=10 e CUSTO_ARENA=10"
   }
 }

@@ -63,6 +63,15 @@ const SKILLS = {
 		{"id": "escudo_espiritual", "nome": "Escudo Espiritual", "cooldown": 18.0, "mana": 30,
 			"tipo": "escudo", "valor": 0.35, "duracao": 8.0},
 	],
+	# Monge, mapa 1.2. Combate legado continua com 3 índices; a barra de 4 slots é o gancho 11.
+	"monk": [
+		{"id": "palma_do_vazio", "nome": "Palma do Vazio", "cooldown": 6.0, "mana": 35,
+			"tipo": "aoe", "mult": 3.0, "alcance": 3.2},
+		{"id": "sino_dourado", "nome": "Sino Dourado", "cooldown": 12.0, "mana": 30,
+			"tipo": "buff", "buff": "defesa", "valor": 0.6, "duracao": 3.0},
+		{"id": "salto_da_garca", "nome": "Salto da Garça", "cooldown": 4.0, "mana": 20,
+			"tipo": "dash", "mult": 1.2, "alcance": 2.5, "distancia": 4.0},
+	],
 }
 
 # Mana por classe: [máximo, regeneração por segundo].
@@ -72,6 +81,7 @@ const CLASS_MANA = {
 	"archer": [100.0, 5.0],
 	"ninja": [100.0, 5.5],
 	"taoist": [130.0, 5.0],
+	"monk": [100.0, 5.5],
 }
 
 # Alcance do ataque básico (tecla 1) por classe, em metros.
@@ -81,6 +91,7 @@ const CLASS_FX_COLOR := {
 	"archer": Color(0.45, 0.95, 0.55),
 	"ninja": Color(0.78, 0.42, 1.0),
 	"taoist": Color(0.38, 0.88, 1.0),
+	"monk": Color(0.79, 0.47, 0.17),
 }
 
 const BASIC_RANGE = {
@@ -89,6 +100,7 @@ const BASIC_RANGE = {
 	"archer": 12.0,
 	"ninja": 2.6,
 	"taoist": 7.0,
+	"monk": 2.6,
 }
 
 var cooldowns: Dictionary = {}      # nome da habilidade -> segundos restantes
@@ -497,6 +509,38 @@ func player_level() -> int:
 	if s != null:
 		return int(s.save_data.get("nivel", 1))
 	return 1
+
+
+## A tela de Habilidades procura upgrade / upgrade_skill / invest_skill.
+## Índice 0/1/2 = ofensiva / defensiva / mobilidade. Índice 3 = passiva.
+func upgrade(hero_class: String, index: int) -> Dictionary:
+	return upgrade_skill(hero_class, index)
+
+
+func upgrade_skill(hero_class: String, index: int) -> Dictionary:
+	return invest_skill(hero_class, index)
+
+
+func invest_skill(hero_class: String, index: int) -> Dictionary:
+	var slots := ["ofensiva", "defensiva", "mobilidade", "passiva"]
+	if index < 0 or index >= slots.size():
+		return {"ok": false, "motivo": "slot", "msg": "Slot inválido"}
+	var scr: Variant = load("res://scripts/systems/HabilidadesManager.gd")
+	if scr == null or not scr.has_method("obter"):
+		return {"ok": false, "motivo": "api", "msg": "HabilidadesManager indisponível"}
+	var hab: Variant = scr.obter()
+	if hab == null or not hab.has_method("upar"):
+		return {"ok": false, "motivo": "api", "msg": "HabilidadesManager sem upar"}
+	var res: Variant = hab.upar(slots[index], hero_class)
+	if res is Dictionary:
+		var out: Dictionary = res
+		if bool(out.get("ok", false)):
+			out["msg"] = "Habilidade melhorada."
+			skills_changed.emit(hero_class)
+		else:
+			out["msg"] = str(out.get("motivo", "Não foi possível melhorar."))
+		return out
+	return {"ok": false, "msg": "Retorno inválido"}
 
 
 func is_unlocked(index: int, hero_class: String = "") -> bool:

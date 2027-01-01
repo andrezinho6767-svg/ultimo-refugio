@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/EquipmentUI.gd" id="1"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="theme_boot"]
 
 [node name="Equipment" type="Control"]
 anchors_preset = 15
@@ -38,3 +39,6 @@ offset_top = 50.0
 offset_right = 900.0
 offset_bottom = 480.0
 columns = 5
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("theme_boot")

@@ -889,8 +889,13 @@ func _build_forge_window() -> PanelContainer:
 	var mat_data := {}
 	if has_node("/root/SaveManager"):
 		mat_data = get_node("/root/SaveManager").get("save_data").get("mat", {})
-	mid_row.add_child(_make_material_slot("Pedra +1", "ore_stone", int(mat_data.get("pedra", 0))))
-	mid_row.add_child(_make_material_slot("Pérola", "pearl_dragon", int(mat_data.get("perola", 0))))
+	var need_lv := 1
+	var sel_plus := int(sel_item.get("forge", 0)) if not sel_item.is_empty() else 0
+	need_lv = mini(12, sel_plus + 1)
+	var stone_label := "Pedra +%d" % need_lv
+	var stone_count := int(mat_data.get("pedra", 0)) if need_lv <= 1 else int(mat_data.get("pedra_%d" % need_lv, 0))
+	mid_row.add_child(_make_material_slot(stone_label, "ore_stone", stone_count))
+	mid_row.add_child(_make_material_slot("Broca", "pearl_dragon", int(mat_data.get("broca", 0))))
 
 	# Caixa de Preview de Resultado (+N -> +(N+1))
 	var prev_box := PanelContainer.new()
@@ -909,8 +914,17 @@ func _build_forge_window() -> PanelContainer:
 
 	if not sel_item.is_empty():
 		var cur_f := int(sel_item.get("forge", 0))
-		var cost := 50 + cur_f * 30
-		var chance := int(round(maxf(0.2, 0.95 - cur_f * 0.06) * 100.0))
+		var cost := (cur_f + 1) * 60
+		var stone_need := 2 if cur_f <= 0 else 1
+		var chance := 100
+		if has_node("/root/ForgeSys"):
+			var forge_sys = get_node("/root/ForgeSys")
+			if forge_sys.has_method("cost_for"):
+				cost = int(forge_sys.cost_for(sel_item))
+			if forge_sys.has_method("stones_needed_for"):
+				stone_need = int(forge_sys.stones_needed_for(sel_item))
+			if forge_sys.has_method("chance_for"):
+				chance = int(round(float(forge_sys.chance_for(sel_item)) * 100.0))
 		var ptitle := Label.new()
 		ptitle.text = "%s  (+%d  →  +%d)" % [String(sel_item.get("nome", "Item")), cur_f, cur_f + 1]
 		ptitle.add_theme_font_size_override("font_size", 16)
@@ -930,7 +944,7 @@ func _build_forge_window() -> PanelContainer:
 		pv.add_child(pd)
 
 		var pc := Label.new()
-		pc.text = "Custo: %d Ouro   •   Chance de Sucesso: %d%%" % [cost, chance]
+		pc.text = "Custo: %d Ouro  •  %d× Pedra +%d  •  Sucesso garantido" % [cost, stone_need, cur_f + 1]
 		pc.add_theme_font_size_override("font_size", 13)
 		pc.add_theme_color_override("font_color", Color(0.96, 0.86, 0.72))
 		pv.add_child(pc)
@@ -950,7 +964,7 @@ func _build_forge_window() -> PanelContainer:
 		pv.add_child(cbar)
 
 		var fbtn := Button.new()
-		fbtn.text = "⚒  FORJAR APRIMORAMENTO (%d OURO)" % cost
+		fbtn.text = "⚒  REFINAR +%d (%d OURO)" % [cur_f + 1, cost]
 		fbtn.custom_minimum_size = Vector2(0, 44)
 		var fsb := StyleBoxFlat.new()
 		fsb.bg_color = Color(0.46, 0.24, 0.08, 0.52)

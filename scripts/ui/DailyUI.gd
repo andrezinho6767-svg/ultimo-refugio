@@ -1,7 +1,13 @@
 extends Control
 # Tela "Missões" (Daily.tscn): recompensa diária de login + abas "Missões Diárias" e "Missões de Fase".
 # Voltar retorna para a tela de onde foi aberta (lobby ou menu), via GameFlow.
+# No Lobby o mesmo painel abre como overlay, sem trocar de cena.
 
+signal closed
+
+const PainelTema := preload("res://scripts/ui/PainelTema.gd")
+
+var _overlay: bool = false
 var _tab: String = "diarias"   # "diarias" | "fase"
 var _missions_box: VBoxContainer
 var _missions_msg: Label
@@ -13,10 +19,17 @@ var _dm_connected: Node = null
 var _flow_connected: Node = null
 
 
+func setup_as_overlay(_host: Node) -> void:
+	_overlay = true
+
+
 func _ready() -> void:
+	_overlay = _overlay or has_meta("overlay_lobby")
 	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.06, 0.09, 1.0)
+	bg.name = "Dim"
+	bg.color = PainelTema.SCENE_DIM if _overlay else Color(0.05, 0.06, 0.09, 1.0)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bg)
 	move_child(bg, 0)
 	$Panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -24,10 +37,23 @@ func _ready() -> void:
 	$Panel.offset_right = -100.0
 	$Panel.offset_top = -120.0
 	$Panel.offset_bottom = 120.0
-	$Panel.add_theme_stylebox_override("panel", _panel_style(Color(0.78, 0.63, 0.30, 0.92)))
+	if _overlay:
+		theme = PainelTema.shared_theme()
+		$Panel.add_theme_stylebox_override("panel", PainelTema.panel_box())
+		var fechar := $Panel/Back as Button
+		fechar.name = "CloseBtn"
+		fechar.text = "Fechar"
+	else:
+		$Panel.add_theme_stylebox_override("panel", _panel_style(Color(0.78, 0.63, 0.30, 0.92)))
 	$Panel/Claim.pressed.connect(_claim)
-	$Panel/Back.pressed.connect(_back)
+	var voltar := $Panel.find_child("CloseBtn", false, false) as Button
+	if voltar == null:
+		voltar = $Panel.find_child("Back", false, false) as Button
+	if voltar != null:
+		voltar.pressed.connect(_back)
 	_build_missions_panel()
+	if _overlay:
+		_por_fechar_no_topo()
 	var dm := _dm()
 	if dm and dm.has_signal("missions_changed"):
 		dm.missions_changed.connect(_refresh_missions)
@@ -50,7 +76,19 @@ func _exit_tree() -> void:
 	_flow_connected = null
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not _overlay:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_back()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+
+
 func _back() -> void:
+	if _overlay:
+		closed.emit()
+		return
 	var target := "res://scenes/MainMenu.tscn"
 	var flow := _flow()
 	if flow and flow.has_method("daily_back_target"):
@@ -88,10 +126,39 @@ func _panel_style(border: Color) -> StyleBoxFlat:
 	return sb
 
 
+func _por_fechar_no_topo() -> void:
+	var antigo := $Panel.find_child("CloseBtn", true, false) as Button
+	if antigo != null:
+		antigo.visible = false
+		antigo.name = "DailyBackOculto"
+	var missoes := find_child("DailyMissionsPanel", true, false) as PanelContainer
+	if missoes == null or missoes.get_child_count() == 0:
+		return
+	var outer := missoes.get_child(0) as VBoxContainer
+	if outer == null:
+		return
+	var head := HBoxContainer.new()
+	head.name = "DailyHeader"
+	var titulo := Label.new()
+	titulo.text = "Diário"
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	PainelTema.style_label(titulo, true)
+	head.add_child(titulo)
+	var fechar := Button.new()
+	fechar.name = "CloseBtn"
+	fechar.text = "Fechar"
+	fechar.custom_minimum_size = Vector2(96, 32)
+	PainelTema.style_button(fechar)
+	fechar.pressed.connect(_back)
+	head.add_child(fechar)
+	outer.add_child(head)
+	outer.move_child(head, 0)
+
+
 func _build_missions_panel() -> void:
 	var panel := PanelContainer.new()
-	panel.name = "MissionsPanel"
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.55, 0.45, 0.25)))
+	panel.name = "DailyMissionsPanel"
+	panel.add_theme_stylebox_override("panel", PainelTema.panel_box() if _overlay else _panel_style(Color(0.55, 0.45, 0.25)))
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -70.0
 	panel.offset_top = -240.0

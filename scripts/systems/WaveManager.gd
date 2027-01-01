@@ -210,9 +210,30 @@ func spawn_enemy(is_boss: bool, force_elite: bool = false) -> void:
 			enemy.damage = maxf(1.0, roundf(float(enemy.damage) * stage_mult))
 	enemy.set_meta("wave", wave)
 	enemy.set_meta("is_boss", is_boss)
-	get_tree().current_scene.add_child(enemy)
+	_anexar_inimigo(enemy)
 	if force_elite and not is_boss and enemy.has_method("make_elite"):
 		enemy.make_elite()
+
+
+func _pai_spawn() -> Node:
+	var arvore := get_tree()
+	if arvore != null and arvore.current_scene != null:
+		return arvore.current_scene
+	if get_parent() != null:
+		return get_parent()
+	return self
+
+
+func _anexar_inimigo(enemy: Node) -> void:
+	var pai := _pai_spawn()
+	if pai == null:
+		pai = self
+	# Combat.tscn aberto sozinho (ou --script) pode não ter current_scene.
+	# add_child direto falha se o pai ainda estiver montando filhos.
+	if pai.is_inside_tree():
+		pai.add_child.call_deferred(enemy)
+	else:
+		pai.add_child(enemy)
 
 
 func _process(_delta: float) -> void:

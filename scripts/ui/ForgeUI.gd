@@ -2,6 +2,7 @@ extends Control
 
 var _modo: String = "normal"
 var _item_idx: int = -1
+var _list_to_inv: Array[int] = []
 var _list: ItemList
 var _info: RichTextLabel
 var _result: Label
@@ -93,6 +94,12 @@ func _setup_ui() -> void:
 	btn_qual.custom_minimum_size = Vector2(120, 45)
 	btn_qual.pressed.connect(_do_quality)
 	actions.add_child(btn_qual)
+
+	var btn_fuse := Button.new()
+	btn_fuse.text = "Fundir Pedras"
+	btn_fuse.custom_minimum_size = Vector2(140, 45)
+	btn_fuse.pressed.connect(_do_fuse)
+	actions.add_child(btn_fuse)
 	
 	var back := Button.new()
 	back.text = "Voltar"
@@ -106,16 +113,26 @@ func _refresh() -> void:
 		return
 	var save = get_node("/root/SaveManager").save_data
 	_list.clear()
+	_list_to_inv.clear()
 	var inv = save.get("inv", [])
-	for item in inv:
+	for i in inv.size():
+		var item = inv[i]
 		if item is Dictionary and str(item.get("slot", "")) != "":
 			var plus = int(item.get("forge", 0))
-			var qual = int(item.get("qualidade", 0))
+			var qual = 0
+			if has_node("/root/ForgeSys") and get_node("/root/ForgeSys").has_method("quality_level"):
+				qual = int(get_node("/root/ForgeSys").quality_level(item))
+			else:
+				qual = int(item.get("qualidade", 0)) if (item.get("qualidade", 0) is int or item.get("qualidade", 0) is float) else 0
 			_list.add_item("%s  +%d  Q%d" % [item.get("nome", "Item"), plus, qual])
+			_list_to_inv.append(i)
 	_update_info()
 
 func _on_select(idx: int) -> void:
-	_item_idx = idx
+	if idx < 0 or idx >= _list_to_inv.size():
+		_item_idx = -1
+	else:
+		_item_idx = _list_to_inv[idx]
 	_update_info()
 
 func _update_info() -> void:
@@ -128,14 +145,27 @@ func _update_info() -> void:
 	var item = inv[_item_idx]
 	var text = "[b]%s[/b]\n" % item.get("nome", "Item")
 	text += "Plus: +%d\n" % int(item.get("forge", 0))
-	text += "Qualidade: %d/5\n" % int(item.get("qualidade", 0))
+	var qual := 0
+	if has_node("/root/ForgeSys") and get_node("/root/ForgeSys").has_method("quality_level"):
+		qual = int(get_node("/root/ForgeSys").quality_level(item))
+	text += "Qualidade: %d/5\n" % qual
 	text += "Soquetes: %d/2\n" % int(item.get("sockets", 0))
 	var gems = item.get("gems", [])
 	text += "Gemas: %s\n" % (str(gems) if gems else "nenhuma")
+	if has_node("/root/ForgeSys"):
+		var f = get_node("/root/ForgeSys")
+		text += "Custo: %d ouro + %s\n" % [f.cost_for(item), f.format_materials(f.materials_for(item))]
+		text += "Chance: 100% (sem falha)\n"
 	text += "\n[color=yellow]Materiais:[/color]\n"
 	var mats = get_node("/root/SaveManager").save_data.get("mat", {})
-	text += "Pedra: %d  Pérola: %d  Broca: %d\n" % [mats.get("pedra", 0), mats.get("perola", 0), mats.get("broca", 0)]
-	text += "Frag: %d  Essência: %d  Jade: %d\n" % [mats.get("frag", 0), mats.get("essencia", 0), mats.get("jade", 0)]
+	text += "Pedra +1: %d  +2: %d  +3: %d  +4: %d\n" % [mats.get("pedra", 0), mats.get("pedra_2", 0), mats.get("pedra_3", 0), mats.get("pedra_4", 0)]
+	text += "Pérola: %d  Broca: %d  Frag: %d  Essência: %d\n" % [mats.get("perola", 0), mats.get("broca", 0), mats.get("frag", 0), mats.get("essencia", 0)]
+	var gem_bag = get_node("/root/SaveManager").save_data.get("gem", {})
+	text += "Gemas: Dragão %d  Fênix %d  Tartaruga %d  Fúria %d\n" % [
+		int(gem_bag.get("dragao", 0)), int(gem_bag.get("fenix", 0)),
+		int(gem_bag.get("tartaruga", 0)), int(gem_bag.get("furia", 0)),
+	]
+	text += "Jade: %d\n" % int(get_node("/root/SaveManager").save_data.get("jade", 0))
 	text += "\nOuro: %d" % int(get_node("/root/SaveManager").save_data.get("ouro", 0))
 	_info.text = text
 
@@ -150,54 +180,47 @@ func _do_plus() -> void:
 func _do_socket() -> void:
 	if _item_idx < 0:
 		return
-	var save = get_node("/root/SaveManager")
-	var item = save.save_data.inv[_item_idx]
-	var sockets = int(item.get("sockets", 0))
-	if sockets >= 2:
-		_result.text = "Máximo de soquetes"
-		return
-	var mats = save.save_data.get("mat", {})
-	if int(mats.get("broca", 0)) < 1:
-		_result.text = "Broca Estelar insuficiente"
-		return
-	mats["broca"] = int(mats.get("broca", 0)) - 1
-	item["sockets"] = sockets + 1
-	save.store()
-	_result.text = "Soquete aberto!"
-	_refresh()
+	if has_node("/root/ForgeSys"):
+		var r = get_node("/root/ForgeSys").open_socket(_item_idx)
+		_result.text = r.get("msg", "")
+		_refresh()
 
 func _do_gem() -> void:
 	if _item_idx < 0:
 		return
-	var save = get_node("/root/SaveManager")
-	var item = save.save_data.inv[_item_idx]
-	var sockets = int(item.get("sockets", 0))
-	var gems = item.get("gems", [])
-	if gems.size() >= sockets:
-		_result.text = "Sem soquete livre"
+	if not has_node("/root/ForgeSys") or not has_node("/root/SaveManager"):
 		return
-	# Simple: add first available gem type
-	gems.append("dragao")
-	item["gems"] = gems
-	save.store()
-	_result.text = "Gema encaixada!"
+	var gem_bag = get_node("/root/SaveManager").save_data.get("gem", {})
+	var chosen := ""
+	for gid in ["dragao", "fenix", "tartaruga", "furia"]:
+		if int(gem_bag.get(gid, 0)) > 0:
+			chosen = gid
+			break
+	if chosen == "":
+		_result.text = "Material insuficiente: nenhuma gema"
+		return
+	var r = get_node("/root/ForgeSys").insert_gem(_item_idx, chosen)
+	_result.text = r.get("msg", "")
 	_refresh()
 
 func _do_quality() -> void:
 	if _item_idx < 0:
 		return
-	var save = get_node("/root/SaveManager")
-	var item = save.save_data.inv[_item_idx]
-	var qual = int(item.get("qualidade", 0))
-	if qual >= 5:
-		_result.text = "Qualidade máxima"
+	if has_node("/root/ForgeSys"):
+		var r = get_node("/root/ForgeSys").upgrade_quality(_item_idx)
+		_result.text = r.get("msg", "")
+		_refresh()
+
+func _do_fuse() -> void:
+	if not has_node("/root/ForgeSys"):
 		return
-	var mats = save.save_data.get("mat", {})
-	if int(mats.get("frag", 0)) < 2:
-		_result.text = "Fragmentos insuficientes"
-		return
-	mats["frag"] = int(mats.get("frag", 0)) - 2
-	item["qualidade"] = qual + 1
-	save.store()
-	_result.text = "Qualidade aumentada!"
+	var f = get_node("/root/ForgeSys")
+	# Funde o menor nível que tenha lote completo.
+	for lv in range(1, 12):
+		var r: Dictionary = f.fuse_stones_max(lv)
+		if bool(r.get("success", false)):
+			_result.text = r.get("msg", "")
+			_refresh()
+			return
+	_result.text = "Nenhuma fusão possível"
 	_refresh()

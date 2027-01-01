@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/VictoryScreen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="theme_boot"]
 
 [node name="Victory" type="Control"]
 anchors_preset = 15
@@ -28,3 +29,6 @@ offset_bottom = 30.0
 text = "Vitória!"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 36
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("theme_boot")

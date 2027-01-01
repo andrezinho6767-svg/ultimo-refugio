@@ -23,6 +23,11 @@ var weekly_challenges = [
 ]
 var day: String = ""
 var week_key: String = ""
+# IDs do mapa seção 7.1. O array `missions` legado permanece com 4 entradas
+# para a tela Diária atual. O progresso do mapa fica em missoes_mapa.
+var missoes_mapa: Dictionary = {}
+const IDS_MAPA: Array[String] = ["kills", "fase", "terr", "ads", "boss", "arena"]
+const METAS_MAPA := {"kills": 100, "fase": 3, "terr": 3, "ads": 1, "boss": 1, "arena": 1}
 
 
 func _ready() -> void:
@@ -39,6 +44,7 @@ func _on_skill_cast(_hero_class: String, _index: int, _skill: Dictionary) -> voi
 
 func report_kill() -> void:
 	_advance("kills", 1)
+	reportar_mapa("kills", 1)
 
 
 func report_elite() -> void:
@@ -217,13 +223,101 @@ func _save_state() -> void:
 		wdata.items.append({"id": w.id, "progresso": w.progresso, "concluida": w.concluida, "coletada": w.coletada})
 	s.save_data["daily_missions"] = data
 	s.save_data["weekly_challenges"] = wdata
+	s.save_data["missoes_mapa"] = missoes_mapa.duplicate(true)
 	s.store()
+
+
+func ids_mapa() -> Array[String]:
+	return IDS_MAPA.duplicate()
+
+
+func _missoes_sys() -> Node:
+	var scr: Variant = load("res://scripts/systems/MissoesManager.gd")
+	if scr != null and scr.has_method("obter"):
+		return scr.obter()
+	return null
+
+
+func reportar_mapa(id: String, qtd: int = 1, contexto: Dictionary = {}) -> Dictionary:
+	var chave := id.strip_edges().to_lower()
+	if not IDS_MAPA.has(chave) and chave not in ["kills500", "boss3", "terr10", "fase8", "vende"]:
+		return {"ok": false, "motivo": "id"}
+	_garantir_mapa()
+	var st: Dictionary = missoes_mapa.get(chave, {"progresso": 0, "concluida": false, "resgatada": false})
+	var meta := int(METAS_MAPA.get(chave, 1))
+	if chave == "fase":
+		st["progresso"] = maxi(int(st.get("progresso", 0)), qtd)
+	else:
+		st["progresso"] = int(st.get("progresso", 0)) + qtd
+	if int(st["progresso"]) >= meta:
+		st["concluida"] = true
+	missoes_mapa[chave] = st
+	var sys := _missoes_sys()
+	if sys != null and sys.has_method("registrar_evento"):
+		sys.registrar_evento(chave, qtd, contexto)
+	_salvar_mapa()
+	missions_changed.emit()
+	return {"ok": true, "id": chave, "progresso": int(st["progresso"]), "concluida": bool(st["concluida"])}
+
+
+func claim_id(id: String) -> Dictionary:
+	var chave := id.strip_edges().to_lower()
+	var sys := _missoes_sys()
+	if sys != null and sys.has_method("resgatar"):
+		var res: Variant = sys.resgatar(chave)
+		if res is Dictionary:
+			return res
+	_garantir_mapa()
+	var st: Dictionary = missoes_mapa.get(chave, {})
+	if st.is_empty() or not bool(st.get("concluida", false)):
+		return {"ok": false, "motivo": "incompleta"}
+	if bool(st.get("resgatada", false)):
+		return {"ok": false, "motivo": "ja_resgatada"}
+	st["resgatada"] = true
+	missoes_mapa[chave] = st
+	_salvar_mapa()
+	return {"ok": true, "id": chave}
+
+
+func resgatar_extra(id: String) -> Dictionary:
+	return claim_id(id)
+
+
+func resgatar_escudo(id: String) -> Dictionary:
+	var chave := id if id.begins_with("esc_") else "esc_" + id
+	return claim_id(chave)
+
+
+func resgatar_cronica(id: String) -> Dictionary:
+	var chave := id if id.begins_with("cronica_") else "cronica_" + id
+	return claim_id(chave)
+
+
+func resgatar_marco(trilha: String, indice: int = 0) -> Dictionary:
+	return claim_id("marco_%s_%d" % [trilha, indice])
+
+
+func _garantir_mapa() -> void:
+	for id in IDS_MAPA:
+		if not missoes_mapa.has(id):
+			missoes_mapa[id] = {"progresso": 0, "concluida": false, "resgatada": false}
+
+
+func _salvar_mapa() -> void:
+	if not has_node("/root/SaveManager"):
+		return
+	var s = get_node("/root/SaveManager")
+	s.save_data["missoes_mapa"] = missoes_mapa.duplicate(true)
 
 
 func _load_state() -> void:
 	if not has_node("/root/SaveManager"):
 		return
 	var s = get_node("/root/SaveManager")
+	var mapa_salvo: Variant = s.save_data.get("missoes_mapa", {})
+	if mapa_salvo is Dictionary:
+		missoes_mapa = (mapa_salvo as Dictionary).duplicate(true)
+	_garantir_mapa()
 	var data = s.save_data.get("daily_missions", {})
 	if not (data is Dictionary) or data.is_empty():
 		return

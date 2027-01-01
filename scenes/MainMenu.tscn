@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="1"]
+[ext_resource type="Script" path="res://ui/theme/visual_theme_boot.gd" id="theme_boot"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -72,7 +73,7 @@ custom_minimum_size = Vector2(0, 40)
 
 [node name="Bag" type="Button" parent="VBox"]
 layout_mode = 2
-text = "Bolsa"
+text = "Mochila"
 custom_minimum_size = Vector2(0, 40)
 
 [node name="Equipment" type="Button" parent="VBox"]
@@ -94,3 +95,6 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Configurações"
 custom_minimum_size = Vector2(0, 40)
+
+[node name="VisualThemeBoot" type="Node" parent="."]
+script = ExtResource("theme_boot")

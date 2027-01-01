@@ -1,0 +1,23 @@
+{
+  "versao": "v99",
+  "fonte": "docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md seções 5.1 e 5.2",
+  "CHEFE_A_CADA_FASES": 5,
+  "CHEFE_VIDA_MULT": 30,
+  "BONUS_FRAQUEZA": 1.75,
+  "IMUNIDADE_CRITICO_BASE": 0.3,
+  "IMUNIDADE_CRITICO_POR_NIVEL": 0.01,
+  "IMUNIDADE_CRITICO_MAX": 0.8,
+  "ENERGIA_BASE": 10,
+  "CUSTO_ARENA": 10,
+  "VITORIA_NAO_GASTA_ENERGIA": true,
+  "PULO_CONSUMO": 0.5,
+  "FRAQUEZA": ["trojan", "archer", "taoist", "ninja", "warrior", "monk"],
+  "bosses": [
+    {"id": 0, "nome": "Ogro de Pedra", "hp": 900, "ouro": 200, "cristais": 5, "dano": 10},
+    {"id": 1, "nome": "Serpente de Jade", "hp": 2000, "ouro": 450, "cristais": 12, "dano": 13},
+    {"id": 2, "nome": "Imperador Demônio", "hp": 4200, "ouro": 1000, "cristais": 30, "dano": 17},
+    {"id": 3, "nome": "Rainha Aranha", "hp": 1500, "ouro": 320, "cristais": 8, "dano": 9, "especial": "invoca"},
+    {"id": 4, "nome": "Lorde do Gelo", "hp": 2800, "ouro": 650, "cristais": 18, "dano": 11, "especial": "espiral"},
+    {"id": 5, "nome": "Fênix Negra", "hp": 3400, "ouro": 800, "cristais": 22, "dano": 13, "especial": "investida"}
+  ]
+}

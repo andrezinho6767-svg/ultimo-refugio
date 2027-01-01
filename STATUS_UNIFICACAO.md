@@ -2,8 +2,8 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`. O mapa oficial recebe asteriscos e linhas `Status:`, nesta branch. O guia curto da consolidação está em `README_UNIFICACAO.md`.
 
-- Verificação: **2027-01-01 22:40 UTC** (`git fetch --all --prune` + diff `a23d814..46cdb30` + validadores). O PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `46cdb30`, está aberto e merge limpo contra a integração.
-- Base da unificação: `cursor/ui-lobby-botoes-laterais` @ `46cdb30b117f392dbf810e817de7a35f3a4c9086` (2027-01-01 22:36:02 +0000, “Remover barras do lobby e ampliar os medalhões AR”). A integração anterior continua `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`. O #66 já contém #57, #58, #59, #60, #61, #62 e #64. Não contém o #65.
+- Verificação: **2027-01-01 22:55 UTC** (`git fetch --all --prune` + diff `46cdb30..5953ffb` + validadores). O PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `5953ffb`, está aberto e merge limpo contra a integração.
+- Base da unificação: `cursor/ui-lobby-botoes-laterais` @ `5953ffb85a4da5d211e180542b1cec132435a344` (2027-01-01 22:50:59 +0000, “Polir título, rótulos dos medalhões e Forja Espiritual”). A integração anterior continua `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830`. O #66 já contém #57, #58, #59, #60, #61, #62, #64 e as capturas do #65. O #65 não precisa de merge separado.
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
 - Mapa oficial: o documento escrito `Ultimo-Refugio_Mapa-Completo-Sistemas.md`. Caminho real confirmado na base e na branch `cursor/ui-forja`: `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. O caminho `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` **não existe**. Esta branch é a única que edita o mapa. As mudanças de UI entram com asterisco. Nesta passada, cada item numerado recebeu 🟢/🟡/🔴, sem reescrever a descrição do jogo. O caminho pedido `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` não existe; as cores foram aplicadas em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
@@ -14,21 +14,20 @@ Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobb
 
 ## Resumo executivo
 
-Estado geral: o #66 @ `46cdb30` é a base principal. O altar permanece. A barra superior de navegação e a barra inferior saíram. A navegação fica nos medalhões AR.
+Estado geral: o #66 @ `5953ffb` é a base principal. O topo mostra só Último Refúgio. A faixa duplicada do santuário, o chip Fase 1 e o chip Diário saíram do HUD. Diário virou medalhão AR.
 Mapa, seções 1–12: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4). Os 41 itens têm status. Esta passada só acrescentou asteriscos, sem cor nova.
-Cada lado tem 8 medalhões. Set abre Meu Set. Missões cobre Jornada. Loteria cobre Prêmios. Acampamento é medalhão novo e abre os modos. Nível, vida, mana e XP foram para a ficha do Herói.
-Validadores no head novo: `validate_lobby_botoes_laterais` 150/0. `validate_navegacao_hud` deu 40 pass e 2 fail. As duas falhas são energia do `EconomyManager`, fora do escopo da UI.
-Pendências: Compose e Evolução ainda são placeholder de systems. Consumíveis e gemas de grau 3+ não têm arte própria. O #65 ainda não está no #66.
-Referências reais: `docs/referencias/p1` a `p8`. `docs/referencias/ui_prints/` não existe em nenhuma das 77 branches remotas.
-Próximo passo: partir de `46cdb30`, não repetir o merge isolado de #57 a #64. Depois entram o #65, o tema único e as ligações de systems.
+Esquerda: 8 medalhões. Direita: 9, porque Diário entrou. Acampamento abre Modos. Não há tela de Acampamento. Forja Espiritual abre a roda Compose / Evolução / Refino. Compose chama `ForgeSys.compose_spiritual`. Evolução de raridade chama `ForgeSys.evolve_rarity`. Evoluir estrela fica desabilitado.
+Validadores no head novo: lobby 194/0, Forja 126/0. `validate_navegacao_hud` continua 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI.
+O #65 já está no branch do #66. Não há merge separado de capturas.
+Referências reais: `docs/referencias/p1` a `p8`, e as capturas em `docs/referencias/capturas_estado_atual/` no #66. `docs/referencias/ui_prints/` não existe.
+Próximo passo: partir de `5953ffb`. Não repetir o merge de #57 a #64 nem o do #65. Falta tema único e o restante das ligações de systems.
 
 ## Pendências críticas
 
-- A unificação parte do #66 (`46cdb30`). Repetir o merge isolado de #57 a #64 em cima dele duplica painel e roteador.
+- A unificação parte do #66 (`5953ffb`). Repetir o merge isolado de #57 a #64, ou do #65, duplica arquivo.
 - `validate_navegacao_hud.gd` falha porque o `EconomyManager` ainda não registra energia e não há API de gasto de energia por modo. Isso fica fora do escopo da UI.
-- Compose e Evolução da Forja Espiritual já têm página visual no #66 e continuam placeholder de systems.
-- Consumíveis e gemas de grau 3+ seguem sem arte própria. Fragmentos menor, médio e maior passaram a usar `frit0`, `frit1` e `frit2`.
-- O #65 não está no #66. As capturas antigas ainda mostram o estado anterior.
+- Evoluir estrela continua desabilitado: não há sistema de estrelas.
+- Consumíveis e gemas de grau 3+ usam ícone da mesma família, com tint e marca. Não há arte própria.
 - O #17 continua sujo. O #20 traz graus de gema 1–5, fora do mapa.
 - Qualquer frente que crie lobby novo, troque `scenes/lobby/Lobby.tscn` ou cubra o altar com tela opaca fica fora da unificação.
 - Ações de systems nos painéis novos continuam placeholder. Venda de material e quebra de item não têm API.
@@ -64,7 +63,7 @@ Próximo passo: partir de `46cdb30`, não repetir o merge isolado de #57 a #64. 
 
 ## Mapeamento botão → painel
 
-Estado atual lido no diff `a23d814..46cdb30` e em `LobbyPainelRouter.ROTAS`. O validador `validate_lobby_botoes_laterais.gd` deu 150 pass e 0 fail. A barra superior de abas e a barra inferior não existem mais. `NavTab_*`, `NavLutar`, `NavForjar` e `NavAbrirModos` saíram com elas.
+Estado atual lido no diff `46cdb30..5953ffb` e em `LobbyPainelRouter.ROTAS`. O validador `validate_lobby_botoes_laterais.gd` deu 194 pass e 0 fail. A faixa `TopARBar` do santuário, o chip Fase 1 e o chip Diário ficam ocultos. O topo mostra Último Refúgio, moedas, nível e configurações.
 
 | Medalhão | Lado | No #66 |
 |---|---|---|
@@ -79,13 +78,14 @@ Estado atual lido no diff `a23d814..46cdb30` e em `LobbyPainelRouter.ROTAS`. O v
 | `Tab_trajes` | direita | fluxo original |
 | `Tab_ferreiro` | direita | Forja Normal, seção Aprimorar |
 | `Tab_forja_espiritual` | direita | Forja Espiritual, roda Compose / Evolução / Refino |
-| `Tab_acampamento` | direita | medalhão novo. Abre os modos |
+| `Tab_acampamento` | direita | medalhão novo. Abre Modos. Não há `Acampamento.tscn` |
+| `Tab_diario` | direita | medalhão novo. Abre o Diário. O chip do HUD saiu |
 | `Tab_cronicas` | direita | fluxo original |
 | `Tab_missoes` | direita | fluxo original. Cobre o antigo JORNADA |
 | `Tab_ranking` | direita | fluxo original |
 | `Tab_contas` | direita | fluxo original |
 
-Esquerda: Jogar, Herói, Loja, Loteria, Set, Mochila, Moedas, Habilidades. Direita: Trajes, Ferreiro, Forja Espiritual, Acampamento, Crônicas, Missões, Ranking, Contas. Os medalhões usam `scripts/ui/MedalhaAR.gd`: escala alvo 1.20, hover, foco, pulso no clique e flutuação.
+Esquerda: Jogar, Herói, Loja, Loteria, Set, Mochila, Moedas, Habilidades. Direita: Trajes, Ferreiro, Forja Espiritual, Acampamento, Diário, Crônicas, Missões, Ranking, Contas. Os medalhões usam `scripts/ui/MedalhaAR.gd`: escala alvo 1.20, hover, foco, pulso, flutuação, fonte 16 e contorno 3. O `UiScale` não aumenta mais os rótulos Caption e Glyph dos medalhões.
 
 `Bag.tscn` deixa de ser o destino de ITENS e de Mochila no #66. A cena antiga continua no repositório.
 
@@ -93,15 +93,15 @@ Esquerda: Jogar, Herói, Loja, Loteria, Set, Mochila, Moedas, Habilidades. Direi
 
 Ordem de prioridade da consolidação. O item 1 vem antes de qualquer merge. Em nenhum passo se cria ou se substitui o Lobby Altar.
 
-1. [ ] `git fetch --all --prune`. Anotar o SHA. Em 22:40 UTC: #66 `46cdb30`, #65 `fb0ddf6`.
-2. [ ] Criar a branch de unificação a partir de `cursor/ui-lobby-botoes-laterais` @ `46cdb30`. A cena do Lobby continua `scenes/lobby/Lobby.tscn`.
+1. [ ] `git fetch --all --prune`. Anotar o SHA. Em 22:55 UTC: #66 `5953ffb`. O #65 já está nesse head.
+2. [ ] Criar a branch de unificação a partir de `cursor/ui-lobby-botoes-laterais` @ `5953ffb`. A cena do Lobby continua `scenes/lobby/Lobby.tscn`.
 3. [ ] Não repetir o merge de #57, #58, #59, #60, #61, #62 e #64. Esses heads já estão no #66.
 4. [ ] No mapa, manter os asteriscos e as cores já aplicadas. Não reescrever a descrição do jogo.
 5. [ ] Decidir os PRs antigos ainda abertos: #17 e #20. Não fechar nada nesta preparação.
 6. [ ] Conferir no #66: altar intacto, ícones nos medalhões, e a tabela de mapeamento. Rodar `validate_lobby_botoes_laterais.gd`.
 7. [ ] Um tema só: `themes/painel_overlay.tres` + `scripts/ui/PainelTema.gd`, alpha 0.70. Os temas próprios das frentes saem depois.
-8. [ ] Merge do #65, só capturas. Não altera o Lobby. As imagens antigas não substituem a captura nova do #66.
-9. [ ] Pendências do #66, depois da base: ligar Compose e Evolução aos systems; arte própria de consumíveis e gemas de grau 3+. A falha de `validate_navegacao_hud` é energia do `EconomyManager`, fora da UI.
+8. [ ] Não mesclar o #65 à parte. As capturas já estão no #66.
+9. [ ] Pendências do #66: Evoluir estrela sem sistema; arte própria de consumíveis e gemas de grau 3+. A falha de `validate_navegacao_hud` é energia do `EconomyManager`, fora da UI.
 10. [ ] Ligar `action_requested` e os outros sinais aos managers da seção G. Placeholder não grava save.
 11. [ ] Import headless, grep de UID e o checklist da seção F.
 12. [ ] Só então mover pastas para a estrutura da seção E, levando o `.uid` e corrigindo `ext_resource`.
@@ -115,7 +115,7 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 
 | Ordem | PR | Branch | Por quê nesta posição |
 |---|---|---|---|
-| 0 | #66 | `cursor/ui-lobby-botoes-laterais` @ `46cdb30` | Base principal da unificação. Já integra #57, #58, #59, #60, #61, #62 e #64. Merge limpo. Lobby 150/0. Barras de navegação removidas. |
+| 0 | #66 | `cursor/ui-lobby-botoes-laterais` @ `5953ffb` | Base principal. Já integra #57 a #62, #64 e as capturas do #65. Lobby 194/0. |
 | 0b | #16 | `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe830` | Base de onde o #66 partiu. A unificação dos painéis não recomeça daqui. |
 | 1 | #63 | `cursor/ui-status-unificacao` | Só documentação e asteriscos do mapa. Não entra no merge do jogo. |
 | 2 | #17 | `cursor/fix-mochila-icones-37cc` | Aberto e sujo (`mergeable: false`). Decidir antes de ligar a Mochila. Não mesclar no estado atual. |
@@ -127,10 +127,10 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 8 | #58 | `cursor/ui-mochila` @ `85ef2c2` | Merge limpo. Validador isolado 45/0. ITENS ainda abre `Bag.tscn`. |
 | 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Validador 40 pass e 0 fail. Não liga o Lobby. |
 | 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
-| — | #65 | `cursor/ui-capturas` @ `fb0ddf6` | Só capturas. Ainda não está no #66. Pode entrar depois da base. Não altera o Lobby. |
+| — | #65 | `cursor/ui-capturas` @ `fb0ddf6` | Capturas já integradas no #66. Não mesclar de novo. |
 | — | #57 a #64 | branches isoladas | Já estão no #66. Não voltam a ser a fila de merge. |
 
-Ordem de merge agora: partir do #66. Depois, o #65. Não repetir #57, rebase do #64, #60, #62, #58, #61 e #59. Essa fila antiga fica só como histórico. O #66 já liga os medalhões aos overlays. Falta tema único, systems e as pendências do #66. As cores já estão no mapa.
+Ordem de merge agora: partir do #66 @ `5953ffb`. Não repetir #57 a #64 nem o #65. Falta tema único e o restante das ligações de systems. As cores já estão no mapa.
 
 ---
 
@@ -681,7 +681,7 @@ Lógica 🟢: `EconomyManager` autoload; ouro, cristais, jade, PB, pontos, fragm
 
 A base tem 15 abas em `lobby_tab_catalog.gd` e barra superior JOGAR / HERÓI / ITENS / LOJA / FORJA / JORNADA / PRÊMIOS (`ui/nav/top_bar.gd`). Isso não é o dock “Início · Torre · Set · Ferreiro · Mais” da seção 12; é a navegação posterior das referências. O único lobby jogável é `scenes/lobby/Lobby.tscn`.
 
-No #66 `46cdb30`, o altar permanece. A barra superior perdeu as abas JOGAR, HERÓI, ITENS, LOJA, FORJA, JORNADA e PRÊMIOS, e o submenu Modos. Permanecem título, moedas, nível e configurações. A barra inferior foi removida e `ui/nav/bottom_hud.gd` foi apagado. A navegação fica nos 8 medalhões de cada lado. O validador do lobby deu 150 pass e 0 fail. `validate_navegacao_hud.gd` deu 40 pass e 2 fail: `EconomyManager` ainda não registra energia, e não há API de gasto de energia por modo. Essas duas falhas são de economia, fora do escopo da UI. Origem: #66.
+No #66 `5953ffb`, o altar permanece. A faixa duplicada do santuário saiu. O topo mostra só Último Refúgio, com moedas, nível e configurações. O chip Fase 1 saiu; a fase se escolhe em Jogar. O chip Diário saiu e virou o medalhão `Tab_diario`. A esquerda tem 8 medalhões e a direita tem 9. Os rótulos usam fonte 16 e contorno 3 em `MedalhaAR.gd`. O validador do lobby deu 194 pass e 0 fail. `validate_navegacao_hud.gd` deu 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI. Origem: #66.
 
 ### 13. CHECKLIST DE PORTAÇÃO 1:1
 
@@ -861,7 +861,7 @@ Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compos
 
 ## C) Inventário de referências para o pacote final
 
-Reconferido em 22:12 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches de UI e nesta branch. O PR #65 (`cursor/ui-capturas` @ `fb0ddf6`) acrescenta `docs/referencias/capturas_estado_atual/`: seis PNG 1920×1080, o README dessa pasta e o script `scenes/ui/tools/capture_estado_atual.gd`. Esses arquivos ainda não estão na base nem nesta branch, e o commit não traz `.png.import`. As 9 refs anteriores têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
+Reconferido em 22:12 UTC. Os prints `p1`–`p8` seguem na base, nas 7 branches de UI e nesta branch. O PR #65 (`cursor/ui-capturas` @ `fb0ddf6`) acrescenta `docs/referencias/capturas_estado_atual/`: seis PNG 1920×1080, o README dessa pasta e o script `scenes/ui/tools/capture_estado_atual.gd`. Esses arquivos agora também estão no #66 @ `5953ffb`. Continuam fora desta branch de status. O commit do #65 não traz `.png.import`. As 9 refs anteriores têm os 8 prints `p1`–`p8` e os 8 `.png.import`. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. Se essa pasta for criada depois, o lugar citado pelos changelogs é `docs/referencias/ui_prints/`, ao lado dos prints atuais. Não criar agora: os arquivos reais já estão em `docs/referencias/`. Os prints que existem são `docs/referencias/p1_loja_oficina_materiais.png` até `p8_jogar_modos.png`. A Mochila usou `p5_itens_meuset.png` e `p6_itens_meuset_equipamentos.png`, que estão no repositório. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -990,7 +990,7 @@ O mapa oficial é `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`. `docs/mapa/` 
 
 Ordem segura, passo a passo:
 
-1. **Congelar SHAs.** Fetch em 22:40 UTC. Anotar: #66 `46cdb30`, #65 `fb0ddf6`. Os heads de #57 a #64 já estão dentro do #66.
+1. **Congelar SHAs.** Fetch em 22:55 UTC. Anotar: #66 `5953ffb`. O #65 já está nesse branch.
 2. **Base.** A unificação parte de `cursor/ui-lobby-botoes-laterais`. A cena continua `scenes/lobby/Lobby.tscn`. Não criar lobby novo. Os medalhões já abrem os overlays da tabela de mapeamento.
 3. **Mapa.** As cores já estão aplicadas. Durante os merges, acrescentar asterisco quando uma frente publicar mudança nova e atualizar a linha `Status:` se o estado mudar. Não reescrever regras, pedras, gemas ou materiais.
 4. **Tema.** Escolher um alpha. Até a decisão, não misturar 0.30 e 0.70 no mesmo painel. Corrigir o Herói para o alpha escolhido passar no validador. Ajustar o binder para não desfazer o tema do painel aberto.
@@ -998,7 +998,7 @@ Ordem segura, passo a passo:
 6. **Conferir o #66.** Altar sem as barras de navegação. Set abre Meu Set. Mochila abre a Bag. Acampamento abre os modos. Forja Espiritual abre a roda Compose / Evolução / Refino.
 7. **Pendências do #66.** Ligar Compose e Evolução aos systems. Arte própria de consumíveis e gemas de grau 3+. `validate_navegacao_hud` falha por energia do `EconomyManager`, fora da UI.
 8. **Systems.** Ligar os sinais aos managers. Placeholder não grava save. Venda e quebra esperam API.
-9. **Capturas (#65).** Pode entrar depois da base. Só acrescenta `docs/referencias/capturas_estado_atual/` e `scenes/ui/tools/capture_estado_atual.gd`. Não substitui a captura nova do #66.
+9. **Capturas (#65).** Já estão no #66. Não mesclar `cursor/ui-capturas` de novo.
 10. **PRs laterais #17 e #20.** Fora da base do #66. #17 só depois de rebase. #20 só depois de decidir se a regra de gema é a do mapa (3 graus) ou a do PR (5 graus).
 11. **UID, em cada merge e depois de cada mudança de pasta.**
     - Risco: `uid://` dentro de `.tscn` / `.tres`; arquivo `.uid` ao lado de cada `.gd`; `ext_resource` com uid de outro arquivo; dois arquivos com o mesmo uid; cache `.godot/` velho escondendo `class_name` novo. A base versiona `.godot/` (há `.godot/editor/` e `.godot/.gdignore` no tree).
@@ -1036,8 +1036,7 @@ PY
 git fetch --all --prune
 git checkout -b cursor/unificacao-paineis origin/cursor/ui-lobby-botoes-laterais
 # conferir Lobby.tscn, ícones e a tabela de mapeamento
-git merge --no-ff origin/cursor/ui-capturas
-# o #65 só acrescenta capturas; não altera o Lobby
+# o #65 já está neste branch; não mesclar cursor/ui-capturas
 ```
 
 Não mesclar de novo `cursor/ui-paineis-funcionais`, `cursor/ui-painel-heroi`, `cursor/ui-loja`, `cursor/ui-forja`, `cursor/ui-mochila`, `cursor/ui-habilidades` nem `cursor/ui-modos-jogo`. Esses heads já estão no #66.
@@ -1592,4 +1591,4 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 O que já foi medido aqui: #57 52/0, #64 39/0, #60 48/0, #58 45/0, #61 40/0, #59 44 OK e 0 fail. O #62 não terminou em árvore limpa. Esses validates não abrem o Lobby, salvo o do #57, que confere o altar depois de fechar.
 
-No jogo, abrir `scenes/lobby/Lobby.tscn` na branch do #66 @ `46cdb30`: o altar continua, sem barra de abas e sem barra inferior. Os 8 medalhões de cada lado navegam. Set abre Meu Set. Acampamento abre os modos. `validate_navegacao_hud.gd` ainda falha em energia do `EconomyManager`, fora da UI. As capturas do #65 mostram o estado anterior e ainda não estão no #66.
+No jogo, abrir `scenes/lobby/Lobby.tscn` na branch do #66 @ `5953ffb`: o topo mostra só Último Refúgio. Fase 1 e Diário saíram do HUD. Diário é medalhão. Acampamento abre Modos. As capturas do #65 já estão nesse branch. `validate_navegacao_hud.gd` ainda falha em energia do `EconomyManager`, fora da UI.

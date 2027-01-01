@@ -8,7 +8,7 @@ Esta preparação não altera código do jogo. O mapa oficial continua em `docs/
 
 Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobby.tscn`: altar 3D com botões flutuantes estilo AR. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades abrem como overlay com cerca de 30% de transparência (alpha 0.70) por cima desse altar, ligados aos botões que já existem.
 
-A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `46cdb30`. Ela mantém o Lobby Altar, tira as barras de navegação e deixa a navegação nos medalhões AR. Cada painel abre como overlay alpha 0.70. O mapa atual está em `LobbyPainelRouter.ROTAS`.
+A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `5953ffb`. O topo mostra só Último Refúgio. A navegação fica nos medalhões AR. O #65 já está nesse branch.
 
 ## Regra do mapa
 
@@ -71,7 +71,7 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 Preview da Loja, com display: `godot --path . --scene res://scenes/ui/loja/LojaPreview.tscn`. Os outros previews e o parse de cada script estão no status.
 
-No head `46cdb30`, `validate_lobby_botoes_laterais.gd` deu 150 pass e 0 fail. `validate_navegacao_hud.gd` deu 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI.
+No head `5953ffb`, `validate_lobby_botoes_laterais.gd` deu 194 pass e 0 fail. A Forja deu 126/0. `validate_navegacao_hud.gd` deu 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI.
 
 ## Ligar um painel novo ao Lobby
 
@@ -138,7 +138,7 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 4. Só depois: tema único, ícones e polimento visual.
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
-A base da unificação é o #66 @ `46cdb30`. O #65 pode entrar depois. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+A base da unificação é o #66 @ `5953ffb`. O #65 já está nesse branch e não precisa de merge separado. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
 Pendências do #66: ligar Compose e Evolução aos systems; arte própria de consumíveis e gemas de grau 3+. `validate_navegacao_hud` falha por energia do `EconomyManager`, fora da UI.
 

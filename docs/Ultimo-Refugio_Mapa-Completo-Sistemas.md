@@ -11,6 +11,7 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 Status: 🟡
 
 *Painel Herói do PR #64 mostra as 6 classes, inclusive Monge, em seleção visual isolada. O botão HERÓI do Lobby ainda abre CharacterEquipment.
+*Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
 
 | ID | Nome | robe | trim | arma | projétil | dano | vida | vel | crit | alvos | def | alcance | cadência | tiros | ganho |
 |----|------|------|------|------|----------|------|------|-----|------|-------|-----|---------|----------|-------|-------|
@@ -259,6 +260,7 @@ Status: 🟡
 
 *Oficina do PR #57 lista as gemas e funde pelo ForgeSys. Não compra gema e não abre soquete.
 *Painel Forja do PR #62 tem a seção Gemas para abrir soquete, encaixar e remover, só por sinal.
+*Fragmentos Menor, Médio e Maior usam frit0, frit1 e frit2; consumíveis e gemas de grau 3+ usam ícones reais da mesma família, com tint e marca.
 
 | ID | Nome | Efeito | Normal | Refinada | Super |
 |----|------|--------|--------|----------|-------|
@@ -352,6 +354,7 @@ Status: 🟡
 *A Forja Espiritual das seções 3.8 a 3.11 corresponde à aba forja_espiritual do Lobby Altar. O painel do PR #62 não substitui essa aba.
 *PR #66: o medalhão Tab_forja_espiritual abre o painel Forja na seção Refino, como overlay. Compose e Evolução ainda não estão nesse painel.
 *PR #66, head 46cdb30: Forja Espiritual abre a roda Compose, Evolução e Refino. Compose e Evolução são estrutura visual e emitem sinais placeholder.
+*A Forja Espiritual abre a roda Compose, Evolução e Refino; Compose chama ForgeSys.compose_spiritual, Evolução de raridade chama ForgeSys.evolve_rarity, e Evoluir estrela fica desabilitado por falta de sistema.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -367,6 +370,7 @@ Custo do nível q+1: fragmentos = `1 + floor(q/4)` · ouro = `100*(q+1)`
 Status: 🔴
 
 *A evolução por estrelas faz parte da Forja Espiritual. No Lobby Altar isso corresponde à aba forja_espiritual, não ao painel do PR #62.
+*PR #66: Evoluir estrela fica desabilitado por falta de sistema.
 
 Até 10 estrelas. Cada estrela = **+20%** atributos (exceto vel em algumas builds).  
 Custo da estrela e+1: fragmentos = `3 + e*3` · ouro = `300*(e+1)`
@@ -375,6 +379,7 @@ Custo da estrela e+1: fragmentos = `3 + e*3` · ouro = `300*(e+1)`
 Status: 🟡
 
 *A evolução de raridade faz parte da Forja Espiritual. A tela atual é a aba forja_espiritual do Lobby Altar. O painel do PR #62 não cobre esta evolução.
+*PR #66: Evolução de raridade chama ForgeSys.evolve_rarity.
 
 | De → Para | Exige + | XP do item | Essência | Mult |
 |-----------|---------|------------|----------|------|
@@ -388,6 +393,7 @@ Status: 🟡
 Status: 🟡
 
 *O compose +13 a +20 é a Forja Espiritual, par da Forja Normal (+1 a +12). A aba jogável no altar é forja_espiritual. O painel do PR #62 não substitui essa aba.
+*PR #66: Compose chama ForgeSys.compose_spiritual.
 
 Depois do +12 só sobe com **Pontos Espirituais**.
 
@@ -530,6 +536,7 @@ Status: 🟡
 
 *Cartões Campanha e Sobrevivência no painel novo do PR #59, placeholder Em breve.
 *Criado o medalhão AR Acampamento no lado direito do Lobby Altar. Ele abre os modos.
+*Não há tela de Acampamento; o medalhão abre Modos (modo de ondas, §5.4).
 
 ```
 CAMPANHA_FASES = 300
@@ -856,6 +863,16 @@ Status: 🟡
 *Criado o medalhão AR Acampamento (lado direito); cada lado com 8 medalhões.
 *Medalhões cerca de 20% maiores e interativos (hover, foco, pulso no clique, flutuação) via scripts/ui/MedalhaAR.gd.
 *PR #66, head 46cdb30: o rótulo Habilidades cabe na tela depois da remoção da barra inferior. Consumíveis e gemas de grau 3 ou mais usam variante da família, sem arte própria.
+*A faixa duplicada do santuário saiu e o topo do Lobby Altar mostra só Último Refúgio.
+*O chip Fase 1 saiu do HUD; a escolha de fase fica em Jogar.
+*O chip Diário saiu do HUD e virou o medalhão AR Diário.
+*Os rótulos dos medalhões usam fonte 16 e contorno 3 em MedalhaAR; o UiScale deixou de aumentar alguns rótulos.
+*Não há tela de Acampamento; o medalhão abre Modos (modo de ondas, §5.4).
+*A Forja Espiritual abre a roda Compose, Evolução e Refino; Compose chama ForgeSys.compose_spiritual, Evolução de raridade chama ForgeSys.evolve_rarity, e Evoluir estrela fica desabilitado por falta de sistema.
+*Fragmentos Menor, Médio e Maior usam frit0, frit1 e frit2; consumíveis e gemas de grau 3+ usam ícones reais da mesma família, com tint e marca.
+*Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
+*O PR #65 de capturas entrou no branch do #66. O #65 não precisa mais de merge separado.
+*PR #66, head 5953ffb: o lado direito passou a ter 9 medalhões, porque Diário entrou nessa coluna. O lado esquerdo continua com 8.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

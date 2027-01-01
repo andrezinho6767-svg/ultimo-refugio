@@ -8,7 +8,7 @@ Esta preparação não altera código do jogo. O mapa oficial continua em `docs/
 
 Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobby.tscn`: altar 3D com botões flutuantes estilo AR. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades abrem como overlay com cerca de 30% de transparência (alpha 0.70) por cima desse altar, ligados aos botões que já existem.
 
-A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `5953ffb`. O topo mostra só Último Refúgio. A navegação fica nos medalhões AR. O #65 já está nesse branch.
+A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `6552093`. Os medalhões estão 8 de cada lado. O painel Herói do #57 foi substituído pelo `HeroPanel` do #64. O #65 já está nesse branch.
 
 ## Regra do mapa
 
@@ -71,7 +71,7 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 Preview da Loja, com display: `godot --path . --scene res://scenes/ui/loja/LojaPreview.tscn`. Os outros previews e o parse de cada script estão no status.
 
-No head `5953ffb`, `validate_lobby_botoes_laterais.gd` deu 194 pass e 0 fail. A Forja deu 126/0. `validate_navegacao_hud.gd` deu 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI.
+No head `6552093`, `validate_lobby_botoes_laterais.gd` deu 192 pass e 0 fail. `validate_navegacao_hud.gd` deu 40 pass e 3 fail, todas de energia, fora da UI.
 
 ## Ligar um painel novo ao Lobby
 
@@ -79,18 +79,11 @@ O botão já existe no Lobby Altar. O painel entra como overlay. A cena do lobby
 
 | Botão existente | Unificação |
 |---|---|
-| `Tab_jogar` | Modos (#59) |
-| `Tab_heroi` | Herói (#64). A ficha mostra nível, vida, mana e XP |
-| `Tab_set` | Meu Set do painel novo |
-| `Tab_mochila` | Bag do painel novo |
-| `Tab_loja` | Loja (#60). A aba Oficina abre a Oficina |
-| `Tab_ferreiro` | Forja Normal, seção Aprimorar (#62) |
-| `Tab_habilidades` | Habilidades (#61) |
-| `Tab_forja_espiritual` | Forja Espiritual, roda Compose / Evolução / Refino |
-| `Tab_acampamento` | Modos. Medalhão novo, lado direito |
-| `Tab_missoes` | Missões. Cobre o antigo JORNADA |
-| `Tab_loteria` | Loteria. Cobre o antigo PRÊMIOS |
+| Esquerda | Jogar, Herói, Habilidades, Trajes, Set, Mochila, Ferreiro, Forja Espiritual |
+| Direita | Loja, Moedas, Loteria, Diário, Missões, Crônicas, Ranking, Contas |
 | `AbrirOficina`, `OficinaBtn` | Oficina |
+
+Não há medalhão Acampamento. Jogar abre os modos.
 
 No #66 esses botões já abrem o overlay. Não criar botão nem lobby novo.
 
@@ -138,7 +131,7 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 4. Só depois: tema único, ícones e polimento visual.
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
-A base da unificação é o #66 @ `5953ffb`. O #65 já está nesse branch e não precisa de merge separado. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+A base da unificação é o #66 @ `6552093`. O #65 já está nesse branch e não precisa de merge separado. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
 Pendências do #66: ligar Compose e Evolução aos systems; arte própria de consumíveis e gemas de grau 3+. `validate_navegacao_hud` falha por energia do `EconomyManager`, fora da UI.
 

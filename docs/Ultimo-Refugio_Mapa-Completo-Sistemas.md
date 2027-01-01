@@ -11,6 +11,7 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 Status: 🟡
 
 *Painel Herói do PR #64 mostra as 6 classes, inclusive Monge, em seleção visual isolada. O botão HERÓI do Lobby ainda abre CharacterEquipment.
+*Removidos scenes/ui/Heroi.tscn e scripts/ui/HeroiPanel.gd, sem referência (substituídos pelo HeroPanel do #64).
 *Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
 
 | ID | Nome | robe | trim | arma | projétil | dano | vida | vel | crit | alvos | def | alcance | cadência | tiros | ganho |
@@ -537,6 +538,7 @@ Status: 🟡
 *Cartões Campanha e Sobrevivência no painel novo do PR #59, placeholder Em breve.
 *Criado o medalhão AR Acampamento no lado direito do Lobby Altar. Ele abre os modos.
 *Não há tela de Acampamento; o medalhão abre Modos (modo de ondas, §5.4).
+*O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar. Jogar continua abrindo os modos.
 
 ```
 CAMPANHA_FASES = 300
@@ -873,6 +875,14 @@ Status: 🟡
 *Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
 *O PR #65 de capturas entrou no branch do #66. O #65 não precisa mais de merge separado.
 *PR #66, head 5953ffb: o lado direito passou a ter 9 medalhões, porque Diário entrou nessa coluna. O lado esquerdo continua com 8.
+*Medalhões 8/8: a esquerda tem Jogar, Herói, Habilidades, Trajes, Set, Mochila, Ferreiro e Forja Espiritual; a direita tem Loja, Moedas, Loteria, Diário, Missões, Crônicas, Ranking e Contas.
+*O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar.
+*Os medalhões cabem em 1024x576, 1280x720 e 1920x1080.
+*Ícones únicos: Mochila usa r/gemas, Missões o pergaminho r/selo e Diário a lanterna r/bencao; a auditoria não achou repetição.
+*Todos os overlays derivam de PainelTema/painel_overlay.tres com alpha 0.70; os temas de Mochila, Forja, Loja, Modos e Habilidades derivam do tema base.
+*Um overlay por vez, foco no fechar, ESC e clique fora fecham.
+*Removidos scenes/ui/Heroi.tscn e scripts/ui/HeroiPanel.gd, sem referência (substituídos pelo HeroPanel do #64).
+*CHANGELOG_UI.md registra o #66.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

@@ -97,6 +97,9 @@ XP para ir do nível L para L+1 ≈ diferença de 40·L².
 ## 1.5 Trajes (5)
 Status: 🟡
 
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
+
 | ID | Nome | Preço | Moeda | Condição do combo | Bônus do combo |
 |----|------|-------|-------|-------------------|----------------|
 | dragao | Traje do Dragão Escarlate | 150 | cristais | Warrior ou Trojan | +12% atk |
@@ -262,6 +265,9 @@ Status: 🟡
 *Oficina do PR #57 lista as gemas e funde pelo ForgeSys. Não compra gema e não abre soquete.
 *Painel Forja do PR #62 tem a seção Gemas para abrir soquete, encaixar e remover, só por sinal.
 *Fragmentos Menor, Médio e Maior usam frit0, frit1 e frit2; consumíveis e gemas de grau 3+ usam ícones reais da mesma família, com tint e marca.
+*A aba Oficina da Loja continua abrindo a Oficina; o Ferreiro ganhou o link Abrir Oficina na seção Gemas.
+*Oficina, Mochila, Forja e Loja não têm item sem textura nem com o ícone genérico materiais.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
 
 | ID | Nome | Efeito | Normal | Refinada | Super |
 |----|------|--------|--------|----------|-------|
@@ -623,6 +629,7 @@ Status: 🟡
 Status: 🟡
 
 *Loja do PR #60 tem a aba Loteria com as 4 caixas e o botão Sortear em placeholder. Não chama LoteriaManager e não liga o Lobby.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
 *PR #66: o medalhão Loteria cobre o antigo atalho PRÊMIOS da barra superior.
 
 4 caixas:
@@ -684,6 +691,8 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 Status: 🟡
 
 *PR #66: o medalhão Missões cobre o antigo atalho JORNADA da barra superior.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Diário abre Daily.tscn sobre o lobby, sem trocar de cena.
 
 | ID | Texto | Meta | Prêmio |
 |----|-------|------|--------|
@@ -718,6 +727,8 @@ Status: 🟡
 `ESC_OURO=150` · `ESC_CRISTAIS=5`
 
 ## 7.3 Crônicas (capítulo único, sequencial)
+
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
 Status: 🟡
 
 | # | Título | Nível req | Tipo | Meta | Prêmio |
@@ -826,6 +837,9 @@ Fragmentos espirituais ao fim: `floor(kills/25) + (vitória ? boss? 5+boss : 8 :
 # 11. ECONOMIA RESUMIDA
 Status: 🟡
 
+*Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço usam arte de slot; o pacote de cristais usa o ícone de cristais.
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+
 *Oficina do PR #57 compra pelo EconomyManager quando o item tem shop_id.
 *Loja do PR #60 mostra saldos placeholder e emite compra, venda, pacote e conversão. Não chama EconomyManager.
 
@@ -883,6 +897,15 @@ Status: 🟡
 *Um overlay por vez, foco no fechar, ESC e clique fora fecham.
 *Removidos scenes/ui/Heroi.tscn e scripts/ui/HeroiPanel.gd, sem referência (substituídos pelo HeroPanel do #64).
 *CHANGELOG_UI.md registra o #66.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Diário abre Daily.tscn sobre o lobby, sem trocar de cena.
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Esses painéis usam PainelTema, alpha 0.70, Fechar, ESC, clique fora, foco ao abrir e um overlay por vez.
+*A aba Oficina da Loja continua abrindo a Oficina; o Ferreiro ganhou o link Abrir Oficina na seção Gemas.
+*Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço usam arte de slot; o pacote de cristais usa o ícone de cristais.
+*Oficina, Mochila, Forja e Loja não têm item sem textura nem com o ícone genérico materiais.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
+*O validador do lobby abre e fecha os 16 medalhões em sequência (438 checks).
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

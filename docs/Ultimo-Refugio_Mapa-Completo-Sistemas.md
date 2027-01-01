@@ -8,6 +8,11 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 # 1. PERSONAGEM
 
 ## 1.1 Classes (6)
+Status: 🟡
+
+*Painel Herói do PR #64 mostra as 6 classes, inclusive Monge, em seleção visual isolada. O botão HERÓI do Lobby ainda abre CharacterEquipment.
+*Removidos scenes/ui/Heroi.tscn e scripts/ui/HeroiPanel.gd, sem referência (substituídos pelo HeroPanel do #64).
+*Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
 
 | ID | Nome | robe | trim | arma | projétil | dano | vida | vel | crit | alvos | def | alcance | cadência | tiros | ganho |
 |----|------|------|------|------|----------|------|------|-----|------|-------|-----|---------|----------|-------|-------|
@@ -29,6 +34,10 @@ Tudo abaixo foi extraído literalmente dos arrays, funções e configs do códig
 Ao escolher a classe, recebe: arma da classe +0, capacete +0, armadura +0, botas +0 e o item do EXTRAKIT +0.
 
 ## 1.2 Habilidades (HAB + TIPOS + PASSIVA)
+Status: 🟡
+
+*Painel de Habilidades do PR #61 mostra 6 classes, níveis 0–3 e botão Upar em placeholder. O changelog registra 4 slots ativos + 1 passiva; o mapa lista 3 ativas + 1 passiva. Não liga o Lobby nem o HabilidadesManager.
+*Oficina, Modos e Habilidades mostram estado vazio.
 
 **4 slots por classe** (nível 0–3 cada). Skill points = `nível_da_conta + 2 − soma_de_todos_os_níveis_de_skill`.
 
@@ -63,6 +72,7 @@ Ao escolher a classe, recebe: arma da classe +0, capacete +0, armadura +0, botas
 | monk | defesa | +10 | +20 | +35 |
 
 ## 1.3 Metamorfose (4ª skill especial)
+Status: 🟡
 
 Enche com kills (barra de fúria). Ativa com 100 de fúria. Forma depende da **evolução da arma equipada da mesma classe**.
 
@@ -76,6 +86,10 @@ Enche com kills (barra de fúria). Ativa com 100 de fúria. Forma depende da **e
 Ao ativar: cura 30% da vida máxima, dura 10 s.
 
 ## 1.4 Nível de conta
+Status: 🟢
+
+*Nível, vida, mana e XP foram para a ficha de combate do painel Herói.
+*Contas mostra perfil, nível, XP, slots de save e versão; Apagar conta ainda não tem sistema e o painel informa.
 
 ```
 nível = 1 + floor(√(xp / 40))
@@ -83,6 +97,10 @@ nível = 1 + floor(√(xp / 40))
 XP para ir do nível L para L+1 ≈ diferença de 40·L².
 
 ## 1.5 Trajes (5)
+Status: 🟡
+
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
 
 | ID | Nome | Preço | Moeda | Condição do combo | Bônus do combo |
 |----|------|-------|-------|-------------------|----------------|
@@ -97,6 +115,9 @@ XP para ir do nível L para L+1 ≈ diferença de 40·L².
 # 2. EQUIPAMENTO
 
 ## 2.1 Slots
+Status: 🟡
+
+*Painel Herói do PR #64 desenha 15 slots visuais e as poses Auto, Parado, Andar, Atacar e Habilidade. Orbe, Tomo e Totem não entram nesse quadro.
 
 ### Principais
 | Slot | Nome | Stats base |
@@ -129,6 +150,9 @@ XP para ir do nível L para L+1 ≈ diferença de 40·L².
 | totem | Totem | def 6, vida 30 |
 
 ## 2.2 Raridades
+Status: 🟡
+
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
 
 | r | Nome | Cor | MULT | PRECO | Moeda | NIVEL mín |
 |---|------|-----|------|-------|-------|-----------|
@@ -148,6 +172,7 @@ XP para ir do nível L para L+1 ≈ diferença de 40·L².
 Ex.: `arma-warrior-5` = Lança do Dragão Celestial
 
 ## 2.3 Fórmula de stats do item
+Status: 🟡
 
 ```js
 flat = {atk:2, def:2, vida:6, vel:1}
@@ -165,6 +190,7 @@ depois:
 Cada + = **+8% do base + flat fixo**.
 
 ## 2.4 Set Bonus
+Status: 🟡
 
 Conta quantos itens equipados têm `effR ≥ r` (effR = raridade + evo).  
 Limiares: 3, 5 ou 8 itens. Escolhe a combinação (quantidade × raridade) de maior produto.
@@ -174,6 +200,13 @@ Limiares: 3, 5 ou 8 itens. Escolhe a combinação (quantidade × raridade) de ma
 # 3. CONSUMÍVEIS E FORJA (detalhe máximo)
 
 ## 3.1 Pedras de Aprimoramento (+1 a +12)
+Status: 🟡
+
+*Oficina do PR #57 lista Pedras +1 a +12, compra pelo EconomyManager quando há shop_id e funde pelo ForgeSys. Pedras +6 a +12 ficam sem oferta.
+*Painel Forja do PR #62 tem a seção Aprimorar (+) em placeholder, sem chamar ForgeSys e sem abrir pelo Lobby.
+*A Forja Normal (+1 a +12) é o nome real dessa forja. Não existe tela chamada Forja Anorma. No Lobby Altar, FORJA abre hoje o Ferreiro. Na unificação o painel do #62 entra como overlay nesse botão, sem criar lobby novo.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+*Oficina, Modos e Habilidades mostram estado vazio.
 
 **Regra de ouro:** para ir de **+N → +(N+1)** gasta-se **Pedra +(N+1)**.
 
@@ -216,6 +249,7 @@ Ouro = `(plus_atual+1)*60`
 Preços de compra (até +5): `PD_PRECO = [500, 2000, 6000, 18000, 50000]` ouro.
 
 ## 3.2 Pedra Encaixada (campo `pd` do item, 0–5)
+Status: 🟡
 
 Sistema **separado** do +. Multiplica todos os atributos.
 
@@ -232,6 +266,14 @@ Sistema **separado** do +. Multiplica todos os atributos.
 **Se falhar:** pedra perdida, item não sobe.
 
 ## 3.3 Gemas (4 tipos × 3 graus)
+Status: 🟡
+
+*Oficina do PR #57 lista as gemas e funde pelo ForgeSys. Não compra gema e não abre soquete.
+*Painel Forja do PR #62 tem a seção Gemas para abrir soquete, encaixar e remover, só por sinal.
+*Fragmentos Menor, Médio e Maior usam frit0, frit1 e frit2; consumíveis e gemas de grau 3+ usam ícones reais da mesma família, com tint e marca.
+*A aba Oficina da Loja continua abrindo a Oficina; o Ferreiro ganhou o link Abrir Oficina na seção Gemas.
+*Oficina, Mochila, Forja e Loja não têm item sem textura nem com o ícone genérico materiais.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
 
 | ID | Nome | Efeito | Normal | Refinada | Super |
 |----|------|--------|--------|----------|-------|
@@ -250,6 +292,12 @@ Sistema **separado** do +. Multiplica todos os atributos.
 - Remover gema devolve ela ao inventário
 
 ## 3.4 Materiais
+Status: 🟡
+
+*Oficina do PR #57 lista materiais e compra os que têm shop_id. Vender informa que não há API no EconomyManager.
+*Mochila do PR #58 filtra Materiais, incluindo gemas, sobre mock local.
+*Implementado catálogo único de ícones de materiais.
+*Capturas da Mochila (Todos, Meu Set, Equipamentos, Consumíveis, Materiais e item selecionado) no estado atual.
 
 | ID | Nome | Compra | Uso |
 |----|------|--------|-----|
@@ -264,6 +312,9 @@ Sistema **separado** do +. Multiplica todos os atributos.
 - 40 frag → 1 Pérola (`FRAG_PEROLA=40`)
 
 ## 3.5 Fragmentos de Item (frit)
+Status: 🔴
+
+*PR #66: Fragmento Menor, Médio e Maior usam os ícones frit0, frit1 e frit2.
 
 | i | Nome | Unir 5→1 | 10 → Jade |
 |---|------|----------|-----------|
@@ -283,6 +334,9 @@ Sistema **separado** do +. Multiplica todos os atributos.
 | Grau 2→3 | 35 Fragmentos Maiores | ×1.60 |
 
 ## 3.6 Bênção
+Status: 🟡
+
+*Painel Forja do PR #62 tem a seção Bênção com o botão Abençoar em placeholder.
 
 `BENCAO = [0, 1, 3, 5, 7]` (% redução de dano recebido)
 
@@ -296,6 +350,9 @@ Sistema **separado** do +. Multiplica todos os atributos.
 Máximo nível 4. Redução total (bênção + tartaruga) limitada a 60%.
 
 ## 3.7 Polimento / Qualidade
+Status: 🟡
+
+*Painel Forja do PR #62 tem a seção Qualidade/Polimento com o botão Polir em placeholder.
 
 `QUALIDADE_BONUS = 0.05` (+5% vida e dano por nível)  
 `QUALIDADE_MAX = 5` (configurável até 99)
@@ -305,6 +362,13 @@ Custo do nível N+1:
 - Fragmentos Espirituais = `20 × (N+1)`
 
 ## 3.8 Refino (Forja Espiritual)
+Status: 🟡
+
+*Painel Forja do PR #62 tem a seção Refino com escolha de atributo em placeholder.
+*A Forja Espiritual das seções 3.8 a 3.11 corresponde à aba forja_espiritual do Lobby Altar. O painel do PR #62 não substitui essa aba.
+*PR #66: o medalhão Tab_forja_espiritual abre o painel Forja na seção Refino, como overlay. Compose e Evolução ainda não estão nesse painel.
+*PR #66, head 46cdb30: Forja Espiritual abre a roda Compose, Evolução e Refino. Compose e Evolução são estrutura visual e emitem sinais placeholder.
+*A Forja Espiritual abre a roda Compose, Evolução e Refino; Compose chama ForgeSys.compose_spiritual, Evolução de raridade chama ForgeSys.evolve_rarity, e Evoluir estrela fica desabilitado por falta de sistema.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -317,11 +381,19 @@ Máximo 20 por atributo.
 Custo do nível q+1: fragmentos = `1 + floor(q/4)` · ouro = `100*(q+1)`
 
 ## 3.9 Evolução por Estrelas (só slots NOVOS)
+Status: 🔴
+
+*A evolução por estrelas faz parte da Forja Espiritual. No Lobby Altar isso corresponde à aba forja_espiritual, não ao painel do PR #62.
+*PR #66: Evoluir estrela fica desabilitado por falta de sistema.
 
 Até 10 estrelas. Cada estrela = **+20%** atributos (exceto vel em algumas builds).  
 Custo da estrela e+1: fragmentos = `3 + e*3` · ouro = `300*(e+1)`
 
 ## 3.10 Evolução de Raridade (só itens Divinos r=5)
+Status: 🟡
+
+*A evolução de raridade faz parte da Forja Espiritual. A tela atual é a aba forja_espiritual do Lobby Altar. O painel do PR #62 não cobre esta evolução.
+*PR #66: Evolução de raridade chama ForgeSys.evolve_rarity.
 
 | De → Para | Exige + | XP do item | Essência | Mult |
 |-----------|---------|------------|----------|------|
@@ -332,6 +404,10 @@ Custo da estrela e+1: fragmentos = `3 + e*3` · ouro = `300*(e+1)`
 `EVO = [null, {plus:9,xp:1000,ess:3,m:1.35}, {plus:11,xp:4000,ess:8,m:1.8}, {plus:12,xp:12000,ess:20,m:2.5}]`
 
 ## 3.11 Compose Espiritual (+13 a +20)
+Status: 🟡
+
+*O compose +13 a +20 é a Forja Espiritual, par da Forja Normal (+1 a +12). A aba jogável no altar é forja_espiritual. O painel do PR #62 não substitui essa aba.
+*PR #66: Compose chama ForgeSys.compose_spiritual.
 
 Depois do +12 só sobe com **Pontos Espirituais**.
 
@@ -347,6 +423,8 @@ Depois do +12 só sobe com **Pontos Espirituais**.
 | +19 → +20 | 8.714.386.797 |
 
 ### Pontos ao quebrar item (QUEBRA_PONTOS)
+
+*Mochila do PR #58 emite item_break_requested. A quebra não altera o inventário.
 | + | Pontos | + | Pontos |
 |---|--------|---|--------|
 | 0 | 333 | 10 | 65.610.000 |
@@ -367,6 +445,7 @@ Alternativa: quebrar → **3 Fragmentos de Item** do nível da raridade.
 # 4. COMBATE EM RUN (UPS e COMBOS)
 
 ## 4.1 Melhorias de partida (UPS)
+Status: 🔴
 
 | ID | Nome | Ícone | Efeito | Nível máx | Função |
 |----|------|-------|--------|-----------|--------|
@@ -386,6 +465,7 @@ Alternativa: quebrar → **3 Fragmentos de Item** do nível da raridade.
 | regen | Meditação | 🧘 | regenera vida | 4 | g.regen+=1.2 |
 
 ## 4.2 Combos (ativam sozinhos)
+Status: 🔴
 
 | Nome | Requer | Efeito |
 |------|--------|--------|
@@ -399,7 +479,11 @@ Alternativa: quebrar → **3 Fragmentos de Item** do nível da raridade.
 
 # 5. MODOS DE JOGO (fórmulas)
 
+*Painel de Modos do PR #59 lista Campanha, Sobrevivência, Arena, Torre do Abismo, Titã Imortal, Ascensão e Mundo Aberto, com alpha 0.70. Cada botão emite mode_selected e mostra Em breve. Não liga JOGAR. O Lobby continua abrindo o painel antigo em ui/modos/.
+*Oficina, Modos e Habilidades mostram estado vazio.
+
 ## 5.1 Configs globais de combate
+Status: 🟡
 
 ```
 CHEFE_A_CADA_FASES = 5
@@ -415,6 +499,7 @@ PULO_CONSUMO = 0.5            (pulo gasta metade)
 ```
 
 ## 5.2 Bosses clássicos (6)
+Status: 🟡
 
 | # | Nome | hp | cor | r | v | tiros | ouro | cristais | dano | especial |
 |---|------|----|-----|---|---|-------|------|----------|------|----------|
@@ -430,6 +515,9 @@ PULO_CONSUMO = 0.5            (pulo gasta metade)
 Vida real do chefe clássico: `(hp + CHEFE_VIDA_BASE) * CHEFE_VIDA_MULT` (com CHEFE_VIDA_BASE=6000 em alguns contextos de torre).
 
 ## 5.3 Torre do Abismo (300 andares)
+Status: 🟡
+
+*Cartão Torre do Abismo no painel novo do PR #59, placeholder Em breve.
 
 ```
 TORRE_ANDARES = 300
@@ -459,6 +547,12 @@ Tiros: `min(20, 6 + floor(n/8))`
 Recruta · Guarda · Cavaleiro · Capitão · General · Campeão · Mestre · Grão-Mestre · Lenda · Imortal · Soberano do Refúgio
 
 ## 5.4 Campanha / Acampamento (300 fases)
+Status: 🟡
+
+*Cartões Campanha e Sobrevivência no painel novo do PR #59, placeholder Em breve.
+*Criado o medalhão AR Acampamento no lado direito do Lobby Altar. Ele abre os modos.
+*Não há tela de Acampamento; o medalhão abre Modos (modo de ondas, §5.4).
+*O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar. Jogar continua abrindo os modos.
 
 ```
 CAMPANHA_FASES = 300
@@ -483,6 +577,9 @@ Ondas custom exemplo (nível 1):
 | 5 | 28 | 1.749006 | 1.4641 | sim |
 
 ## 5.5 Ascensão
+Status: 🔴
+
+*Cartão Ascensão no painel novo do PR #59, placeholder Em breve.
 
 ```
 ASC_CAVERNAS = 10
@@ -499,6 +596,9 @@ ASC_XP_BASE = 200 · ASC_XP_POR_NIVEL = 20
 ```
 
 ## 5.6 Arena
+Status: 🔴
+
+*Cartão Arena no painel novo do PR #59, placeholder Em breve.
 
 ```
 ARENA_RIVAIS = 4
@@ -513,6 +613,9 @@ Prêmio clássico: 350 ouro + 8 cristais.
 Arena Espiritual: rivais 3× mais fortes, dropa Orbe/Tomo/Totem.
 
 ## 5.7 Super Chefe / Titã
+Status: 🔴
+
+*Cartão Titã Imortal no painel novo do PR #59, placeholder Em breve. O id do painel é titan; data/modes.json usa tita.
 
 ```
 SUPER_TENTATIVAS = 5
@@ -523,6 +626,7 @@ SUPER_PB_A_CADA_DANO = 300
 Titã Imortal: não perde vida/não morre; dano acumulado = prêmio. Meteoro e Ira dos Céus usam ataque do herói (não % da vida dele).
 
 ## 5.8 Pulo de batalha
+Status: 🟡
 
 `PULAR_PERCENTUAL_PASSE = [0.5, 0.6, 0.75, 1.0]`  
 (sem passe / básico / prata / máximo)
@@ -530,6 +634,11 @@ Titã Imortal: não perde vida/não morre; dano acumulado = prêmio. Meteoro e I
 ---
 
 # 6. LOTERIA
+Status: 🟡
+
+*Loja do PR #60 tem a aba Loteria com as 4 caixas e o botão Sortear em placeholder. Não chama LoteriaManager e não liga o Lobby.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*PR #66: o medalhão Loteria cobre o antigo atalho PRÊMIOS da barra superior.
 
 4 caixas:
 
@@ -587,6 +696,11 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 # 7. MISSÕES E CRÔNICAS
 
 ## 7.1 Missões diárias (MIS)
+Status: 🟡
+
+*PR #66: o medalhão Missões cobre o antigo atalho JORNADA da barra superior.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Diário abre Daily.tscn sobre o lobby, sem trocar de cena.
 
 | ID | Texto | Meta | Prêmio |
 |----|-------|------|--------|
@@ -607,6 +721,7 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 | vende | vender 3 itens/gemas | 200 ouro |
 
 ## 7.2 Missões por nível (Escudos / ESC)
+Status: 🟡
 
 | ID | Nome | Base | Meta no nível n | Prêmio |
 |----|------|------|-----------------|--------|
@@ -621,6 +736,10 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 
 ## 7.3 Crônicas (capítulo único, sequencial)
 
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Crônicas lista o capítulo sequencial com progresso, estado e prêmio.
+Status: 🟡
+
 | # | Título | Nível req | Tipo | Meta | Prêmio |
 |---|--------|-----------|------|------|--------|
 | 1 | O Chamado das Cidades Gêmeas | 1 | kills | 50 | 4 pedra, 1 pérola |
@@ -634,6 +753,7 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 | 9 | Lenda do Último Refúgio | 14 | kills | 5000 | 2 gema tartaruga-2, 40 pedra, 100 cristais |
 
 ## 7.4 Marcos (PB)
+Status: 🟡
 
 | Nome | Metas | Prêmio por marco |
 |------|-------|------------------|
@@ -647,6 +767,7 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 # 8. PODER DE BATALHA E ÁRVORE
 
 ## 8.1 Fórmula de Poder (poderHeroi)
+Status: 🟡
 
 ```
 pesos:
@@ -669,6 +790,7 @@ PB ganho:
 Caixa de Batalha: 10 PB por 20 cristais, limite 3/dia.
 
 ## 8.2 Árvore da Linhagem (NOS)
+Status: 🟡
 
 | ID | Nome | Pai | Nível máx | Ganho/nível | Atributo |
 |----|------|-----|-----------|-------------|----------|
@@ -689,6 +811,7 @@ Precisa ter o nó pai em nível ≥1.
 ---
 
 # 9. PASSE DE BATALHA
+Status: 🔴
 
 | Nível | Nome | Preço | Limite arena/dia | % pulo | PB diário | Recuperação calendário |
 |-------|------|-------|------------------|--------|-----------|------------------------|
@@ -703,6 +826,7 @@ Calendário: `CAL_OURO_POR_DIA=200` · `CAL_CRISTAIS_A_CADA_5=10`
 ---
 
 # 10. DROPS EM BATALHA
+Status: 🔴
 
 ```
 DROP_ATIVO = true
@@ -720,6 +844,15 @@ Fragmentos espirituais ao fim: `floor(kills/25) + (vitória ? boss? 5+boss : 8 :
 ---
 
 # 11. ECONOMIA RESUMIDA
+Status: 🟡
+
+*Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço usam arte de slot; o pacote de cristais usa o ícone de cristais.
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Moedas lê o saldo no EconomyManager e mostra, por moeda, de onde vem e onde é gasta; sem histórico no save, mostra a área de movimentos vazia.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+
+*Oficina do PR #57 compra pelo EconomyManager quando o item tem shop_id.
+*Loja do PR #60 mostra saldos placeholder e emite compra, venda, pacote e conversão. Não chama EconomyManager.
 
 | Recurso | Ganha | Gasta |
 |---------|-------|-------|
@@ -737,6 +870,61 @@ Start: 300 ouro, 20 cristais.
 ---
 
 # 12. LOBBY / NAVEGAÇÃO
+Status: 🟡
+
+*PR #57, head 9b5370d: correção publicada. O Lobby continua sendo o altar existente, sem lobby novo. LOJA volta a abrir a Loja original. HERÓI abre o painel de personagem em overlay. A Oficina abre pelos botões AbrirOficina e OficinaBtn.
+*Implementado abertura dos painéis Oficina e Herói como overlay sobre o Lobby Altar existente, com 30% de transparência.
+*Regra permanente da unificação: nunca criar ou substituir o lobby. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades ligam-se aos botões existentes do Lobby Altar como overlay.
+*PR #57: a validação da correção deu 52 pass e 0 fail. Fundo da Oficina em alpha 0.70.
+*PR #65 guarda capturas do altar e dos overlays em docs/referencias/capturas_estado_atual/. Essas imagens ainda não estão na branch de status.
+*Painel Herói do PR #64 usa alpha 0.70, reutiliza PainelTema e painel_overlay.tres, e ainda não está ligado ao botão HERÓI. O botão continua abrindo o painel do #57. A referência usada é p4_heroi_personagem.png.
+*Mochila do PR #58 cria grade, filtros e ações Equipar, Desequipar e Quebrar em placeholder, alpha 0.70. ITENS continua abrindo Bag.tscn.
+*Loja do PR #60 cria as abas Mercado, Oficina, Loteria e Moedas, alpha 0.70. A aba Oficina só emite open_workshop_requested. Não liga o Lobby.
+*Painéis dos PRs #58, #59, #60, #61, #62 e #64 não ligam o Lobby. Essa linha descreve as branches isoladas. No PR #66 esses painéis já abrem pelos medalhões.
+*Implementado ícones nos medalhões laterais do Lobby Altar e abertura dos painéis como overlay com 30% de transparência.
+*PR #66 integra os painéis dos PRs #57, #58, #59, #60, #61, #62 e #64 sobre o Lobby Altar original. Tab_jogar abre Modos, Tab_heroi abre Herói, Tab_loja abre Loja, Tab_mochila abre a Bag, Tab_habilidades abre Habilidades, Tab_ferreiro abre Aprimorar e Tab_forja_espiritual abre Refino.
+*Pendências do PR #66: Compose e Evolução na Forja Espiritual, ícones de fragmentos, consumíveis e gemas de grau 3 ou mais em fallback, e rótulo Habilidades cortado pela barra inferior.
+*Removida a barra superior de navegação do Lobby Altar (JOGAR, HERÓI, ITENS, LOJA, FORJA, JORNADA, PRÊMIOS e o submenu Modos); navegação só pelos medalhões AR.
+*Removida a barra inferior do lobby (retrato, nível, vida/mana/XP, Lutar/Forjar/Acampamento, slots 1–4); o bottom_hud.gd foi apagado.
+*Medalhão Set adaptado para abrir Meu Set; Missões cobre Jornada e Loteria cobre Prêmios.
+*Criado o medalhão AR Acampamento (lado direito); cada lado com 8 medalhões.
+*Medalhões cerca de 20% maiores e interativos (hover, foco, pulso no clique, flutuação) via scripts/ui/MedalhaAR.gd.
+*PR #66, head 46cdb30: o rótulo Habilidades cabe na tela depois da remoção da barra inferior. Consumíveis e gemas de grau 3 ou mais usam variante da família, sem arte própria.
+*A faixa duplicada do santuário saiu e o topo do Lobby Altar mostra só Último Refúgio.
+*O chip Fase 1 saiu do HUD; a escolha de fase fica em Jogar.
+*O chip Diário saiu do HUD e virou o medalhão AR Diário.
+*Os rótulos dos medalhões usam fonte 16 e contorno 3 em MedalhaAR; o UiScale deixou de aumentar alguns rótulos.
+*Não há tela de Acampamento; o medalhão abre Modos (modo de ondas, §5.4).
+*A Forja Espiritual abre a roda Compose, Evolução e Refino; Compose chama ForgeSys.compose_spiritual, Evolução de raridade chama ForgeSys.evolve_rarity, e Evoluir estrela fica desabilitado por falta de sistema.
+*Fragmentos Menor, Médio e Maior usam frit0, frit1 e frit2; consumíveis e gemas de grau 3+ usam ícones reais da mesma família, com tint e marca.
+*Herói, Meu Set e Forja seguem as referências p4–p7 com alpha 0.70.
+*O PR #65 de capturas entrou no branch do #66. O #65 não precisa mais de merge separado.
+*PR #66, head 5953ffb: o lado direito passou a ter 9 medalhões, porque Diário entrou nessa coluna. O lado esquerdo continua com 8.
+*Medalhões 8/8: a esquerda tem Jogar, Herói, Habilidades, Trajes, Set, Mochila, Ferreiro e Forja Espiritual; a direita tem Loja, Moedas, Loteria, Diário, Missões, Crônicas, Ranking e Contas.
+*O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar.
+*Os medalhões cabem em 1024x576, 1280x720 e 1920x1080.
+*Ícones únicos: Mochila usa r/gemas, Missões o pergaminho r/selo e Diário a lanterna r/bencao; a auditoria não achou repetição.
+*Todos os overlays derivam de PainelTema/painel_overlay.tres com alpha 0.70; os temas de Mochila, Forja, Loja, Modos e Habilidades derivam do tema base.
+*Um overlay por vez, foco no fechar, ESC e clique fora fecham.
+*Removidos scenes/ui/Heroi.tscn e scripts/ui/HeroiPanel.gd, sem referência (substituídos pelo HeroPanel do #64).
+*CHANGELOG_UI.md registra o #66.
+*Trajes, Loteria, Ranking e Missões abrem Trajes.tscn, Lottery.tscn, Ranking.tscn e Missions.tscn como overlay sobre o lobby.
+*Diário abre Daily.tscn sobre o lobby, sem trocar de cena.
+*Moedas, Crônicas e Contas abrem o painel de informação do altar com o mesmo fechamento.
+*Esses painéis usam PainelTema, alpha 0.70, Fechar, ESC, clique fora, foco ao abrir e um overlay por vez.
+*A aba Oficina da Loja continua abrindo a Oficina; o Ferreiro ganhou o link Abrir Oficina na seção Gemas.
+*Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço usam arte de slot; o pacote de cristais usa o ícone de cristais.
+*Oficina, Mochila, Forja e Loja não têm item sem textura nem com o ícone genérico materiais.
+*Ainda sem arte própria (variante da família): consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e trajes de data/icones_itens.json.
+*O validador do lobby abre e fecha os 16 medalhões em sequência (438 checks).
+*Moedas lê o saldo no EconomyManager e mostra, por moeda, de onde vem e onde é gasta; sem histórico no save, mostra a área de movimentos vazia.
+*Crônicas lista o capítulo sequencial com progresso, estado e prêmio.
+*Contas mostra perfil, nível, XP, slots de save e versão; Apagar conta ainda não tem sistema e o painel informa.
+*Setas e D-pad percorrem os medalhões e os itens do painel aberto; confirmar abre e voltar fecha.
+*Mochila tem tooltip com nome, raridade e atributos; Loja tem tooltip com preço, raridade e stats e pinta o ícone pela raridade; Oficina tem tooltip com nome e quantidade.
+*Oficina, Modos e Habilidades mostram estado vazio.
+*Capturas da Mochila (Todos, Meu Set, Equipamentos, Consumíveis, Materiais e item selecionado) no estado atual.
+*O validador do lobby passou a 452 checks, com Moedas, Crônicas, Contas, setas e o tooltip da Mochila.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev
@@ -751,37 +939,65 @@ Start: 300 ouro, 20 cristais.
 
 ### Forja / consumíveis
 - [ ] Pedra +N só sobe +(N−1)→+N; +0→+1 gasta **2** Pedra +1
+Status: 🟢
 - [ ] Fusão 10×+1=1×+2; depois 3× sempre
+Status: 🟢
 - [ ] Pedra Encaixada pd 0–5 com chance de falha
+Status: 🟢
 - [ ] 3 gemas iguais → 1 grau superior
+Status: 🟢
 - [ ] 1º socket Pérola 100% · 2º Broca 50%
+Status: 🟢
 - [ ] Bênção 0–4 com selos crescentes
+Status: 🟢
 - [ ] Polimento +5% vida/dano por nível (Jade+Frag)
+Status: 🟡
 - [ ] Grau via Fragmentos Menor/Médio/Maior
+Status: 🔴
 - [ ] Refino 4 attrs até 20
+Status: 🟡
 - [ ] Estrelas +20% (slots NOVOS)
+Status: 🔴
 - [ ] Evolução Divino→Celestial→Ancestral→Primordial
+Status: 🟢
 - [ ] Compose +13–20 com tabela de pontos
+Status: 🟢
 - [ ] Quebra → pontos ou 3 fragmentos
+Status: 🔴
 
 ### Classes / combate
 - [ ] 6 classes com todos os multiplicadores e alcance
+Status: 🟡
 - [ ] 4 skills + passiva com valores exatos
+Status: 🟡
 - [ ] 4 formas de metamorfose
+Status: 🟢
 - [ ] 14 UPS + 5 combos
+Status: 🔴
 - [ ] Fraqueza de classe vs chefes (×1.75)
+Status: 🟡
 
 ### Progressão
 - [ ] Torre 300 com fórmula de HP
+Status: 🟡
 - [ ] Campanha 300 + acampamento com mults
+Status: 🟡
 - [ ] Ascensão com todos os ASC_*
+Status: 🔴
 - [ ] Arena limites por passe
+Status: 🟡
 - [ ] Loteria 4 caixas + tabelas de +
+Status: 🟢
 - [ ] Missões diárias + ESC + 9 Crônicas + Marcos
+Status: 🟡
 - [ ] Árvore 10 nós com custos e ganhos
+Status: 🟢
 - [ ] Fórmula de Poder completa
+Status: 🟢
 - [ ] Passe 4 níveis
+Status: 🔴
 - [ ] Drops e energia
+Status: 🔴
 
 ---
 

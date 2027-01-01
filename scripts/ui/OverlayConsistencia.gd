@@ -9,21 +9,58 @@ static func aplicar(painel: Control, fechar: Callable) -> void:
 	if painel == null:
 		return
 	painel.theme = PainelTema.shared_theme()
+	_aplicar_alpha(painel)
+	_normalizar_fechar(painel, fechar)
 	_ligar_fundo(painel, fechar)
 	_focar(painel)
 
 
-static func _ligar_fundo(painel: Control, fechar: Callable) -> void:
+static func _aplicar_alpha(painel: Control) -> void:
+	if painel is Panel or painel is PanelContainer:
+		PainelTema.apply_panel(painel)
 	for filho in painel.get_children():
-		if not (filho is ColorRect):
+		if not (filho is Panel or filho is PanelContainer):
 			continue
-		var fundo := filho as ColorRect
-		fundo.mouse_filter = Control.MOUSE_FILTER_STOP
-		if fundo.has_meta("overlay_fecha_fora"):
-			continue
-		fundo.gui_input.connect(_on_fundo.bind(fechar))
-		fundo.set_meta("overlay_fecha_fora", true)
-		break
+		var nome := str(filho.name)
+		if nome.ends_with("Shell") or nome in ["TabPanel", "Panel", "Shell"]:
+			PainelTema.apply_panel(filho as Control)
+
+
+static func _normalizar_fechar(painel: Control, fechar: Callable) -> void:
+	var btn := _botao_fechar(painel)
+	if btn == null:
+		return
+	if btn.name in ["", "TabBack", "PanelBack", "BackBtn", "Back"]:
+		btn.name = "CloseBtn"
+	if btn.text.strip_edges() in ["Voltar", ""]:
+		btn.text = "Fechar"
+	if fechar.is_valid() and not btn.has_meta("overlay_fechar_ligado"):
+		if btn.pressed.get_connections().is_empty():
+			btn.pressed.connect(fechar)
+		btn.set_meta("overlay_fechar_ligado", true)
+
+
+static func _ligar_fundo(painel: Control, fechar: Callable) -> void:
+	var fundo := _fundo(painel)
+	if fundo == null:
+		fundo = ColorRect.new()
+		fundo.name = "OverlayDim"
+		fundo.color = PainelTema.SCENE_DIM
+		fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+		painel.add_child(fundo)
+		painel.move_child(fundo, 0)
+	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
+	if fundo.has_meta("overlay_fecha_fora"):
+		return
+	fundo.gui_input.connect(_on_fundo.bind(fechar))
+	fundo.set_meta("overlay_fecha_fora", true)
+
+
+static func _fundo(painel: Control) -> ColorRect:
+	for filho in painel.get_children():
+		if filho is ColorRect:
+			return filho as ColorRect
+	return painel.find_child("Dim", true, false) as ColorRect
 
 
 static func _on_fundo(event: InputEvent, fechar: Callable) -> void:
@@ -41,7 +78,7 @@ static func _focar(painel: Control) -> void:
 
 
 static func _botao_fechar(painel: Control) -> Button:
-	for nome in ["CloseBtn", "CloseButton", "HeroClose", "ModosJogoFechar", "OficinaVoltar"]:
+	for nome in ["CloseBtn", "CloseButton", "HeroClose", "ModosJogoFechar", "OficinaVoltar", "TabBack", "PanelBack", "BackBtn"]:
 		var btn := painel.find_child(nome, true, false) as Button
 		if btn != null:
 			return btn

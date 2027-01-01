@@ -23,8 +23,9 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT_DIR)
 	for res in RESOLUCOES:
 		await _capturar_lobby(int(res["w"]), int(res["h"]), str(res["arquivo"]))
-	await _capturar_painel(1920, 1080, "Tab_heroi", "painel_heroi_overlay.png")
-	await _capturar_painel(1920, 1080, "Tab_forja_espiritual", "painel_forja_espiritual_overlay.png")
+	await _capturar_painel(1920, 1080, "Tab_trajes", "painel_trajes_overlay.png")
+	await _capturar_painel(1920, 1080, "Tab_loteria", "painel_loteria_overlay.png")
+	await _capturar_painel(1920, 1080, "Tab_diario", "painel_diario_overlay.png")
 	print("CAPTURE_OK")
 	quit(0)
 

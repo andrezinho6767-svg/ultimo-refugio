@@ -76,6 +76,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func mostrar_aba_info(tab_id: String) -> Control:
+	_close_routed_overlays()
+	_hide_hero_panel()
+	_active_id = tab_id
+	_refresh_icon_states()
+	_show_panel(tab_id)
+	return _panel_host
+
+
 func open_tab(tab_id: String) -> void:
 	if _active_id == tab_id:
 		close_tab()
@@ -202,6 +211,13 @@ func _build_shell() -> void:
 	_panel_host.visible = false
 	_root.add_child(_panel_host)
 
+	var dim := ColorRect.new()
+	dim.name = "Dim"
+	dim.color = Color(0.04, 0.05, 0.08, 0.18)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel_host.add_child(dim)
+
 	_panel = PanelContainer.new()
 	_panel.name = "TabPanel"
 	_panel.visible = false
@@ -228,8 +244,8 @@ func _build_shell() -> void:
 	_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
 	head.add_child(_title)
 	var back := Button.new()
-	back.name = "TabBack"
-	back.text = "Voltar"
+	back.name = "CloseBtn"
+	back.text = "Fechar"
 	back.custom_minimum_size = Vector2(96, 32)
 	_style_button(back)
 	back.pressed.connect(close_tab)
@@ -822,6 +838,11 @@ func _restore_saved_transmog() -> void:
 
 
 func _abrir_oficina() -> void:
+	var lobby := get_parent()
+	var router := lobby.get_node_or_null("LobbyPainelRouter") if lobby != null else null
+	if router != null and router.has_method("open_oficina"):
+		router.call("open_oficina", "pedras")
+		return
 	var Factory := load("res://ui/oficina/oficina_factory.gd")
 	if Factory == null:
 		return
@@ -1016,8 +1037,8 @@ func _action_btn(text: String) -> Button:
 
 
 func _style_panel(panel: PanelContainer) -> void:
-	var ThemeKit := preload("res://ui/theme/panel_theme.gd")
-	ThemeKit.apply_lobby_chrome(panel)
+	var Tema := preload("res://scripts/ui/PainelTema.gd")
+	Tema.apply_panel(panel)
 
 
 func _style_button(btn: Button) -> void:

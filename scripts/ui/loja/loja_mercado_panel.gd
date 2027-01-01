@@ -403,12 +403,15 @@ func _build_lottery_page() -> Control:
 		card.name = "LotteryBox_%s" % box_id
 		card.custom_minimum_size = Vector2(150, 132)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		card.text = "%s\n%s\n%s %s" % [
-			str(box.get("glyph", "◇")),
+		card.text = "%s\n%s %s" % [
 			str(box.get("nome", box_id)),
 			Catalog.format_amount(int(box.get("preco", 0))),
 			Catalog.currency_name(str(box.get("moeda", "cristais"))),
 		]
+		var catalogo := load("res://scripts/ui/IconeMaterialCatalogo.gd")
+		if catalogo != null and catalogo.has_method("textura"):
+			card.icon = catalogo.call("textura", box_id) as Texture2D
+			card.expand_icon = true
 		card.pressed.connect(_on_lottery_box.bind(box_id))
 		ThemeKit.style_button(card)
 		row.add_child(card)

@@ -217,11 +217,39 @@ static func _ensure() -> void:
 	_mapa["frag_menor"] = {"pasta": "r", "arquivo": "frit0", "categoria": "fragmento", "proprio": true}
 	_mapa["frag_medio"] = {"pasta": "r", "arquivo": "frit1", "categoria": "fragmento", "proprio": true}
 	_mapa["frag_maior"] = {"pasta": "r", "arquivo": "frit2", "categoria": "fragmento", "proprio": true}
+	_registrar_loja()
 	if _caminho_arquivo("r", "pontos") != "":
 		_mapa["pontos_espirituais"] = {"pasta": "r", "arquivo": "pontos", "categoria": "moeda", "proprio": true}
 		_mapa["esp"] = {"pasta": "r", "arquivo": "pontos", "categoria": "moeda", "proprio": true}
 	_registrar_gemas_altas()
 	_aplicar_variantes_consumiveis()
+
+
+static func _registrar_loja() -> void:
+	## Itens da vitrine que já têm arte de slot ou de moeda em ui/icons.
+	var loja := {
+		"anel_ferro": {"pasta": "i", "arquivo": "anel-x-n0", "categoria": "equipamento"},
+		"colar_prata": {"pasta": "i", "arquivo": "colar-x-n1", "categoria": "equipamento"},
+		"botas_couro": {"pasta": "i", "arquivo": "botas-x-n0", "categoria": "equipamento"},
+		"lamina_crepusculo": {"pasta": "i", "arquivo": "arma-warrior-n2", "categoria": "equipamento"},
+		"couraca_aco": {"pasta": "i", "arquivo": "armadura-x-n1", "categoria": "equipamento"},
+		"pacote_cristais": {"pasta": "r", "arquivo": "cristais", "categoria": "moeda"},
+		"pacote_ouro": {"pasta": "r", "arquivo": "ouro", "categoria": "moeda"},
+		"pacote_jade": {"pasta": "r", "arquivo": "jade", "categoria": "moeda"},
+		"comum": {"pasta": "r", "arquivo": "caixa", "categoria": "material"},
+		"rara": {"pasta": "r", "arquivo": "caixa", "categoria": "material"},
+		"epica": {"pasta": "r", "arquivo": "caixa", "categoria": "material"},
+		"lendaria": {"pasta": "r", "arquivo": "caixa", "categoria": "material"},
+	}
+	for key in loja.keys():
+		var spec: Dictionary = (loja[key] as Dictionary).duplicate(true)
+		spec["proprio"] = true
+		if str(key) in ["rara", "epica", "lendaria"]:
+			spec["variante"] = true
+			spec["tint"] = "#9ad0ff" if str(key) == "rara" else ("#d7b4ff" if str(key) == "epica" else "#ffe08a")
+			spec["badge"] = "R" if str(key) == "rara" else ("E" if str(key) == "epica" else "L")
+			spec["proprio"] = false
+		_mapa[str(key)] = spec
 
 
 static func _registrar_materials() -> void:

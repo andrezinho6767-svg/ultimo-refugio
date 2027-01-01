@@ -12,6 +12,7 @@ signal target_slot_pressed
 signal input_slot_pressed(slot_id: String)
 signal gem_chosen(gem_id: String, grade: int)
 signal refine_attr_chosen(attr_id: String)
+signal open_workshop_requested
 
 const ThemeKit := preload("res://scripts/ui/forja/forja_theme.gd")
 const Catalog := preload("res://scripts/ui/forja/forja_catalog.gd")
@@ -524,6 +525,13 @@ func _page_gemas() -> VBoxContainer:
 			grid.add_child(btn)
 			_gem_buttons["%s:%d" % [gem_id, grade]] = btn
 	page.add_child(grid)
+	var oficina := Button.new()
+	oficina.name = "AbrirOficina"
+	oficina.text = "Abrir Oficina"
+	oficina.custom_minimum_size = Vector2(160, 34)
+	oficina.pressed.connect(func() -> void: open_workshop_requested.emit())
+	ThemeKit.style_action(oficina, false)
+	page.add_child(oficina)
 	return page
 
 

@@ -16,9 +16,23 @@ const ABRE := {
 	"heroi": "HeroPanel",
 	"loja": "LojaMercadoPanel",
 	"mochila": "MochilaPanel",
+	"set": "MochilaPanel",
 	"habilidades": "HabilidadesPanelNovo",
 	"ferreiro": "ForjaPanel",
 	"forja_espiritual": "ForjaPanel",
+	"trajes": "TrajesPanel",
+	"loteria": "LotteryPanel",
+	"ranking": "RankingPanel",
+	"missoes": "MissionsPanel",
+	"diario": "DailyPanel",
+	"moedas": "TabPanelHost",
+	"cronicas": "TabPanelHost",
+	"contas": "TabPanelHost",
+}
+
+const ROTA := {
+	"ferreiro": "forja",
+	"set": "itens",
 }
 
 
@@ -125,7 +139,8 @@ func _run() -> void:
 		if router != null:
 			router.call("close_panel")
 		await _wait(4)
-		check(lobby.find_child(painel_nome, true, false) == null, "Fechar %s devolve o altar" % tab_id)
+		var fechado := lobby.find_child(painel_nome, true, false)
+		check(fechado == null or not (fechado as CanvasItem).visible, "Fechar %s devolve o altar" % tab_id)
 
 	var itens_btn := lobby.find_child("Tab_set", true, false) as Button
 	check(itens_btn != null, "Medalhão Set existe para a tela de itens")
@@ -175,10 +190,171 @@ func _run() -> void:
 		router.call("close_panel")
 	await _wait(4)
 
-	var loteria := lobby.find_child("Tab_loteria", true, false) as Button
-	check(loteria != null and not loteria.has_meta("painel_router_wired"), "Loteria permanece no fluxo original")
+	await _fluxo_dezesseis(lobby, router)
+	await _oficina_pelos_atalhos(lobby, router)
+	_auditar_icones()
 
 	_finish()
+
+
+func _rota_de(tab_id: String) -> String:
+	return str(ROTA.get(tab_id, tab_id))
+
+
+func _painel_visivel(lobby: Node, nome: String) -> Node:
+	var painel := lobby.find_child(nome, true, false)
+	if painel == null:
+		return null
+	if painel is CanvasItem and not (painel as CanvasItem).visible:
+		return null
+	return painel
+
+
+func _contar_overlays(lobby: Node) -> int:
+	var n := 0
+	for nome in ["ModosJogoPanel", "HeroPanel", "LojaMercadoPanel", "MochilaPanel", "HabilidadesPanelNovo", "ForjaPanel", "OficinaPanel", "TrajesPanel", "LotteryPanel", "RankingPanel", "MissionsPanel", "DailyPanel"]:
+		if _painel_visivel(lobby, nome) != null:
+			n += 1
+	var info := lobby.find_child("TabPanelHost", true, false) as CanvasItem
+	if info != null and info.visible:
+		n += 1
+	return n
+
+
+func _fluxo_dezesseis(lobby: Node, router: Node) -> void:
+	var cena := str(lobby.scene_file_path)
+	for tab_id in LATERAIS:
+		var btn := lobby.find_child("Tab_" + tab_id, true, false) as Button
+		check(btn != null and btn.has_meta("painel_router_wired"), "Tab_%s entra no roteador de overlay" % tab_id)
+		if btn != null:
+			btn.pressed.emit()
+		await _wait(10)
+		var nome := str(ABRE.get(tab_id, ""))
+		var painel := _painel_visivel(lobby, nome)
+		check(painel != null, "Tab_%s abre %s sobre o lobby" % [tab_id, nome])
+		check(str(current_scene.scene_file_path) == cena, "Tab_%s não troca de cena" % tab_id)
+		check(lobby.get_node_or_null("Hero") != null, "Altar visível com %s aberto" % tab_id)
+		check(_contar_overlays(lobby) == 1, "Só um overlay aberto em %s" % tab_id)
+		if painel != null:
+			var fechar := painel.find_child("CloseBtn", true, false) as Button
+			if fechar == null:
+				fechar = painel.find_child("CloseButton", true, false) as Button
+			if fechar == null:
+				fechar = painel.find_child("HeroClose", true, false) as Button
+			if fechar == null:
+				fechar = painel.find_child("ModosJogoFechar", true, false) as Button
+			if fechar == null:
+				fechar = painel.find_child("OficinaVoltar", true, false) as Button
+			check(fechar != null and fechar.text.strip_edges() == "Fechar", "Painel %s usa o botão Fechar" % tab_id)
+			var foco := painel.get_viewport().gui_get_focus_owner() if painel.get_viewport() != null else null
+			check(foco != null and painel.is_ancestor_of(foco), "Painel %s recebe foco ao abrir" % tab_id)
+		if router != null:
+			router.call("close_panel")
+		await _wait(6)
+		check(_painel_visivel(lobby, nome) == null, "Fechar %s devolve o altar" % tab_id)
+		check(_contar_overlays(lobby) == 0, "Nenhum overlay sobra depois de %s" % tab_id)
+		check(router == null or str(router.call("painel_aberto")) == "", "Roteador limpa o overlay de %s" % tab_id)
+
+	var anterior := ""
+	for tab_id in LATERAIS:
+		var btn := lobby.find_child("Tab_" + tab_id, true, false) as Button
+		if btn != null:
+			btn.pressed.emit()
+		await _wait(8)
+		if anterior != "" and str(ABRE.get(anterior, "")) != str(ABRE.get(tab_id, "")):
+			check(_painel_visivel(lobby, str(ABRE.get(anterior, ""))) == null, "Abrir %s fecha %s" % [tab_id, anterior])
+		elif anterior != "":
+			check(_contar_overlays(lobby) == 1, "Abrir %s reaproveita o painel de %s" % [tab_id, anterior])
+		check(_contar_overlays(lobby) == 1, "Sequência mantém um overlay em %s" % tab_id)
+		anterior = tab_id
+	if router != null:
+		router.call("close_panel")
+	await _wait(6)
+	check(_contar_overlays(lobby) == 0, "Sequência termina sem overlay empilhado")
+	var host := lobby.find_child("LobbyPainelHost", true, false)
+	var sobra := 0
+	if host != null:
+		for filho in host.get_children():
+			if is_instance_valid(filho) and not filho.is_queued_for_deletion():
+				sobra += 1
+	check(sobra == 0, "Host dos overlays fica sem nó vazado")
+
+
+func _oficina_pelos_atalhos(lobby: Node, router: Node) -> void:
+	var loja_btn := lobby.find_child("Tab_loja", true, false) as Button
+	if loja_btn != null:
+		loja_btn.pressed.emit()
+	await _wait(10)
+	var loja := lobby.find_child("LojaMercadoPanel", true, false)
+	check(loja != null, "Loja abre para o atalho da Oficina")
+	if loja != null and loja.has_method("select_tab"):
+		loja.call("select_tab", "oficina")
+	await _wait(8)
+	check(lobby.find_child("OficinaPanel", true, false) != null, "Aba Oficina da Loja abre a Oficina")
+	check(lobby.find_child("LojaMercadoPanel", true, false) == null, "Abrir a Oficina fecha a Loja")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+	var ferreiro := lobby.find_child("Tab_ferreiro", true, false) as Button
+	if ferreiro != null:
+		ferreiro.pressed.emit()
+	await _wait(10)
+	var forja := lobby.find_child("ForjaPanel", true, false)
+	check(forja != null, "Ferreiro abre a Forja")
+	if forja != null and forja.has_method("set_section"):
+		forja.call("set_section", "gemas")
+	await _wait(4)
+	var abrir := forja.find_child("AbrirOficina", true, false) as Button if forja != null else null
+	check(abrir != null, "Ferreiro tem o link Abrir Oficina na seção Gemas")
+	if abrir != null:
+		abrir.pressed.emit()
+	await _wait(8)
+	check(lobby.find_child("OficinaPanel", true, false) != null, "Link do Ferreiro abre a Oficina")
+	check(lobby.find_child("Tab_oficina", true, false) == null, "Oficina continua sem medalhão novo")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+
+func _auditar_icones() -> void:
+	var CatalogoOficina := preload("res://scripts/ui/OficinaCatalogo.gd")
+	var CatalogoLoja := preload("res://scripts/ui/loja/loja_catalog.gd")
+	var CatalogoForja := preload("res://scripts/ui/forja/forja_catalog.gd")
+	var Modelo := preload("res://scripts/ui/mochila/mochila_item_model.gd")
+	var faltando: PackedStringArray = []
+	var generico: PackedStringArray = []
+	for aba in ["pedras", "gemas", "materiais"]:
+		for item in CatalogoOficina.itens_da_aba(aba):
+			var tex: Texture2D = CatalogoOficina.icone_item(item)
+			var item_id := str(item.get("id", ""))
+			if tex == null:
+				faltando.append("oficina:" + item_id)
+			elif Icones.usou_fallback(str(item.get("gem_id", item_id))) and not item_id.begins_with("pedra"):
+				generico.append("oficina:" + item_id)
+	for item in CatalogoLoja.placeholder_market_items():
+		var item_id := str(item.get("id", ""))
+		var icone: Variant = item.get("icone", null)
+		if not (icone is Texture2D):
+			faltando.append("loja:" + item_id)
+		elif Icones.caminho(item_id).ends_with("materiais.webp") or Icones.caminho(item_id).ends_with("materiais.png"):
+			generico.append("loja:" + item_id)
+	for row in CatalogoForja.HEADER_MATERIALS:
+		var mat_id := str(row.get("id", ""))
+		if Icones.textura(mat_id) == null:
+			faltando.append("forja:" + mat_id)
+	for lv in range(1, 13):
+		if Icones.textura("pedra_%d" % lv) == null:
+			faltando.append("forja:pedra_%d" % lv)
+	for item in Modelo.mock_items():
+		if Modelo.texture_for(item) == null:
+			faltando.append("mochila:" + str(item.get("uid", item.get("nome", "?"))))
+	print("ICONES_FALTANDO: %s" % ", ".join(faltando))
+	print("ICONES_GENERICOS: %s" % ", ".join(generico))
+	var sobra := Icones.ids_sem_arte_propria()
+	print("ICONES_SEM_ARTE_PROPRIA: %s" % ", ".join(sobra))
+	check(faltando.is_empty(), "Oficina, Mochila, Forja e Loja não ficam sem ícone")
+	check(generico.is_empty(), "Nenhum item desses painéis cai no ícone genérico de materiais")
 
 
 func _finish() -> void:

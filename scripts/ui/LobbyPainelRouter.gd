@@ -13,6 +13,11 @@ const ModosFactory := preload("res://scripts/ui/modos/modos_jogo_factory.gd")
 const LojaFactory := preload("res://scripts/ui/loja/loja_factory.gd")
 const HabilidadesFactory := preload("res://scripts/ui/habilidades/habilidades_factory.gd")
 const ForjaFactory := preload("res://scripts/ui/forja/forja_factory.gd")
+const TrajesFactory := preload("res://ui/trajes/trajes_factory.gd")
+const LotteryFactory := preload("res://ui/lottery/lottery_factory.gd")
+const RankingFactory := preload("res://ui/ranking/ranking_factory.gd")
+const MissionsFactory := preload("res://ui/missions/missions_factory.gd")
+const DailyScene := preload("res://scenes/ui/Daily.tscn")
 const Overlay := preload("res://scripts/ui/OverlayConsistencia.gd")
 
 const LAYER := 22
@@ -81,22 +86,59 @@ const ROTAS := {
 	},
 	"diario": {
 		"botoes": ["Tab_diario"],
-		"painel": "Daily",
+		"painel": "DailyPanel",
 		"lado": "direita",
 		"rotulo": "Diário",
 	},
+	"trajes": {
+		"botoes": ["Tab_trajes"],
+		"painel": "TrajesPanel",
+		"lado": "esquerda",
+		"rotulo": "Trajes",
+	},
+	"loteria": {
+		"botoes": ["Tab_loteria"],
+		"painel": "LotteryPanel",
+		"lado": "direita",
+		"rotulo": "Loteria",
+	},
+	"ranking": {
+		"botoes": ["Tab_ranking"],
+		"painel": "RankingPanel",
+		"lado": "direita",
+		"rotulo": "Ranking",
+	},
+	"missoes": {
+		"botoes": ["Tab_missoes"],
+		"painel": "MissionsPanel",
+		"lado": "direita",
+		"rotulo": "Missões",
+	},
+	"moedas": {
+		"botoes": ["Tab_moedas"],
+		"painel": "TabPanelHost",
+		"lado": "direita",
+		"rotulo": "Moedas",
+		"info": true,
+	},
+	"cronicas": {
+		"botoes": ["Tab_cronicas"],
+		"painel": "TabPanelHost",
+		"lado": "direita",
+		"rotulo": "Crônicas",
+		"info": true,
+	},
+	"contas": {
+		"botoes": ["Tab_contas"],
+		"painel": "TabPanelHost",
+		"lado": "direita",
+		"rotulo": "Contas",
+		"info": true,
+	},
 }
 
-## Medalhões laterais sem painel novo nesta integração. Continuam no fluxo original.
-const SEM_PAINEL_NOVO := {
-	"trajes": {"lado": "esquerda", "rotulo": "Trajes"},
-	"loteria": {"lado": "direita", "rotulo": "Loteria"},
-	"moedas": {"lado": "direita", "rotulo": "Moedas"},
-	"cronicas": {"lado": "direita", "rotulo": "Crônicas"},
-	"missoes": {"lado": "direita", "rotulo": "Missões"},
-	"ranking": {"lado": "direita", "rotulo": "Ranking"},
-	"contas": {"lado": "direita", "rotulo": "Contas"},
-}
+## Destinos sem cena própria. O conteúdo continua no painel de informação do altar.
+const SEM_PAINEL_NOVO := {}
 
 const ICONES_LATERAIS: PackedStringArray = [
 	"jogar", "heroi", "habilidades", "trajes", "set", "mochila", "ferreiro", "forja_espiritual",
@@ -158,11 +200,6 @@ func rotas_unificacao() -> Dictionary:
 		var row: Dictionary = (ROTAS[key] as Dictionary).duplicate(true)
 		row["ativo"] = true
 		out[key] = row
-	for key in SEM_PAINEL_NOVO.keys():
-		var row: Dictionary = (SEM_PAINEL_NOVO[key] as Dictionary).duplicate(true)
-		row["ativo"] = false
-		row["painel"] = "original"
-		out[key] = row
 	return out
 
 
@@ -214,10 +251,17 @@ func open_rota(rota_id: String) -> Control:
 		"jogar":
 			painel = ModosFactory.open_overlay(_host)
 		"diario":
-			_abrir_diario()
-			_aberto = "diario"
-			_preparar_janela_diario()
-			return null
+			painel = _abrir_diario()
+		"trajes":
+			painel = TrajesFactory.open_overlay(_host)
+		"loteria":
+			painel = LotteryFactory.open_overlay(_host)
+		"ranking":
+			painel = RankingFactory.open_overlay(_host)
+		"missoes":
+			painel = MissionsFactory.open_overlay(_host)
+		"moedas", "cronicas", "contas":
+			painel = _abrir_info(rota_id)
 		"heroi":
 			painel = HeroFactory.open_overlay(_host)
 			_preparar_heroi(painel)
@@ -234,13 +278,16 @@ func open_rota(rota_id: String) -> Control:
 		"forja", "forja_espiritual":
 			painel = ForjaFactory.open_overlay(_host, str(spec.get("secao", "aprimorar")))
 			_preparar_forja(painel, str(spec.get("origem", "ferreiro")))
-	if rota_id == "diario":
-		return null
 	if painel == null:
 		_aberto = ""
 		return null
 	_ligar_fechamento(painel, rota_id)
 	Overlay.aplicar(painel, close_panel.bind(rota_id))
+	if bool(spec.get("info", false)):
+		var fechar_info := painel.find_child("CloseBtn", true, false) as Button
+		if fechar_info != null and not fechar_info.has_meta("router_fecha_info"):
+			fechar_info.pressed.connect(close_panel.bind(rota_id))
+			fechar_info.set_meta("router_fecha_info", true)
 	_aberto = rota_id
 	_marcar_nav(rota_id)
 	return painel
@@ -255,6 +302,7 @@ func close_panel(panel_id: String = "") -> void:
 		_fechar_oficina()
 	if alvo == "" or alvo != "oficina":
 		_fechar_paineis_novos()
+	_fechar_overlays_alheios()
 	_aberto = ""
 	_fechando = false
 
@@ -281,7 +329,6 @@ func _rewire_buttons() -> void:
 	var lobby := get_parent()
 	if lobby == null:
 		return
-	_ligar_fluxo_original(lobby)
 	for rota_id in ROTAS.keys():
 		var botoes: Array = (ROTAS[rota_id] as Dictionary).get("botoes", [])
 		for nome in botoes:
@@ -300,21 +347,6 @@ func _ligar(btn: Button, rota_id: String) -> void:
 			btn.pressed.disconnect(cb)
 	btn.pressed.connect(_on_rota_pressed.bind(rota_id))
 	btn.set_meta("painel_router_wired", rota_id)
-
-
-func _ligar_fluxo_original(lobby: Node) -> void:
-	for tab_id in SEM_PAINEL_NOVO.keys():
-		var btn := lobby.find_child("Tab_" + str(tab_id), true, false) as Button
-		if btn == null or btn.has_meta("overlay_fecha_antes"):
-			continue
-		btn.pressed.connect(_fechar_paineis_para_fluxo_original)
-		btn.set_meta("overlay_fecha_antes", true)
-
-
-func _fechar_paineis_para_fluxo_original() -> void:
-	_fechar_oficina()
-	_fechar_paineis_novos()
-	_aberto = ""
 
 
 func _soltar_medalha_acampamento() -> void:
@@ -564,6 +596,10 @@ func _preparar_forja(painel: Control, origem: String) -> void:
 	if painel.has_signal("action_requested") and not painel.has_meta("forja_acao_ligada"):
 		painel.connect("action_requested", _on_forja_acao)
 		painel.set_meta("forja_acao_ligada", true)
+	if painel.has_signal("open_workshop_requested"):
+		var cb_oficina := Callable(self, "_on_loja_oficina")
+		if not painel.is_connected("open_workshop_requested", cb_oficina):
+			painel.connect("open_workshop_requested", cb_oficina)
 
 
 func _on_forja_acao(section: String, action: String) -> void:
@@ -667,37 +703,29 @@ func _indice_item_forja() -> int:
 	return _proximo_item_forja(-1)
 
 
-func _preparar_janela_diario() -> void:
+func _abrir_diario() -> Control:
+	_ensure_layer()
+	var existente := _host.find_child("DailyPanel", true, false) as Control
+	if existente != null:
+		return existente
+	var painel := DailyScene.instantiate() as Control
+	if painel == null:
+		return null
+	painel.name = "DailyPanel"
+	painel.set_meta("overlay_lobby", true)
+	painel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_host.add_child(painel)
+	if painel.has_method("setup_as_overlay"):
+		painel.call("setup_as_overlay", self)
+	return painel
+
+
+func _abrir_info(rota_id: String) -> Control:
 	var lobby := get_parent()
-	if lobby == null:
-		return
-	var janela := lobby.find_child("DailyLoginWindow", true, false) as Control
-	if janela == null:
-		for filho in lobby.find_children("*", "PanelContainer", true, false):
-			if str((filho as Node).name).to_lower().contains("daily"):
-				janela = filho as Control
-				break
-	if janela != null:
-		Overlay.aplicar(janela, _fechar_diario)
-
-
-func _fechar_diario() -> void:
-	var lobby := get_parent()
-	var hub := lobby.find_child("VisualLobbyHubController", true, false) if lobby != null else null
-	if hub != null and hub.has_method("close_active_window"):
-		hub.call("close_active_window")
-	_aberto = ""
-
-
-func _abrir_diario() -> void:
-	var lobby := get_parent()
-	var hub := lobby.find_child("VisualLobbyHubController", true, false) if lobby != null else null
-	if hub != null and hub.has_method("open_window"):
-		hub.call("open_window", "daily_login")
-		return
-	var caminho := "res://scenes/ui/Daily.tscn"
-	if ResourceLoader.exists(caminho):
-		get_tree().change_scene_to_file(caminho)
+	var tabs := lobby.get_node_or_null("LobbyTabs") if lobby != null else null
+	if tabs == null or not tabs.has_method("mostrar_aba_info"):
+		return null
+	return tabs.call("mostrar_aba_info", rota_id) as Control
 
 
 func _preparar_habilidades(painel: Control) -> void:
@@ -744,6 +772,11 @@ func _fechar_paineis_novos() -> void:
 	ModosFactory.close_overlay(_host)
 	LojaFactory.close_overlay(_host)
 	HabilidadesFactory.close_overlay(_host)
+	TrajesFactory.close_overlay(_host)
+	LotteryFactory.close_overlay(_host)
+	RankingFactory.close_overlay(_host)
+	MissionsFactory.close_overlay(_host)
+	_soltar(_host.find_child("DailyPanel", true, false))
 	_soltar(_host.find_child("ForjaPanel", true, false))
 	_soltar(_host.find_child("HeroPanel", true, false))
 	_soltar(_host.find_child("HeroPanel2", true, false))
@@ -767,6 +800,9 @@ func _fechar_overlays_alheios() -> void:
 	var tabs := lobby.get_node_or_null("LobbyTabs")
 	if tabs != null and tabs.has_method("close_tab"):
 		tabs.call("close_tab")
+	var hub := lobby.find_child("VisualLobbyHubController", true, false)
+	if hub != null and hub.has_method("close_active_window"):
+		hub.call("close_active_window")
 	var leftover := lobby.find_child("CharacterEquipment", true, false)
 	if leftover != null:
 		leftover.queue_free()

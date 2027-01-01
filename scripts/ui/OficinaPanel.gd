@@ -131,7 +131,7 @@ func _build_header() -> Control:
 	head.add_child(titulos)
 	var back := Button.new()
 	back.name = "OficinaVoltar"
-	back.text = "Voltar"
+	back.text = "Fechar"
 	back.custom_minimum_size = Vector2(96, 32)
 	Tema.style_button(back)
 	back.pressed.connect(_go_back)

@@ -6,6 +6,18 @@ Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60
 
 Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
 
+## Overlays do fluxo original, Oficina e ícones
+
+Trajes, Loteria, Ranking e Missões abrem as cenas que já existiam (`Trajes.tscn`, `Lottery.tscn`, `Ranking.tscn`, `Missions.tscn`) como overlay sobre o lobby. Diário abre `Daily.tscn` no mesmo esquema, sem trocar de cena. Moedas, Crônicas e Contas continuam no painel de informação do altar, agora com o mesmo tema, Fechar, ESC e clique fora.
+
+Todos esses destinos usam `PainelTema` / `themes/painel_overlay.tres`, alpha 0.70, um overlay por vez e foco ao abrir. Nenhum medalhão desta lista ficou sem destino real.
+
+A Oficina continua sem botão no lobby. A aba Oficina da Loja abre o painel, e o Ferreiro ganhou o link Abrir Oficina na seção Gemas.
+
+A vitrine da Loja passou a usar arte de slot para Anel de Ferro, Colar de Prata, Botas de Couro, Lâmina do Crepúsculo e Couraça de Aço, e arte de moeda para o pacote de cristais. Nenhum item da Oficina, da Mochila, da Forja ou da Loja ficou sem textura nem caiu no ícone genérico `materiais`. Continuam sem arte própria, em variante da família: consumíveis, gemas de grau 3+, caixas Rara/Épica/Lendária e os trajes listados em `data/icones_itens.json`.
+
+O validador do lobby abre e fecha os 16 medalhões em sequência e confere que não sobra overlay nem nó no host.
+
 ## Simetria, ícones e overlays
 
 Os medalhões ficaram 8 de cada lado. À esquerda, progressão e itens: Jogar, Herói, Habilidades, Trajes, Set, Mochila, Ferreiro e Forja Espiritual. À direita, social e meta: Loja, Moedas, Loteria, Diário, Missões, Crônicas, Ranking e Contas. O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar, e 17 medalhões não fecham 8/8 nem 9/9.

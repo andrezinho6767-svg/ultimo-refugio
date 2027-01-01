@@ -8,7 +8,7 @@ Esta preparação não altera código do jogo. O mapa oficial continua em `docs/
 
 Nunca criar ou substituir o lobby. O único lobby jogável é `scenes/lobby/Lobby.tscn`: altar 3D com botões flutuantes estilo AR. Forja, Oficina, Herói, Mochila, Modos, Loja e Habilidades abrem como overlay com cerca de 30% de transparência (alpha 0.70) por cima desse altar, ligados aos botões que já existem.
 
-A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `a23d814`. Ela mantém o Lobby Altar, aplica ícones de `ui/icons/` nos medalhões laterais e abre cada painel como overlay alpha 0.70. O mapa atual está em `LobbyPainelRouter.ROTAS`. O #57 corrigido em `9b5370d` fica como histórico: naquela branch só HERÓI e a Oficina estavam ligados.
+A base principal da unificação é o PR #66, branch `cursor/ui-lobby-botoes-laterais` @ `46cdb30`. Ela mantém o Lobby Altar, tira as barras de navegação e deixa a navegação nos medalhões AR. Cada painel abre como overlay alpha 0.70. O mapa atual está em `LobbyPainelRouter.ROTAS`.
 
 ## Regra do mapa
 
@@ -36,7 +36,7 @@ A base principal é `cursor/ui-lobby-botoes-laterais` (#66). Ela já integra #57
 
 No #66, ITENS abre o painel novo em Meu Set e o medalhão Mochila abre a aba Bag. `Bag.tscn` continua no repositório e deixa de ser o destino desses botões.
 
-Forja Normal é o nome real do aprimoramento +1 a +12 (`scripts/ui/ForgeUI.gd`). Não existe “Forja Anorma”. No #66, Ferreiro abre Aprimorar e Forja Espiritual abre Refino. Compose e Evolução ainda faltam.
+Forja Normal é o nome real do aprimoramento +1 a +12 (`scripts/ui/ForgeUI.gd`). Não existe “Forja Anorma”. No #66, Ferreiro abre Aprimorar e Forja Espiritual abre a roda Compose / Evolução / Refino. Compose e Evolução ainda são placeholder de systems.
 
 No #66, HERÓI abre o `HeroPanel` do #64. O seletor que fica é `HeroClassSelect`, com as 6 classes. A referência usada é `docs/referencias/p4_heroi_personagem.png`. `05_heroi_personagem.png` não existe.
 
@@ -71,7 +71,7 @@ godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
 
 Preview da Loja, com display: `godot --path . --scene res://scenes/ui/loja/LojaPreview.tscn`. Os outros previews e o parse de cada script estão no status.
 
-Reexecutados no #66, depois do import: lobby 90/0, Oficina/Herói 50/0, Herói 39/0, Mochila 45/0, Modos 0 fail, Loja 48/0, Habilidades 40/0, Forja 88/0. No Lobby, LOJA abre a Loja e a aba Oficina abre a Oficina.
+No head `46cdb30`, `validate_lobby_botoes_laterais.gd` deu 150 pass e 0 fail. `validate_navegacao_hud.gd` deu 40 pass e 2 fail, ambos de energia do `EconomyManager`, fora da UI.
 
 ## Ligar um painel novo ao Lobby
 
@@ -79,14 +79,17 @@ O botão já existe no Lobby Altar. O painel entra como overlay. A cena do lobby
 
 | Botão existente | Unificação |
 |---|---|
-| `Tab_jogar`, `NavTab_jogar`, `NavLutar`, `NavAbrirModos` | Modos (#59) |
-| `Tab_heroi`, `NavTab_heroi` | Herói (#64) |
-| `NavTab_itens` | Meu Set do painel novo |
+| `Tab_jogar` | Modos (#59) |
+| `Tab_heroi` | Herói (#64). A ficha mostra nível, vida, mana e XP |
+| `Tab_set` | Meu Set do painel novo |
 | `Tab_mochila` | Bag do painel novo |
-| `Tab_loja`, `NavTab_loja` | Loja (#60). A aba Oficina abre a Oficina |
-| `Tab_ferreiro`, `NavTab_forja`, `NavForjar` | Forja Normal, seção Aprimorar (#62) |
+| `Tab_loja` | Loja (#60). A aba Oficina abre a Oficina |
+| `Tab_ferreiro` | Forja Normal, seção Aprimorar (#62) |
 | `Tab_habilidades` | Habilidades (#61) |
-| `Tab_forja_espiritual` | Forja Espiritual, seção Refino. Compose e Evolução ainda faltam |
+| `Tab_forja_espiritual` | Forja Espiritual, roda Compose / Evolução / Refino |
+| `Tab_acampamento` | Modos. Medalhão novo, lado direito |
+| `Tab_missoes` | Missões. Cobre o antigo JORNADA |
+| `Tab_loteria` | Loteria. Cobre o antigo PRÊMIOS |
 | `AbrirOficina`, `OficinaBtn` | Oficina |
 
 No #66 esses botões já abrem o overlay. Não criar botão nem lobby novo.
@@ -135,10 +138,10 @@ Prints em `docs/referencias/p1` a `p8`. Fontes em `ui/forja/fontes/`. Ícones de
 4. Só depois: tema único, ícones e polimento visual.
 5. Se o estado de um item mudar, atualizar a linha `Status:` no mapa, sem reescrever as regras.
 
-A base da unificação é o #66 @ `a23d814`. O #65 pode entrar depois. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
+A base da unificação é o #66 @ `46cdb30`. O #65 pode entrar depois. Não repetir a fila antiga #57, #64, #60, #62, #58, #61, #59. Em nenhum passo se cria ou se substitui o lobby. O mapa continua em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`.
 
-Pendências do #66: Compose e Evolução na Forja Espiritual; fallback de ícone em fragmentos, consumíveis e gemas de grau 3+; rótulo Habilidades cortado pela barra inferior.
+Pendências do #66: ligar Compose e Evolução aos systems; arte própria de consumíveis e gemas de grau 3+. `validate_navegacao_hud` falha por energia do `EconomyManager`, fora da UI.
 
 ## Como o usuário pode validar o progresso atual
 
-Abrir o PR #66 e `scenes/lobby/Lobby.tscn` nessa branch: o altar continua, os medalhões têm ícone e cada um abre o overlay da tabela. O validador `scenes/ui/validate_lobby_botoes_laterais.gd` deu 90 pass e 0 fail nesta máquina. Os outros PRs de painel já estão dentro do #66. O #65 ainda é só captura. Os comandos git estão na seção D do status.
+Abrir o PR #66 e `scenes/lobby/Lobby.tscn` nessa branch: o altar continua, sem as barras de navegação, e os medalhões abrem os painéis. O validador `scenes/ui/validate_lobby_botoes_laterais.gd` deu 150 pass e 0 fail nesta máquina. `validate_navegacao_hud.gd` falha só na energia do `EconomyManager`. Os comandos git estão na seção D do status.

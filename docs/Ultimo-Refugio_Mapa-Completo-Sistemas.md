@@ -85,6 +85,8 @@ Ao ativar: cura 30% da vida máxima, dura 10 s.
 ## 1.4 Nível de conta
 Status: 🟢
 
+*Nível, vida, mana e XP foram para a ficha de combate do painel Herói.
+
 ```
 nível = 1 + floor(√(xp / 40))
 ```
@@ -296,6 +298,8 @@ Status: 🟡
 ## 3.5 Fragmentos de Item (frit)
 Status: 🔴
 
+*PR #66: Fragmento Menor, Médio e Maior usam os ícones frit0, frit1 e frit2.
+
 | i | Nome | Unir 5→1 | 10 → Jade |
 |---|------|----------|-----------|
 | 0 | Fragmento Menor | → Médio | 2 Jade |
@@ -347,6 +351,7 @@ Status: 🟡
 *Painel Forja do PR #62 tem a seção Refino com escolha de atributo em placeholder.
 *A Forja Espiritual das seções 3.8 a 3.11 corresponde à aba forja_espiritual do Lobby Altar. O painel do PR #62 não substitui essa aba.
 *PR #66: o medalhão Tab_forja_espiritual abre o painel Forja na seção Refino, como overlay. Compose e Evolução ainda não estão nesse painel.
+*PR #66, head 46cdb30: Forja Espiritual abre a roda Compose, Evolução e Refino. Compose e Evolução são estrutura visual e emitem sinais placeholder.
 
 | ID | Nome | Atributo | + por nível |
 |----|------|----------|-------------|
@@ -524,6 +529,7 @@ Recruta · Guarda · Cavaleiro · Capitão · General · Campeão · Mestre · G
 Status: 🟡
 
 *Cartões Campanha e Sobrevivência no painel novo do PR #59, placeholder Em breve.
+*Criado o medalhão AR Acampamento no lado direito do Lobby Altar. Ele abre os modos.
 
 ```
 CAMPANHA_FASES = 300
@@ -608,6 +614,7 @@ Status: 🟡
 Status: 🟡
 
 *Loja do PR #60 tem a aba Loteria com as 4 caixas e o botão Sortear em placeholder. Não chama LoteriaManager e não liga o Lobby.
+*PR #66: o medalhão Loteria cobre o antigo atalho PRÊMIOS da barra superior.
 
 4 caixas:
 
@@ -666,6 +673,8 @@ Itens da loteria vão para `save.lot` (estoque separado da bag do personagem).
 
 ## 7.1 Missões diárias (MIS)
 Status: 🟡
+
+*PR #66: o medalhão Missões cobre o antigo atalho JORNADA da barra superior.
 
 | ID | Texto | Meta | Prêmio |
 |----|-------|------|--------|
@@ -841,6 +850,12 @@ Status: 🟡
 *Implementado ícones nos medalhões laterais do Lobby Altar e abertura dos painéis como overlay com 30% de transparência.
 *PR #66 integra os painéis dos PRs #57, #58, #59, #60, #61, #62 e #64 sobre o Lobby Altar original. Tab_jogar abre Modos, Tab_heroi abre Herói, Tab_loja abre Loja, Tab_mochila abre a Bag, Tab_habilidades abre Habilidades, Tab_ferreiro abre Aprimorar e Tab_forja_espiritual abre Refino.
 *Pendências do PR #66: Compose e Evolução na Forja Espiritual, ícones de fragmentos, consumíveis e gemas de grau 3 ou mais em fallback, e rótulo Habilidades cortado pela barra inferior.
+*Removida a barra superior de navegação do Lobby Altar (JOGAR, HERÓI, ITENS, LOJA, FORJA, JORNADA, PRÊMIOS e o submenu Modos); navegação só pelos medalhões AR.
+*Removida a barra inferior do lobby (retrato, nível, vida/mana/XP, Lutar/Forjar/Acampamento, slots 1–4); o bottom_hud.gd foi apagado.
+*Medalhão Set adaptado para abrir Meu Set; Missões cobre Jornada e Loteria cobre Prêmios.
+*Criado o medalhão AR Acampamento (lado direito); cada lado com 8 medalhões.
+*Medalhões cerca de 20% maiores e interativos (hover, foco, pulso no clique, flutuação) via scripts/ui/MedalhaAR.gd.
+*PR #66, head 46cdb30: o rótulo Habilidades cabe na tela depois da remoção da barra inferior. Consumíveis e gemas de grau 3 ou mais usam variante da família, sem arte própria.
 
 **Dock principal:** Início · Torre · Set · Ferreiro · Mais  
 **Abas no Mais:** Herói · Loja · Loteria · Mochila · Moedas · Habilidades · Trajes · Forja Espiritual · Crônicas · Missões · Ranking · Contas · Dev

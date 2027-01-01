@@ -2,7 +2,7 @@
 
 Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`, `data/` nem `project.godot`.
 
-- Verificação: **2027-01-01 21:46 UTC** (`git fetch --all --prune` + GitHub). A verificação anterior, às 21:43 UTC, fica registrada abaixo onde o SHA não mudou.
+- Verificação: **2027-01-01 21:49 UTC** (`git fetch --all --prune` + GitHub). Os SHAs das 7 branches de UI não mudaram desde 21:46 UTC.
 - Base: `cursor/integracao-lobby-forja-economia-e6e7` @ `32fe83071730e14f9b586450af7b0e7efd549c6c` (2027-01-01 17:56:42 -0300, “Merge PR #54: Triagem 5A”).
 - Branch deste arquivo: `cursor/ui-status-unificacao`.
 - Legenda: 🟢 feito e verificado no código ou em execução headless · 🟡 parcial · 🔴 falta. O que não foi executado no jogo fica marcado como **estimativa**.
@@ -26,6 +26,8 @@ Use esta lista na branch de unificação. Não comece o merge enquanto o item 0 
 11. [ ] Parse headless e validação. No #62, a worktree limpa não repetiu os 88 checks do PR: `ForjaIcons` / `ForjaTheme` não declarados e o validador travou depois do parse.
 12. [ ] Validar no Lobby: JOGAR, HERÓI, ITENS, LOJA, FORJA; fechar cada painel; o altar continua visível. A Forja antiga (`scenes/forge/Forge.tscn`, `ui/forja/`) continua até a troca explícita.
 13. [ ] Só no fim: aplicar a seção B no documento do mapa `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md`, item a item, destacando feito e falta. Não reescrever a descrição do jogo (pedras, gemas, materiais, regras).
+14. [ ] Depois de cada merge, rodar o checklist headless da seção F e o grep de UID da seção D.
+15. [ ] Mover painéis e ferramentas para a estrutura da seção E só depois do merge de cada frente, atualizando `ext_resource` e o `.uid` junto.
 
 ---
 
@@ -517,11 +519,69 @@ flowchart LR
   Modos --> Titan
 ```
 
+### Esforço restante e dependências
+
+Tudo nesta tabela é **estimativa**. Base do cálculo, aplicada igual em todos os itens:
+
+- 🟢 de conjunto: 1 h para religar e revalidar.
+- 🟡 com API de sistema já lida: 4 h (3 h de UI + 1 h de ligação).
+- 🟡 com API parcial ou duas APIs: 6 h.
+- 🔴 sem API: 16 h (10 h de lógica + 6 h de UI).
+- Cena de modo que não existe: +12 h além da linha do modo, porque o único combate visto é `scenes/combat/Combat.tscn`.
+
+As horas não foram medidas em execução. Dependências são os arquivos e APIs já citados na seção B.
+
+| Item do mapa | Cor | Horas restantes (estimativa) | Dependências |
+|---|---|---|---|
+| 1.1 Classes | 🟡 | 6 | `data/classes.json`; `HabilidadesManager.CLASSES` sem Monk; um seletor só (`HeroClassSelect` do #64 e `HabilidadesClassSelector` do #61) |
+| 1.2 Habilidades | 🟡 | 6 | `data/habilidades.json`; `HabilidadesManager.upar`; `SkillSystem.upgrade`; painel #61 ainda mock |
+| 1.3 Metamorfose | 🟡 | 4 | `MetamorfoseManager`; HUD de combate não reaberto nesta verificação |
+| 1.4 Nível de conta | 🟢 | 1 | `AccountLevel.gd` |
+| 1.5 Trajes | 🟡 | 4 | `TrajesManager`; `ui/trajes/trajes_panel.gd` |
+| 2.1 Slots | 🟡 | 4 | `data/slots.json` (18); `EquipmentManager`; painel Herói #64 |
+| 2.2 Raridades | 🟡 | 4 | legenda do Herói; `ItemData` |
+| 2.3 Fórmula de stats | 🟡 | 4 | `ItemStats.gd` |
+| 2.4 Set Bonus | 🟡 | 4 | `SetManager`; bônus de atributo não está no mapa |
+| 3.1 Pedras +1..+12 | 🟡 | 6 | `ForgeSys.forge` / `fuse_stones`; painel #62 sem ligação; compra +6..+12 sem oferta |
+| 3.2 Pedra Encaixada | 🟡 | 4 | `ForgeSys.polish_pd` |
+| 3.3 Gemas | 🟡 | 6 | `ForgeSys.fuse_gems` / `open_socket` / `insert_gem`; Oficina #57 funde; Forja #62 encaixa; PR #20 é outra tabela |
+| 3.4 Materiais | 🟡 | 6 | `EconomyManager.buy_shop_item`; venda sem API; `trocar_fragmentos` |
+| 3.5 Fragmentos / grau | 🔴 | 16 | falta API de subir grau e unir fragmentos |
+| 3.6 Bênção | 🟡 | 4 | `ForgeSys.bless_item`; `BencaoManager`; painel #62 |
+| 3.7 Qualidade | 🟡 | 6 | `ForgeSys.upgrade_quality` e `QualidadeManager` |
+| 3.8 Refino | 🟡 | 6 | `ForgeSys.forge_spiritual` e `RefinoManager` |
+| 3.9 Estrelas | 🔴 | 16 | falta API de estrela |
+| 3.10 Evolução de raridade | 🟡 | 4 | `ForgeSys.evolve_rarity` |
+| 3.11 Compose e quebra | 🟡 | 6 no compose; quebra 🔴 à parte, 16 | `ForgeSys.compose_spiritual`; falta API de quebra |
+| 4.1 UPS | 🔴 | 16 | `CombatRegrasV99` deixa UPS para outro bloco |
+| 4.2 Combos do mapa | 🔴 | 16 | `ComboSystem` é outro combo |
+| 5.1 Configs de combate | 🟡 | 6 | `data/combate.json`; `ModeManager`; `EnergiaCampanha` |
+| 5.2 Bosses clássicos | 🟡 | 6 | `data/combate.json` e `data/bosses.json` divergem |
+| 5.3 Torre | 🟡 | 18 | fórmula em `ModeManager`; falta cena (+12) |
+| 5.4 Campanha / Acampamento | 🟡 | 6 | `GameFlow.start_stage` / `start_endless`; `Combat.tscn` |
+| 5.5 Ascensão | 🔴 | 28 | falta cena (+12) e regras `ASC_*` não executadas |
+| 5.6 Arena | 🔴 | 28 | falta cena (+12); limite de passe só lido |
+| 5.7 Titã | 🔴 | 28 | falta cena (+12) |
+| 5.8 Pulo | 🟡 | 6 | `EnergiaCampanha.custo_pulo`; painel de modos |
+| 6 Loteria | 🟡 | 4 | `LoteriaManager.girar`; painel da base; aba do #60 ainda sem ligação |
+| 7.1 Diárias | 🟡 | 6 | `MissoesManager`; `DailyMissions.claim_id`; UI ainda em TODO |
+| 7.2 Escudos | 🟡 | 4 | `MissoesManager.listar_escudos` |
+| 7.3 Crônicas | 🟡 | 4 | `data/missoes.json`; UI ainda em TODO |
+| 7.4 Marcos | 🟡 | 4 | `DailyMissions.resgatar_marco`; ranking com botão desligado |
+| 8.1 Poder | 🟡 | 4 | `PoderBatalha.calcular` |
+| 8.2 Árvore | 🟡 | 4 | `ArvoreLinhagem.upar` |
+| 9 Passe | 🔴 | 16 | falta compra; `RankingManager` só lê o nível |
+| 10 Drops | 🔴 | 16 | `data/drops.json` e `LootSystem` não usam as chances do mapa |
+| 11 Economia | 🟡 | 6 | `EconomyManager`; falta venda e ofertas +6..+12 |
+| 12 Lobby | 🟡 | 6 | roteador #57; Loja #60; Forja #62; Herói #64 |
+
+Soma das 41 linhas, **estimativa**: 365 h. A linha 3.11 já inclui 6 h de compose e 16 h de quebra. Itens 13 e 14 não entram.
+
 ---
 
 ## C) Inventário de referências para o pacote final
 
-`docs/referencias/ui_prints/` **não existe** em nenhuma branch remota. As capturas estão em `docs/referencias/`.
+Conferido em 21:49 UTC com `git ls-tree` na base e nas 7 branches de UI. `docs/referencias/ui_prints/` **não existe** em nenhuma delas. `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` também não. O mapa está em `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` nas 8 refs. Os prints `p1`–`p8` estão nas 8 refs, em `docs/referencias/`. Não precisam ser adicionados de novo na unificação. O que falta está na lista de ausentes.
 
 | Caminho | O que mostra | Painel / sistema | Estado |
 |---|---|---|---|
@@ -533,12 +593,14 @@ flowchart LR
 | `docs/referencias/p6_itens_meuset_equipamentos.png` | Meu Set com faixa Equipamentos aberta | Mochila, Herói | presente |
 | `docs/referencias/p7_forja_espiritual.png` | FORJA → Forja Espiritual: Compose, Evolução, Refino | Forja | presente |
 | `docs/referencias/p8_jogar_modos.png` | JOGAR: Campanha, Titã, Mundo Aberto, Ascensão, Sobrevivência, Arena, Arena Espiritual, cenários | Modos | presente |
-| `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | Mapa oficial escrito: regras, pedras, gemas, materiais | todos | presente **neste** caminho, na base e na branch da Forja |
-| `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | caminho citado em pedido anterior | todos | **ausente**; divergência registrada |
-| `docs/referencias/ui_prints/` | pasta citada no pedido | prints | **ausente** |
-| `data/classes.json` | 6 classes, multiplicadores, kit, passiva | Classes, Herói | presente |
+| `docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | Mapa oficial escrito: regras, pedras, gemas, materiais | todos | presente na base e nas 7 branches de UI |
+| `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md` | caminho citado em pedido anterior | todos | **ausente** em todas as refs conferidas; não criar agora |
+| `docs/referencias/ui_prints/` | pasta citada no pedido e no changelog da Mochila | prints | **ausente** em todas as refs conferidas |
+| `docs/referencias/ui_prints/05_heroi_personagem.png` | citado no `CHANGELOG_UI.md` do Herói (#64) | Herói | **ausente**; o changelog aponta `p4_heroi_personagem.png` como substituto |
+| `data/classes.json` | 6 classes, multiplicadores, kit, passiva | Classes, Herói | presente na base. O texto de classes do mapa é a seção 1.1, não um arquivo separado |
+| `assets/icons/classes/` e `ui/icons/classes/` | ícones e retratos das classes | Classes | presentes na base |
 | `data/habilidades.json` | 4 slots, níveis, Monk em `classes_ativas` | Habilidades | presente |
-| `data/modes.json` | modos e custo de energia 10 | Modos | presente |
+| `data/modes.json` | campanha, torre, arena, sobrevivencia, chefes, ascensao, espiritual, tita, acampamento; energia 10 | Modos | presente na base. Não tem chave `mundo`. Mundo Aberto só aparece no print `p8` e no painel da base |
 | `data/combate.json` | constantes 5.1 e 6 chefes 5.2 | Combate, Modos | presente |
 | `data/economia.json` | moedas, loja, trocas | Economia, Loja | presente |
 | `data/materials.json` | pedras, fusão, preços +1..+5 | Forja, Oficina | presente |
@@ -554,7 +616,18 @@ flowchart LR
 | Referência de Habilidades | citada pelo pedido da branch | Habilidades | **ausente** em `docs/referencias/` |
 | Referência de Mochila/Bag além de `p5`/`p6` | — | Mochila | `p5` e `p6` cobrem Meu Set; não há print separado da Bag |
 
-Os `.png.import` ao lado de cada print também estão no repositório.
+Os `.png.import` ao lado de cada print também estão no repositório, nas mesmas refs.
+
+### Citados mas ausentes
+
+- `docs/mapa/Ultimo-Refugio_Mapa-Completo-Sistemas.md`
+- `docs/referencias/ui_prints/` e `docs/referencias/ui_prints/05_heroi_personagem.png`
+- Print próprio da roda do Ferreiro (Aprimorar / Gemas / Bênção / Qualidade). Só existe `p7`, da Forja Espiritual.
+- Print próprio de Habilidades.
+- Print próprio da Bag, além de `p5` e `p6` (Meu Set).
+- Lista de modos em documento separado. A lista jogável está em `data/modes.json`; Mundo Aberto não está nesse JSON.
+
+Nada disso precisa ser inventado nesta preparação. Na unificação, só entra arquivo de referência se o dono mandar o print. O mapa continua no caminho `docs/`.
 
 ---
 
@@ -567,7 +640,8 @@ Os `.png.import` ao lado de cada print também estão no repositório.
 5. **Duas seleções de classe.** Herói (`character_equipment.gd`, JSON com Monk) e Habilidades (`skills_v99.gd` com Monk; manager sem Monk). Resolução: um componente, uma lista de classes.
 6. **Gemas da Oficina vs Gemas da Forja.** #57 funde e mostra estoque. Forja encaixa e abre soquete. PR #20 traz `GemaManager` com graus 1–5. Resolução: uma API de fusão e uma de encaixe; não ativar as duas tabelas.
 7. **`Lobby.tscn`.** Só o #57 adicionou o nó do roteador. Branches futuras que editem a mesma cena conflitam. Resolução: o roteador fica; as outras frentes só registram painéis nele.
-8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. A branch `cursor/ui-mochila`, quando existir, provavelmente mexe nos mesmos arquivos.
+8. **PR #17** já conflita com a base em `BagUI.gd` e `ForgePanel.gd`. A branch `cursor/ui-mochila` (PR #58) existe; o diff dela ainda não foi cruzado com esses dois arquivos.
+9. **UID do Godot.** Ver o bloco de UID no plano. Na varredura de 21:49 UTC, nenhum `uid://` novo das 7 branches apontava para dois caminhos diferentes. O risco aparece ao mover arquivo, ao repetir `.uid` e ao cache `.godot/` versionado.
 
 ---
 
@@ -591,12 +665,137 @@ Ordem segura, passo a passo:
 10. **Loja (#60).** LOJA abre a Loja com Mercado / Oficina / Loteria / Moedas. A aba Oficina dispara o painel da Oficina do #57. Desfazer o atalho do #57 que faz LOJA pular a Loja.
 11. **Modos.** Manter Em breve onde não há cena. Não inventar cena de Titã, Arena, Torre, Ascensão ou Mundo Aberto no merge de UI.
 12. **PRs laterais #17 e #20.** Fora da fila das 7 frentes. #17 só depois de rebase na base atual. #20 só depois de decidir se a regra de gema é a do mapa (3 graus) ou a do PR (5 graus).
-13. **Validação final.**
-    - Parse headless dos scripts tocados.
-    - `validate_oficina_heroi.gd` com 0 fail, e o teste passa a clicar no botão, não só chamar o roteador.
-    - Cada botão do Lobby abre o painel certo: JOGAR → Modos, HERÓI → Herói, ITENS → Mochila, LOJA → Loja/Oficina conforme a rota escolhida, FORJA → Forja.
-    - Voltar e ESC fecham e o Lobby permanece.
-    - Um painel por vez; reabrir não duplica.
-    - Fundo com o alpha único escolhido, inclusive no Herói.
+13. **UID, em cada merge e depois de cada mudança de pasta.**
+    - Risco: `uid://` dentro de `.tscn` / `.tres`; arquivo `.uid` ao lado de cada `.gd`; `ext_resource` com uid de outro arquivo; dois arquivos com o mesmo uid; cache `.godot/` velho escondendo `class_name` novo. A base versiona `.godot/` (há `.godot/editor/` e `.godot/.gdignore` no tree).
+    - Varredura de 21:49 UTC: 0 colisões de caminho entre os uid novos das 7 branches. Os `.tscn` novos do #57, #62 e #64 lidos não trazem `uid=` no cabeçalho; o Godot atribui no import.
+    - Resolver: não copiar `.uid` de um script para outro. Ao mover, levar o `.uid` junto e atualizar o `path=` do `ext_resource`. Se o uid quebrar, apagar o `.uid` do arquivo movido e rodar o import headless para o Godot gerar outro. Não commitar um `.godot/` gerado numa máquina e usado noutra sem reimportar.
+    - Checagem:
 
-Não mesclar `main` no meio desta fila. O PR #16 continua sendo a integração da base, separado da unificação dos painéis.
+```bash
+python3 - <<'PY'
+import pathlib, collections, re
+uids=collections.defaultdict(list)
+for p in pathlib.Path('.').rglob('*'):
+    if '.godot' in p.parts or '.git' in p.parts:
+        continue
+    if p.suffix == '.uid':
+        u=p.read_text().strip()
+        if u:
+            uids[u].append(str(p))
+    elif p.suffix in {'.tscn', '.tres'}:
+        text=p.read_text(errors='ignore')
+        for u in re.findall(r'uid="(uid://[^"]+)"', text):
+            uids[u].append(str(p))
+for u, paths in sorted(uids.items()):
+    if len(paths) > 1:
+        print(u, paths)
+PY
+```
+
+    Saída vazia = nenhum uid repetido. Qualquer linha é conflito e precisa ser resolvida antes do merge seguinte.
+14. **Validação final.** Seguir a seção F. Não mesclar `main` no meio desta fila. O PR #16 continua sendo a integração da base, separado da unificação dos painéis.
+
+---
+
+## E) Estrutura de pastas proposta para o projeto unificado
+
+Proposta. Nada foi movido nesta branch.
+
+```text
+scenes/lobby/Lobby.tscn
+scenes/ui/oficina/          Oficina de compra (Pedras/Gemas/Materiais)
+scenes/ui/loja/             Loja: Mercado, atalho Oficina, Loteria, Moedas
+scenes/ui/heroi/            ficha, slots, seletor
+scenes/ui/forja/            painel novo; scenes/forge/Forge.tscn fica até a troca
+scenes/ui/mochila/
+scenes/ui/habilidades/
+scenes/ui/modos/
+scripts/ui/<mesmo nome do painel>/
+scripts/ui/shared/          tema, slot de item, seletor de classe, roteador do Lobby
+themes/painel_overlay.tres  tema único, alpha 0.70
+tools/ui/validate/          validates, fora de scenes/ui
+tools/ui/capture/           captures, fora de scenes/ui
+docs/Ultimo-Refugio_Mapa-Completo-Sistemas.md
+docs/referencias/           prints p1–p8
+```
+
+Componentes compartilhados: um slot de item (`scripts/ui/shared/item_slot.gd`), um seletor de classe (`scripts/ui/shared/class_select.gd`), um tema (`PainelTema` + `themes/painel_overlay.tres`), um roteador (`LobbyPainelRouter`).
+
+O que mover de cada branch, depois do merge:
+
+| Branch | Hoje | Destino proposto |
+|---|---|---|
+| #57 | `scenes/ui/Oficina.tscn`, `Heroi.tscn`, `scripts/ui/Oficina*.gd`, `HeroiPanel.gd`, `PainelTema.gd`, `LobbyPainelRouter.gd`, `themes/painel_overlay.tres` | Oficina em `scenes/ui/oficina/` e `scripts/ui/oficina/`. Tema e roteador em `scripts/ui/shared/`. `Heroi.tscn` sai se o painel do #64 assumir. Validates e capture para `tools/ui/` |
+| #64 | `scenes/ui/hero/`, `scripts/ui/Hero*.gd`, `scenes/ui/HeroPanel.tscn` | `scenes/ui/heroi/` e `scripts/ui/heroi/`. `HeroClassSelect` vira o seletor compartilhado |
+| #60 | `scenes/ui/loja/`, `scripts/ui/loja/`, `themes/loja_mercado_theme.tres` | manter a pasta; tema próprio sai e passa a usar `painel_overlay.tres`. Capture/validate para `tools/ui/` |
+| #62 | `scenes/ui/forja/`, `scripts/ui/forja/`, `themes/forja_panel_theme.tres` | manter a pasta nova. Não apagar `ui/forja/` nem `scenes/forge/`. Tema próprio sai. `ForjaSlot` pode ficar se o slot compartilhado não cobrir insumo |
+| #58 | `scenes/ui/mochila/`, `scripts/ui/mochila/`, `themes/mochila_theme.tres` | manter a pasta; `MochilaSlot` cede ao slot compartilhado; tema próprio sai |
+| #61 | `scenes/ui/habilidades/`, `scripts/ui/habilidades/`, `themes/habilidades_panel.tres` | manter a pasta; `HabilidadesClassSelector` cede ao seletor compartilhado; tema próprio sai |
+| #59 | `scenes/ui/modos/`, `scripts/ui/modos/`, `themes/modos_jogo_theme.tres` | manter a pasta; tema próprio sai. O painel antigo `ui/modos/` da base só sai depois da troca |
+
+Cada movimento leva o `.uid` e corrige o `path=` das cenas. Validates que hoje estão em `scenes/ui/` na base (`validate_lobby_completo.gd` e os outros da lista da seção F) podem ficar onde estão até uma limpeza própria; os validates novos das 7 branches é que saem de `scenes/ui`.
+
+---
+
+## F) Checklist de validação pós-merge (Godot headless)
+
+Rodar na branch de unificação, depois de cada merge. `godot` nesta máquina é 4.8.
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --check-only --quit
+```
+
+Parse dos scripts do painel que acabou de entrar, um comando por arquivo:
+
+```bash
+godot --headless --path . --check-only --script res://scripts/ui/LobbyPainelRouter.gd
+godot --headless --path . --check-only --script res://scripts/ui/OficinaPanel.gd
+godot --headless --path . --check-only --script res://scripts/ui/HeroiPanel.gd
+godot --headless --path . --check-only --script res://scripts/ui/PainelTema.gd
+godot --headless --path . --check-only --script res://scripts/ui/HeroPanel.gd
+godot --headless --path . --check-only --script res://scripts/ui/loja/loja_mercado_panel.gd
+godot --headless --path . --check-only --script res://scripts/ui/forja/forja_panel.gd
+godot --headless --path . --check-only --script res://scripts/ui/forja/forja_slot.gd
+godot --headless --path . --check-only --script res://scripts/ui/mochila/mochila_panel.gd
+godot --headless --path . --check-only --script res://scripts/ui/habilidades/habilidades_panel.gd
+godot --headless --path . --check-only --script res://scripts/ui/modos/modos_jogo_panel.gd
+```
+
+Validates que já existem. Os da base:
+
+```bash
+godot --headless --path . -s res://scenes/lobby/validate_lobby_tabs.gd
+godot --headless --path . -s res://scenes/ui/validate_lobby_completo.gd
+godot --headless --path . -s res://scenes/ui/validate_bag_forge_open.gd
+godot --headless --path . -s res://scenes/ui/validate_skills_missions.gd
+godot --headless --path . -s res://scenes/ui/validate_referencia_transparencia.gd
+```
+
+Os das frentes, no caminho atual (antes da mudança para `tools/ui/`):
+
+```bash
+godot --headless --path . -s res://scenes/ui/validate_oficina_heroi.gd
+godot --headless --path . -s res://scenes/ui/validate_hero_panel.gd
+godot --headless --path . -s res://scenes/ui/validate_loja_mercado.gd
+godot --headless --path . -s res://scenes/ui/forja/validate_forja_panel.gd
+godot --headless --path . -s res://scenes/ui/mochila/validate_mochila_panel.gd
+godot --headless --path . -s res://scenes/ui/habilidades/validate_habilidades_panel.gd
+godot --headless --path . -s res://scenes/ui/modos/validate_modos_jogo.gd
+```
+
+O validate do #57 precisa passar a clicar no botão. Hoje ele chama o roteador.
+
+Aceite no Lobby, depois da religação:
+
+- JOGAR abre Modos.
+- HERÓI abre o painel Herói, um só.
+- ITENS abre a Mochila.
+- LOJA abre a Loja, não a Oficina direto.
+- A aba Oficina da Loja abre a Oficina.
+- FORJA abre a Forja. Enquanto a troca não acontecer, o altar antigo ainda pode ser o destino; registrar qual dos dois abriu.
+- Fechar e ESC fecham o painel e o Lobby continua.
+- Abrir de novo não duplica o painel.
+- O fundo do painel fica no alpha único (0.70, se esse for o escolhido), inclusive no Herói.
+- O log do import e dos validates não mostra `Failed loading resource`, `Unable to open file` nem `Parse Error` dos scripts novos. Avisos antigos de `QuantityPanel`, `MissoesManager` e `HabilidadesManager` já apareceram nas worktrees limpas; separar esses do que o merge novo introduzir.
+- O grep de UID da seção D não imprime colisão.

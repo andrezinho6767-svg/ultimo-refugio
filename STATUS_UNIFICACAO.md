@@ -13,7 +13,7 @@ Documento de preparação. Não altera código, cenas, temas, `scripts/systems/`
 Estado geral: preparação. As 7 frentes de UI estão publicadas; o Lobby jogável ainda usa as telas antigas, salvo LOJA e HERÓI do #57.
 Mapa, seções 1–12: **1 verde, 31 amarelos, 9 vermelhos**. O único verde de conjunto é o nível de conta (1.4).
 PRs com merge limpo agora: #16, #57, #58, #59, #60, #61, #62, #64 e #20. O #17 está sujo. Nenhum painel novo, fora o #57, está ligado ao Lobby.
-Validadores isolados reexecutados: #58 com 45 pass e 0 fail; #59 com 44 OK e 0 fail. O #57 deu 57 pass e 1 fail. O #62 não repetiu 88/0.
+Validadores isolados reexecutados: #58 com 45/0, #59 com 44 OK e 0 fail, #61 com 40/0. O #57 deu 57 pass e 1 fail. O #62 não repetiu 88/0.
 Riscos principais: `CHANGELOG_UI.md` em conflito add/add, LOJA do #57 contra a Loja do #60, binder repondo alpha 0.30, e duas regras de gema se o #20 entrar.
 Referências reais: `docs/referencias/p1` a `p8`, presentes nas 9 refs conferidas. `docs/referencias/ui_prints/` não existe.
 Próximo passo: branch de unificação a partir de `32fe830`, merge do #57, correção do alpha do Herói, depois a ordem da lista priorizada.
@@ -75,7 +75,7 @@ Estado dos PRs abertos em 22:01 UTC. Merge limpo não significa pronto para o Lo
 | 6 | #60 | `cursor/ui-loja` @ `427eef2` | Merge limpo. Precisa entrar antes de religar LOJA, porque o #57 hoje faz LOJA abrir a Oficina. |
 | 7 | #62 | `cursor/ui-forja` @ `b2e67f2` | Merge limpo. Painel isolado. A Forja antiga continua até a troca. O validador não repetiu 88/0 em árvore limpa. |
 | 8 | #58 | `cursor/ui-mochila` @ `85ef2c2` | Merge limpo. Validador isolado 45/0. ITENS ainda abre `Bag.tscn`. |
-| 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Diff completo ainda não revisado neste status. |
+| 9 | #61 | `cursor/ui-habilidades` @ `438bad8` | Merge limpo. Painel isolado. Validador 40 pass e 0 fail. Não liga o Lobby. |
 | 10 | #59 | `cursor/ui-modos-jogo` @ `8e079ff` | Merge limpo. Validador isolado 44 OK e 0 fail. JOGAR ainda abre `ui/modos/`. |
 
 Depois dessa fila: religar Lobby, unificar tema em 0.70, validar, e só então colorir o mapa.
@@ -112,7 +112,7 @@ Soma das 41 linhas do mapa: **365 h**, estimativa.
 
 ## A) Status por branch
 
-Fetch em 2027-01-01 22:01 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #58, o #59 e o #62. Loja (#60) foi lida no PR e no changelog. Herói (#64) e Habilidades (#61) ainda esperam a leitura completa do diff.
+Fetch em 2027-01-01 22:01 UTC. As 7 branches existem e os SHAs não mudaram. A revisão de diff cobre o #57, o #58, o #59, o #61 e o #62. Loja (#60) foi lida no PR e no changelog. O Herói (#64) teve o diff de arquivos lido; o validador dessa branch não foi reexecutado nesta rodada.
 
 | # | Branch | Remoto | Último commit inspecionado | PR |
 |---|---|---|---|---|
@@ -240,7 +240,7 @@ Revisão de diff completa ainda não feita nesta rodada, exceto o ponto de confl
 | `cursor/ui-mochila` | `ui/bag/bag_overlay_factory.gd` abre `scenes/ui/Bag.tscn`. `BagUI.gd` tem grade, filtros, equipar, vender, usar. | Ver a seção própria do #58 abaixo. O painel novo não substitui `Bag.tscn` nesta branch. PR #17 continua aberto e em conflito com a base. |
 | `cursor/ui-forja` | Ver seção própria acima. A Forja antiga continua na base e na branch. | Painel novo é visual e isolado. |
 | `cursor/ui-loja` | Aba `loja` de `lobby_tabs.gd` monta texto e abre `scenes/ui/Shop.tscn`. | PR #60: abas Mercado, Oficina, Loteria e Moedas. A aba Oficina só emite `open_workshop_requested`. Não liga o Lobby. Conflito de produto com o #57, que faz LOJA abrir a Oficina direto. |
-| `cursor/ui-habilidades` | `ui/skills/skills_panel.gd` lista 4 slots, níveis 0–3, seleção incluindo Monge em `skills_v99.gd`. `SkillSystem.upgrade` delega a `HabilidadesManager.upar`. | `HabilidadesManager.CLASSES` tem só 5 classes (sem `monk`). Na worktree limpa do #57 o script `HabilidadesManager.gd` falhou ao compilar. A branch `cursor/ui-habilidades` e o PR #61 existem; o diff ainda não foi revisado nesta rodada. |
+| `cursor/ui-habilidades` | `ui/skills/skills_panel.gd` lista 4 slots, níveis 0–3, seleção incluindo Monge em `skills_v99.gd`. `SkillSystem.upgrade` delega a `HabilidadesManager.upar`. | Ver a seção própria do #61 abaixo. O painel novo não substitui `ui/skills/`. |
 
 ### 3. `cursor/ui-modos-jogo` — PR #59, estrutura isolada, sem Lobby
 
@@ -256,6 +256,20 @@ Commit `8e079ff63f1dee89b6e3445382b0a43e1ef8d1f4`. Diff contra a base: 18 arquiv
 
 O painel antigo da base continua sendo o que JOGAR abre.
 
+### 6. `cursor/ui-habilidades` — PR #61, estrutura isolada, sem Lobby
+
+Commit `438bad877f70e8e16bf7099ecac82bd0fea12299`. Diff contra a base: 24 arquivos, +1434 / −0. Só arquivos novos: `CHANGELOG_UI.md`, `scenes/ui/habilidades/`, `scripts/ui/habilidades/`, `themes/habilidades_panel.tres`. Não altera Lobby, `ui/skills/`, systems, data nem `project.godot`.
+
+- Seis classes no mock, inclusive Monge. O changelog descreve 4 slots ativos + 1 passiva; o mapa lista 3 ativas + 1 passiva.
+- Upar emite `skill_upgrade_requested` e não chama `HabilidadesManager.upar`.
+- Tema `themes/habilidades_panel.tres` com alpha 0.7.
+- Validate e capture em `scenes/ui/habilidades/`.
+- Reexecução em worktree limpa do commit `438bad8`: parse do painel exit 0; `validate_habilidades_panel.gd` deu **40 pass, 0 fail**. O teste não abre o Lobby.
+
+### 2. `cursor/ui-painel-heroi` — PR #64, empilhado no #57
+
+Diff contra o #57: 27 arquivos, +1585. Arquivos novos em `scenes/ui/hero/`, `scripts/ui/HeroPanel.gd` e fábrica própria. Não altera `Lobby.tscn` nem o roteador. O botão HERÓI continua abrindo `Heroi.tscn` / `CharacterEquipment`. O changelog cita `p4_heroi_personagem.png` e registra que `docs/referencias/ui_prints/05_heroi_personagem.png` não existe. O validador `validate_hero_panel.gd` não foi reexecutado nesta rodada.
+
 ---
 
 ## Revisão de PRs
@@ -270,10 +284,10 @@ PRs abertos em 2027-01-01 22:01 UTC (11):
 | [#58](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/58) | integração | `cursor/ui-mochila` | Mochila isolada; diff revisado nesta rodada |
 | [#59](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/59) | integração | `cursor/ui-modos-jogo` | Modos isolados; diff revisado; validador 44 OK e 0 fail |
 | [#60](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/60) | integração | `cursor/ui-loja` | Loja; aba Oficina é atalho |
-| [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) | integração | `cursor/ui-habilidades` | Habilidades; diff ainda não revisado nesta rodada |
+| [#61](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/61) | integração | `cursor/ui-habilidades` | Habilidades isoladas; validador 40 pass e 0 fail |
 | [#62](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/62) | integração | `cursor/ui-forja` | Forja visual isolada |
 | [#63](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/63) | integração | `cursor/ui-status-unificacao` | este documento |
-| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói, empilhado no #57; diff completo ainda não revisado |
+| [#64](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/64) | `cursor/ui-paineis-funcionais` | `cursor/ui-painel-heroi` | Herói empilhado no #57; arquivos lidos; validador não reexecutado |
 | [#16](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/16) | `main` | integração | base da unificação |
 | [#17](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/17) | integração (SHA antigo `d6567e3`) | `cursor/fix-mochila-icones-37cc` | conflito com a base atual |
 | [#20](https://github.com/andrezinho6767-svg/ultimo-refugio/pull/20) | integração (SHA antigo `d6567e3`) | `cursor/sistema-gemas-v99-8544` | lógica de gemas |
@@ -384,7 +398,7 @@ Lógica 🟡: `data/classes.json` tem as 6 classes e os multiplicadores do mapa,
 
 #### 1.2 Habilidades (HAB + TIPOS + PASSIVA) — 🟡
 
-Lógica 🟡: `data/habilidades.json` e `HabilidadesManager` têm 4 slots, níveis 0–3 e pontos `nível+2−soma`, com teste `tests/test_habilidades_v99.gd`. Monk está no JSON (`classes_ativas`) e fora de `CLASSES` do manager. Na worktree limpa o manager não compilou. UI 🟡: `ui/skills/skills_panel.gd` mostra os 4 slots; `SkillSystem.upgrade` chama `HabilidadesManager.upar`. A branch `cursor/ui-habilidades` existe (PR #61); o diff ainda não foi revisado nesta rodada.
+Lógica 🟡: `data/habilidades.json` e `HabilidadesManager` têm 4 slots, níveis 0–3 e pontos `nível+2−soma`, com teste `tests/test_habilidades_v99.gd`. Monk está no JSON (`classes_ativas`) e fora de `CLASSES` do manager. Na worktree limpa o manager não compilou. UI 🟡: `ui/skills/skills_panel.gd` mostra os 4 slots; `SkillSystem.upgrade` chama `HabilidadesManager.upar`. O PR #61 acrescenta um painel isolado; o validador deu 40 pass e 0 fail. O painel antigo `ui/skills/` continua no Lobby.
 
 #### 1.3 Metamorfose — 🟡
 

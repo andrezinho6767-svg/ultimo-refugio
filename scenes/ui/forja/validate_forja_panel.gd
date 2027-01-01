@@ -37,7 +37,8 @@ func _run() -> void:
 	check(ResourceLoader.exists(SLOT_SCENE), "Cena ForjaSlot existe")
 	check(ResourceLoader.exists(THEME_PATH), "Tema próprio da Forja existe")
 	check(absf(ThemeKit.PANEL_ALPHA - 0.70) < 0.001, "Alpha do painel 0.70")
-	check(Catalog.section_ids().size() == 5, "Cinco seções no catálogo")
+	check(Catalog.section_ids().size() == 7, "Sete seções no catálogo")
+	check(Catalog.SECOES_ESPIRITUAL.size() == 3, "Roda espiritual tem Compose, Evolução e Refino")
 
 	var packed := load(PANEL_SCENE) as PackedScene
 	check(packed != null, "ForjaPanel.tscn carrega")

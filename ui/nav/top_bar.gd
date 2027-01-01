@@ -1,15 +1,11 @@
 extends PanelContainer
-## Barra superior do Lobby: logo, abas, moedas, nível e configurações.
+## Barra superior do Lobby: logo, moedas, nível e configurações. Sem abas de navegação.
 
-signal aba_pedida(tab_id: String)
-signal modos_pedidos
 signal config_pedida
 
 const ThemeKit := preload("res://ui/theme/panel_theme.gd")
 const Nav := preload("res://ui/nav/nav_catalog.gd")
 
-var _ativa: String = "jogar"
-var _botoes: Dictionary = {}
 var _ouro: Label
 var _cristais: Label
 var _jade: Label
@@ -27,12 +23,6 @@ func _ready() -> void:
 func setup(host: Node) -> void:
 	_host = host
 	atualizar()
-
-
-func marcar(tab_id: String) -> void:
-	_ativa = tab_id
-	for id in _botoes.keys():
-		ThemeKit.style_button(_botoes[id] as Button, str(id) == tab_id)
 
 
 func atualizar() -> void:
@@ -70,21 +60,10 @@ func _montar() -> void:
 	logo.add_theme_color_override("font_color", ThemeKit.GOLD_BRIGHT)
 	linha.add_child(logo)
 
-	var abas := HBoxContainer.new()
-	abas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	abas.alignment = BoxContainer.ALIGNMENT_CENTER
-	abas.add_theme_constant_override("separation", 4)
-	linha.add_child(abas)
-	for spec in Nav.TOP_TABS:
-		var id := str(spec["id"])
-		var b := Button.new()
-		b.name = "NavTab_" + id
-		b.text = str(spec["label"])
-		b.custom_minimum_size = Vector2(84, 32)
-		ThemeKit.style_button(b, id == _ativa)
-		b.pressed.connect(func() -> void: _clicar(id))
-		abas.add_child(b)
-		_botoes[id] = b
+	var espaco := Control.new()
+	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(espaco)
 
 	_ouro = _moeda(linha, "ouro", "NavOuro")
 	_cristais = _moeda(linha, "cristais", "NavCristais")
@@ -124,11 +103,3 @@ func _moeda(linha: HBoxContainer, icone: String, nome: String) -> Label:
 	lbl.add_theme_color_override("font_color", ThemeKit.TEXT)
 	box.add_child(lbl)
 	return lbl
-
-
-func _clicar(id: String) -> void:
-	marcar(id)
-	if id == "jogar":
-		modos_pedidos.emit()
-		return
-	aba_pedida.emit(id)

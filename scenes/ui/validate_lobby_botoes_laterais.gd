@@ -8,7 +8,7 @@ var fails := 0
 
 const LATERAIS := [
 	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "cronicas", "missoes", "ranking", "contas",
+	"trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas",
 ]
 
 const ABRE := {
@@ -19,6 +19,7 @@ const ABRE := {
 	"habilidades": "HabilidadesPanelNovo",
 	"ferreiro": "ForjaPanel",
 	"forja_espiritual": "ForjaPanel",
+	"acampamento": "ModosJogoPanel",
 }
 
 
@@ -45,6 +46,12 @@ func _run() -> void:
 	check(Icones.textura("dragao", 0) != null, "Ícone da Gema do Dragão I resolve")
 	check(Icones.textura("perola") != null, "Ícone da Pérola resolve")
 	check(Icones.textura("pedra_encaixada") != null, "Ícone da Pedra Encaixada resolve")
+	check(Icones.textura("frag_menor") != null, "Fragmento Menor usa frit0")
+	check(Icones.textura("frag_medio") != null, "Fragmento Médio usa frit1")
+	check(Icones.textura("frag_maior") != null, "Fragmento Maior usa frit2")
+	check(Icones.caminho("frag_menor").ends_with("frit0.webp"), "Fragmento Menor aponta para frit0")
+	check(Icones.textura("pocao_vida") != null, "Poção de Vida tem ícone variante")
+	check(Icones.textura("dragao", 4) != null, "Gema grau 4 usa variante da família")
 	for tab_id in LATERAIS:
 		check(Icones.icone_botao_lobby(tab_id) != null, "Ícone do medalhão %s resolve" % tab_id)
 
@@ -55,7 +62,13 @@ func _run() -> void:
 	await _wait(28)
 	var lobby := current_scene
 	check(lobby != null and lobby.get_node_or_null("LobbyTabs") != null, "LobbyTabs original presente")
-	check(lobby.find_child("NavTopBar", true, false) != null, "HUD original presente")
+	check(lobby.find_child("NavTopBar", true, false) != null, "Faixa de recursos do topo presente")
+	check(lobby.find_child("NavTab_jogar", true, false) == null, "Abas de navegação do topo removidas")
+	check(lobby.find_child("NavAbrirModos", true, false) == null, "Submenu Modos removido")
+	check(lobby.find_child("NavBottomHud", true, false) == null, "Barra inferior removida")
+	check(lobby.find_child("NavLutar", true, false) == null, "Botão Lutar removido")
+	check(lobby.find_child("NavOuro", true, false) != null, "Contador de ouro permanece")
+	check(lobby.find_child("NavConfig", true, false) != null, "Botão de configurações permanece")
 	check(lobby.find_child("LobbyPainelRouter", true, false) != null, "Roteador presente")
 	check(lobby.find_child("MenuLateralNovo", true, false) == null, "Nenhum menu lateral novo")
 
@@ -64,6 +77,8 @@ func _run() -> void:
 		check(btn != null, "Medalhão Tab_%s existe" % tab_id)
 		var icone := btn.find_child("IconeLobby", true, false) as TextureRect if btn != null else null
 		check(icone != null and icone.texture != null, "Medalhão %s recebeu ícone" % tab_id)
+		check(btn != null and btn.size.x >= 112.0 * 1.14, "Medalhão %s ficou maior" % tab_id)
+		check(btn != null and btn.get_node_or_null("MedalhaARFx") != null, "Medalhão %s usa MedalhaAR" % tab_id)
 
 	var router := lobby.get_node_or_null("LobbyPainelRouter")
 	for tab_id in ABRE.keys():
@@ -77,7 +92,10 @@ func _run() -> void:
 		check(lobby.get_node_or_null("Hero") != null, "Altar visível com %s aberto" % tab_id)
 		check(lobby.find_child("Tab_jogar", true, false) != null, "Medalhões continuam com %s aberto" % tab_id)
 		if str(tab_id) == "forja_espiritual" and painel != null and painel.has_method("get_section"):
-			check(str(painel.call("get_section")) == "refino", "Forja Espiritual abre no Refino")
+			check(str(painel.call("get_section")) == "compose", "Forja Espiritual abre na roda Compose")
+			check(painel.find_child("RodaEspiritual", true, false) != null, "Forja Espiritual mostra a roda")
+			check(painel.find_child("Roda_evolucao", true, false) != null, "Roda tem Evolução")
+			check(painel.find_child("Roda_refino", true, false) != null, "Roda tem Refino")
 		if str(tab_id) == "ferreiro" and painel != null and painel.has_method("get_section"):
 			check(str(painel.call("get_section")) == "aprimorar", "Ferreiro abre no Aprimorar")
 		if router != null:
@@ -85,17 +103,17 @@ func _run() -> void:
 		await _wait(4)
 		check(lobby.find_child(painel_nome, true, false) == null, "Fechar %s devolve o altar" % tab_id)
 
-	var itens_btn := lobby.find_child("NavTab_itens", true, false) as Button
-	check(itens_btn != null, "Botão ITENS da barra original existe")
+	var itens_btn := lobby.find_child("Tab_set", true, false) as Button
+	check(itens_btn != null, "Medalhão Set existe para a tela de itens")
 	if itens_btn != null:
 		itens_btn.pressed.emit()
 	await _wait(10)
 	var tela_itens := lobby.find_child("MochilaPanel", true, false)
-	check(tela_itens != null, "ITENS abre a tela de itens")
+	check(tela_itens != null, "Set abre a tela de itens")
 	check(tela_itens != null and tela_itens.find_child("AbaItens_meu_set", true, false) != null, "Tela de itens tem Meu Set")
 	check(tela_itens != null and tela_itens.find_child("AbaItens_bag", true, false) != null, "Tela de itens tem Bag")
 	if tela_itens != null and tela_itens.has_method("aba_itens"):
-		check(str(tela_itens.call("aba_itens")) == "meu_set", "ITENS abre em Meu Set")
+		check(str(tela_itens.call("aba_itens")) == "meu_set", "Set abre em Meu Set")
 	if router != null:
 		router.call("close_panel")
 	await _wait(4)
@@ -106,6 +124,29 @@ func _run() -> void:
 	await _wait(10)
 	var bag := lobby.find_child("MochilaPanel", true, false)
 	check(bag != null and bag.has_method("aba_itens") and str(bag.call("aba_itens")) == "bag", "Mochila abre a Bag")
+	if router != null:
+		router.call("close_panel")
+	await _wait(4)
+
+	var habilidades := lobby.find_child("Tab_habilidades", true, false) as Control
+	var caption := habilidades.get_node_or_null("Caption") as Label if habilidades != null else null
+	check(caption != null, "Rótulo Habilidades existe")
+	if caption != null and lobby.get_viewport() != null:
+		var limite := lobby.get_viewport().get_visible_rect().size.y
+		check(caption.global_position.y + caption.size.y <= limite + 1.0, "Rótulo Habilidades cabe na tela")
+		check(habilidades.position.y + habilidades.size.y <= limite + 1.0, "Medalhão Habilidades cabe na tela")
+
+	var heroi_btn := lobby.find_child("Tab_heroi", true, false) as Button
+	if heroi_btn != null:
+		heroi_btn.pressed.emit()
+	await _wait(10)
+	var heroi := lobby.find_child("HeroPanel", true, false)
+	var nivel := heroi.find_child("StatValue_nivel", true, false) as Label if heroi != null else null
+	var vida := heroi.find_child("StatValue_vida", true, false) as Label if heroi != null else null
+	var mana := heroi.find_child("StatValue_mana", true, false) as Label if heroi != null else null
+	check(nivel != null and nivel.text != "", "Ficha do Herói mostra o nível")
+	check(vida != null and vida.text.contains("/"), "Ficha do Herói mostra a vida")
+	check(mana != null and mana.text.contains("/"), "Ficha do Herói mostra a mana")
 	if router != null:
 		router.call("close_panel")
 	await _wait(4)

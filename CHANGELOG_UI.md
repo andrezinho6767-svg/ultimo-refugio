@@ -20,11 +20,35 @@ Cada medalhão lateral recebeu um ícone de `assets/icons/` / `ui/icons/`, sem m
 | `Tab_mochila` Mochila | esquerda | `r/materiais` | Mochila (`mochila_factory`) |
 | `Tab_habilidades` Habilidades | esquerda | `i/tomo-x-3` | Habilidades (`habilidades_factory`) |
 | `Tab_ferreiro` Ferreiro | direita | `r/aprimorar` | Forja normal, seção Aprimorar |
-| `Tab_forja_espiritual` Forja Espiritual | direita | `r/modo_espiritual` | Mesmo painel Forja, seção Refino |
+| `Tab_forja_espiritual` Forja Espiritual | direita | `r/modo_espiritual` | Roda Compose / Evolução / Refino |
 | `Tab_loteria`, `Tab_set`, `Tab_moedas` | esquerda | `r/caixa`, `i/reliquia-x-3`, `r/ouro` | Fluxo original do altar |
 | `Tab_trajes`, `Tab_cronicas`, `Tab_missoes`, `Tab_ranking`, `Tab_contas` | direita | `i/armadura-x-n2`, `i/tomo-x-1`, `r/pontos`, `r/pb`, `r/login` | Fluxo original do altar |
 
-Decisão da Forja, pelo mapa: Ferreiro é a Forja normal (Aprimorar, Gemas, Bênção, Qualidade). Forja Espiritual é Compose, Evolução e Refino. O painel do #62 tem Refino e ainda não tem Compose nem Evolução, então o medalhão espiritual abre esse painel na seção Refino.
+Decisão da Forja, pelo mapa: Ferreiro é a Forja normal (Aprimorar, Gemas, Bênção, Qualidade). Forja Espiritual abre a roda Compose, Evolução e Refino, como em `docs/referencias/p7_forja_espiritual.png`. Compose e Evolução são estrutura visual e emitem sinais placeholder.
+
+Fragmentos Menor, Médio e Maior usam `frit0`, `frit1` e `frit2`. Consumíveis e gemas de grau 3+ não têm arte própria: o catálogo aplica tint e marca de grau sobre o ícone da mesma família. O rótulo Habilidades sobe dentro do medalhão quando a barra inferior o cobriria, sem mover o lobby.
+
+## Barras removidas e medalhões
+
+A barra superior de navegação e o submenu Modos saíram. Permanecem título, moedas, nível e configurações. A barra inferior também saiu: retrato, nível, vida, mana, XP, Lutar, Forjar, Acampamento e slots 1–4. Os slots do lobby só mostravam um aviso; o combate continua com `SkillBar` próprio.
+
+Nível, vida, mana e XP passaram para a ficha de combate do painel Herói, lidos do save e do `HabilidadesManager`.
+
+Destinos das barras e medalhões:
+- JOGAR, Modos e Lutar: medalhão Jogar
+- HERÓI: medalhão Herói
+- ITENS / Meu Set: medalhão Set, adaptado
+- LOJA: medalhão Loja
+- FORJA e Forjar: medalhão Ferreiro
+- JORNADA: medalhão Missões, já existente
+- PRÊMIOS: medalhão Loteria, já existente
+- Acampamento: medalhão novo `Tab_acampamento`, que abre os modos
+
+Os medalhões ficaram cerca de 20% maiores, com hover, foco, pulso de clique e flutuação leve em `scripts/ui/MedalhaAR.gd`.
+
+## Pendências que esta entrega fecha
+
+## Correção do Lobby Altar
 
 Os controles originais da barra e do HUD (`NavTab_*`, `NavLutar`, `NavForjar`, `NavAbrirModos`) abrem o mesmo painel do medalhão correspondente. A Oficina continua acessível pela aba Oficina da Loja.
 

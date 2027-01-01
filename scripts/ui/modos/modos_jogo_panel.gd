@@ -13,6 +13,9 @@ const ThemeKit := preload("res://scripts/ui/modos/modos_jogo_theme.gd")
 
 var _status: Label
 var _lista: VBoxContainer
+var _detalhe_nome: Label
+var _detalhe_texto: Label
+var _detalhe_icone: TextureRect
 var _buttons: Dictionary = {}
 var _host: Node = null
 var _colunas: int = 2
@@ -95,11 +98,19 @@ func _montar() -> void:
 	raiz.add_child(_cabecalho())
 	raiz.add_child(_subtitulo())
 
+	var corpo := HBoxContainer.new()
+	corpo.name = "ModosJogoCorpo"
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_theme_constant_override("separation", 12)
+	raiz.add_child(corpo)
+
 	var scroll := ScrollContainer.new()
 	scroll.name = "ModosJogoScroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_stretch_ratio = 1.15
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	raiz.add_child(scroll)
+	corpo.add_child(scroll)
 
 	_lista = VBoxContainer.new()
 	_lista.name = "ModosJogoGrade"
@@ -107,6 +118,7 @@ func _montar() -> void:
 	_lista.add_theme_constant_override("separation", 8)
 	scroll.add_child(_lista)
 	_preencher_cartoes()
+	corpo.add_child(_painel_cenario())
 
 	_status = Label.new()
 	_status.name = "ModosJogoStatus"
@@ -252,6 +264,45 @@ func _on_mode_pressed(mode_id: String) -> void:
 		return
 	mode_selected.emit(mode_id)
 	_mostrar_status("%s: Em breve" % str(modo.get("nome", mode_id)))
+	_atualizar_cenario(modo)
+
+
+func _painel_cenario() -> Control:
+	var box := PanelContainer.new()
+	box.name = "ModosJogoCenario"
+	box.custom_minimum_size = Vector2(280, 0)
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ThemeKit.style_card(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	box.add_child(col)
+	_detalhe_icone = TextureRect.new()
+	_detalhe_icone.name = "CenarioIcone"
+	_detalhe_icone.custom_minimum_size = Vector2(0, 120)
+	_detalhe_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detalhe_icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	col.add_child(_detalhe_icone)
+	_detalhe_nome = Label.new()
+	_detalhe_nome.name = "CenarioNome"
+	_detalhe_nome.text = "Cenário da batalha"
+	ThemeKit.style_title(_detalhe_nome)
+	col.add_child(_detalhe_nome)
+	_detalhe_texto = Label.new()
+	_detalhe_texto.name = "CenarioTexto"
+	_detalhe_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detalhe_texto.text = "Escolha um modo à esquerda. A entrada completa será ligada depois."
+	ThemeKit.style_body(_detalhe_texto, true)
+	col.add_child(_detalhe_texto)
+	return box
+
+
+func _atualizar_cenario(modo: Dictionary) -> void:
+	if _detalhe_nome != null:
+		_detalhe_nome.text = str(modo.get("nome", "Modo"))
+	if _detalhe_texto != null:
+		_detalhe_texto.text = str(modo.get("descricao", ""))
+	if _detalhe_icone != null:
+		_detalhe_icone.texture = Catalog.icone(str(modo.get("id", "")))
 
 
 func _mostrar_status(texto: String) -> void:

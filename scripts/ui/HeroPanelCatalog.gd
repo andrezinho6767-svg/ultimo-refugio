@@ -95,6 +95,9 @@ const STAT_GROUPS: Array[Dictionary] = [
 		"titulo": "Progresso",
 		"linhas": [
 			{"id": "nivel", "nome": "Nível", "dica": "Nível atual do herói"},
+			{"id": "vida", "nome": "Vida", "dica": "Vida atual e máxima"},
+			{"id": "mana", "nome": "Mana", "dica": "Energia atual e máxima"},
+			{"id": "xp", "nome": "XP", "dica": "Experiência atual"},
 		],
 	},
 ]
@@ -148,8 +151,45 @@ static func placeholder_sheet() -> Dictionary:
 			"velocidade": "2.146",
 			"coleta": "128",
 			"nivel": "26",
+			"vida": "2.973.154 / 2.973.154",
+			"mana": "110 / 110",
+			"xp": "0",
 		},
 	}
+
+
+static func sheet_do_lobby(host: Node) -> Dictionary:
+	## Lê as mesmas fontes que a antiga barra inferior do lobby.
+	var sheet := placeholder_sheet()
+	if host == null:
+		return sheet
+	var sm := host.get_node_or_null("/root/SaveManager")
+	var sd: Dictionary = {}
+	if sm != null and sm.get("save_data") is Dictionary:
+		sd = sm.get("save_data")
+	var stats: Dictionary = sd.get("estatisticas", {}) if sd.get("estatisticas", {}) is Dictionary else {}
+	var nivel := int(sd.get("nivel", sd.get("level", 1)))
+	var vida_max := float(stats.get("vida_max", sd.get("vida_max", 100)))
+	var vida := float(stats.get("vida", sd.get("vida", vida_max)))
+	if vida_max <= 0.0:
+		vida_max = 100.0
+		vida = 100.0
+	var mana_max := 110.0
+	var mana := 110.0
+	var hab := host.get_node_or_null("/root/HabilidadesManager")
+	if hab != null and hab.has_method("get_energia"):
+		mana = float(hab.call("get_energia"))
+		if hab.get("energia_max") != null:
+			mana_max = float(hab.get("energia_max"))
+	var xp := float(sd.get("xp_prog", sd.get("xp", 0)))
+	var valores: Dictionary = sheet.get("stats", {})
+	valores["nivel"] = str(nivel)
+	valores["vida"] = "%d / %d" % [int(vida), int(vida_max)]
+	valores["hp_max"] = str(int(vida_max))
+	valores["mana"] = "%d / %d" % [int(mana), int(mana_max)]
+	valores["xp"] = str(int(xp))
+	sheet["stats"] = valores
+	return sheet
 
 
 static func placeholder_equipment() -> Dictionary:

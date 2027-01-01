@@ -13,6 +13,9 @@ const PASSOS := [
 	{"id": "habilidades", "botao": "Tab_habilidades", "arquivo": "painel_habilidades.png"},
 	{"id": "ferreiro", "botao": "Tab_ferreiro", "arquivo": "painel_ferreiro.png"},
 	{"id": "forja_espiritual", "botao": "Tab_forja_espiritual", "arquivo": "painel_forja_espiritual.png"},
+	{"id": "compose", "botao": "", "arquivo": "painel_forja_compose.png", "secao": "compose"},
+	{"id": "evolucao", "botao": "", "arquivo": "painel_forja_evolucao.png", "secao": "evolucao"},
+	{"id": "refino", "botao": "", "arquivo": "painel_forja_refino.png", "secao": "refino"},
 	{"id": "oficina", "botao": "", "arquivo": "painel_oficina_pedras.png", "oficina": "pedras"},
 	{"id": "oficina_gemas", "botao": "", "arquivo": "painel_oficina_gemas.png", "oficina": "gemas"},
 	{"id": "oficina_materiais", "botao": "", "arquivo": "painel_oficina_materiais.png", "oficina": "materiais"},
@@ -47,9 +50,14 @@ func _run() -> void:
 			router.call("close_panel")
 		await _wait(4)
 		var oficina_aba := str(passo.get("oficina", ""))
+		var secao := str(passo.get("secao", ""))
 		var botao_nome := str(passo.get("botao", ""))
 		if oficina_aba != "" and router != null:
 			router.call("open_oficina", oficina_aba)
+		elif secao != "" and router != null:
+			var forja := router.call("open_rota", "forja_espiritual") as Control
+			if forja != null and forja.has_method("set_section"):
+				forja.call("set_section", secao)
 		elif botao_nome != "":
 			var btn := lobby.find_child(botao_nome, true, false) as Button
 			if btn != null:

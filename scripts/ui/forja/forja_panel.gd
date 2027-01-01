@@ -28,6 +28,9 @@ var _selected_gem: String = "dragao"
 var _selected_gem_grade: int = 0
 var _selected_refine: String = "atk"
 var _built: bool = false
+var _origem: String = "ferreiro"
+var _roda: Control
+var _compose_alvo: int = 13
 
 var _title: Label
 var _hint: Label
@@ -66,14 +69,16 @@ func setup_as_overlay(host: Node) -> void:
 
 
 func definir_origem(origem: String) -> void:
-	## Ferreiro abre a Forja normal. Forja Espiritual abre o Refino, como no mapa.
+	## Ferreiro abre a Forja normal. Forja Espiritual abre a roda Compose / Evolução / Refino.
 	_ensure_built()
 	var espiritual := origem == "espiritual" or origem == "forja_espiritual"
+	_origem = "espiritual" if espiritual else "ferreiro"
 	if _title != null:
 		_title.text = "Forja Espiritual" if espiritual else "Ferreiro"
+	_aplicar_modo()
 	if espiritual:
-		set_section("refino")
-	elif get_section() == "refino":
+		set_section("compose")
+	elif str(_section) in Catalog.SECOES_ESPIRITUAL and _section != "refino":
 		set_section("aprimorar")
 
 
@@ -232,6 +237,7 @@ func _build() -> void:
 
 	root.add_child(_build_header())
 	root.add_child(_build_material_bar())
+	root.add_child(_build_roda_espiritual())
 	root.add_child(_build_tabs())
 	root.add_child(_build_body())
 
@@ -382,6 +388,8 @@ func _build_section_host() -> PanelContainer:
 	_section_pages["bencao"] = _page_bencao()
 	_section_pages["qualidade"] = _page_qualidade()
 	_section_pages["refino"] = _page_refino()
+	_section_pages["compose"] = _page_compose()
+	_section_pages["evolucao"] = _page_evolucao()
 	for section_id in _section_pages:
 		var page: Control = _section_pages[section_id]
 		page.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -428,6 +436,13 @@ func _build_action_column() -> PanelContainer:
 	]))
 	box.add_child(_action_group("refino", [
 		{"id": "refinar", "label": "Refinar atributo", "primary": true},
+	]))
+	box.add_child(_action_group("compose", [
+		{"id": "compose", "label": "Compose", "primary": true},
+	]))
+	box.add_child(_action_group("evolucao", [
+		{"id": "evoluir_raridade", "label": "Evoluir raridade", "primary": true},
+		{"id": "evoluir_estrela", "label": "Evoluir estrela", "primary": false},
 	]))
 	return col
 
@@ -573,6 +588,105 @@ func _page_refino() -> VBoxContainer:
 	return page
 
 
+func _build_roda_espiritual() -> Control:
+	_roda = Control.new()
+	_roda.name = "RodaEspiritual"
+	_roda.custom_minimum_size = Vector2(0, 92)
+	_roda.visible = false
+	var centros := {"compose": 0.50, "refino": 0.22, "evolucao": 0.78}
+	for section_id in Catalog.SECOES_ESPIRITUAL:
+		var btn := Button.new()
+		btn.name = "Roda_%s" % section_id
+		btn.text = str(Catalog.section_of(section_id).get("label", section_id))
+		btn.icon = Icons.texture(section_id)
+		btn.expand_icon = true
+		btn.custom_minimum_size = Vector2(150, 56)
+		btn.anchor_left = float(centros.get(section_id, 0.5))
+		btn.anchor_right = btn.anchor_left
+		btn.offset_left = -75
+		btn.offset_right = 75
+		btn.offset_top = 8 if section_id == "compose" else 28
+		btn.offset_bottom = btn.offset_top + 56
+		btn.pressed.connect(set_section.bind(section_id))
+		_roda.add_child(btn)
+	return _roda
+
+
+func _aplicar_modo() -> void:
+	var espiritual := _origem == "espiritual"
+	if _roda != null:
+		_roda.visible = espiritual
+	for section_id in _tab_buttons:
+		var btn := _tab_buttons[section_id] as CanvasItem
+		if btn == null:
+			continue
+		if espiritual:
+			btn.visible = str(section_id) in Catalog.SECOES_ESPIRITUAL
+		else:
+			btn.visible = str(section_id) in Catalog.SECOES_FERREIRO
+		if _roda != null:
+			var roda_btn := _roda.find_child("Roda_%s" % section_id, true, false) as Button
+			if roda_btn != null:
+				ThemeKit.style_tab(roda_btn, str(section_id) == _section)
+
+
+func _page_compose() -> VBoxContainer:
+	var page := _page_root("compose", "Compose")
+	page.add_child(_section_label("Depois do +12 o item sobe só com Pontos Espirituais. Item no máximo: +20."))
+	var niveis := HBoxContainer.new()
+	niveis.name = "ComposeNiveis"
+	niveis.alignment = BoxContainer.ALIGNMENT_CENTER
+	niveis.add_theme_constant_override("separation", 4)
+	for lv in range(13, 21):
+		var btn := Button.new()
+		btn.name = "Compose_%d" % lv
+		btn.text = "+%d" % lv
+		btn.custom_minimum_size = Vector2(52, 36)
+		btn.pressed.connect(_on_compose_nivel.bind(lv))
+		ThemeKit.style_action(btn, lv == _compose_alvo)
+		niveis.add_child(btn)
+	page.add_child(niveis)
+	var slots := _slot_row("ComposeSlots")
+	slots.add_child(_named_slot("compose", "pontos", "Pontos"))
+	page.add_child(slots)
+	return page
+
+
+func _page_evolucao() -> VBoxContainer:
+	var page := _page_root("evolucao", "Evolução")
+	page.add_child(_section_label("Raridade Divino → Celestial → Ancestral → Primordial. Estrelas até 10."))
+	for row in Catalog.EVOLUCAO_RARIDADE:
+		var lab := Label.new()
+		lab.name = "Evo_%s" % str(row.get("para", ""))
+		lab.text = "%s → %s   +%d   XP %d   Essência %d" % [
+			str(row.get("de", "")), str(row.get("para", "")), int(row.get("plus", 0)), int(row.get("xp", 0)), int(row.get("essencia", 0))
+		]
+		ThemeKit.style_label(lab, false)
+		page.add_child(lab)
+	var estrelas := HBoxContainer.new()
+	estrelas.name = "EvolucaoEstrelas"
+	estrelas.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in range(1, 11):
+		var pip := Label.new()
+		pip.name = "Estrela_%d" % i
+		pip.text = "★"
+		pip.custom_minimum_size = Vector2(28, 28)
+		pip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ThemeKit.style_label(pip, i <= 3)
+		estrelas.add_child(pip)
+	page.add_child(estrelas)
+	var slots := _slot_row("EvolucaoSlots")
+	slots.add_child(_named_slot("evolucao", "essencia", "Essência"))
+	slots.add_child(_named_slot("evolucao", "frag", "Fragmento"))
+	page.add_child(slots)
+	return page
+
+
+func _on_compose_nivel(nivel: int) -> void:
+	_compose_alvo = clampi(nivel, 13, 20)
+	_refresh_detail()
+
+
 func _page_root(section_id: String, title: String) -> VBoxContainer:
 	var page := VBoxContainer.new()
 	page.name = "Page_%s" % section_id
@@ -634,6 +748,7 @@ func _refresh() -> void:
 func _refresh_tabs() -> void:
 	for section_id in _tab_buttons:
 		ThemeKit.style_tab(_tab_buttons[section_id] as Button, str(section_id) == _section)
+	_aplicar_modo()
 
 
 func _refresh_counts() -> void:
@@ -810,6 +925,16 @@ func _refresh_detail() -> void:
 				int(_material_counts.get("essencia", 0)),
 				int(_material_counts.get("ouro", 0)),
 			])
+		"compose":
+			var plus := int(_target_item.get("forge", _target_item.get("plus", 0)))
+			lines.append("Nível atual: +%d" % plus)
+			lines.append("Alvo: +%d" % _compose_alvo)
+			lines.append("Pontos: %d" % int(Catalog.COMPOSE_CUSTOS.get(_compose_alvo, 0)))
+			lines.append("Pontos Espirituais: %d" % int(_material_counts.get("pontos_espirituais", _material_counts.get("esp", 0))))
+		"evolucao":
+			lines.append("Raridade: %s" % str(_target_item.get("raridade", "—")))
+			lines.append("Estrelas: até 10, +20% atributos por estrela.")
+			lines.append("Essência: %d" % int(_material_counts.get("essencia", 0)))
 	_detail.text = "\n".join(lines)
 
 
@@ -952,6 +1077,10 @@ func _section_index_from_key(keycode: Key) -> int:
 			return 3
 		KEY_5:
 			return 4
+		KEY_6:
+			return 5
+		KEY_7:
+			return 6
 		_:
 			return -1
 

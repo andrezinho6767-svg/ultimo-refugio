@@ -8,6 +8,28 @@ const SECTIONS: Array[Dictionary] = [
 	{"id": "bencao", "label": "Bênção", "icon": "bencao", "hint": "Sobe a bênção do item com Selo Sagrado e ouro."},
 	{"id": "qualidade", "label": "Qualidade/Polimento", "icon": "qualidade", "hint": "Polimento com Jade e Fragmento Espiritual."},
 	{"id": "refino", "label": "Refino", "icon": "refino", "hint": "Refino espiritual dos 4 atributos, até o teto visual."},
+	{"id": "compose", "label": "Compose", "icon": "compose", "hint": "Compose espiritual de +13 a +20 com Pontos Espirituais."},
+	{"id": "evolucao", "label": "Evolução", "icon": "evolucao", "hint": "Evolução de raridade e estrelas. Placeholder visual."},
+]
+
+const SECOES_FERREIRO: PackedStringArray = ["aprimorar", "gemas", "bencao", "qualidade", "refino"]
+const SECOES_ESPIRITUAL: PackedStringArray = ["compose", "evolucao", "refino"]
+
+const COMPOSE_CUSTOS := {
+	13: 826686000,
+	14: 1157360400,
+	15: 1620304560,
+	16: 2268426384,
+	17: 3175796938,
+	18: 4446115713,
+	19: 6224561998,
+	20: 8714386797,
+}
+
+const EVOLUCAO_RARIDADE := [
+	{"de": "Divino", "para": "Celestial", "plus": 9, "xp": 1000, "essencia": 3},
+	{"de": "Celestial", "para": "Ancestral", "plus": 11, "xp": 4000, "essencia": 8},
+	{"de": "Ancestral", "para": "Primordial", "plus": 12, "xp": 12000, "essencia": 20},
 ]
 
 const HEADER_MATERIALS: Array[Dictionary] = [

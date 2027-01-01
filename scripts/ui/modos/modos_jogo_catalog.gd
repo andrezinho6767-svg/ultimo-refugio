@@ -3,7 +3,7 @@ extends RefCounted
 ## Nomes e descrições curtas vêm da lista informativa (data/modes.json, mapa v99 §5 e docs de navegação).
 ## Não lê nem altera scripts/systems/.
 
-const ICON_ROOTS: PackedStringArray = ["res://assets/icons/r", "res://ui/icons/r"]
+const ICON_ROOTS: PackedStringArray = ["res://ui/icons/r", "res://assets/icons/r"]
 const ICON_EXTS: PackedStringArray = [".webp", ".png"]
 
 ## Ordem de exibição do painel. Um único lugar para id, nome, descrição, ícone e texto do botão.

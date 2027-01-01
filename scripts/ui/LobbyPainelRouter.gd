@@ -4,6 +4,8 @@ extends Node
 ## e abre o painel correspondente como overlay translúcido.
 
 const Icones := preload("res://scripts/ui/IconeMaterialCatalogo.gd")
+const Medalha := preload("res://scripts/ui/MedalhaAR.gd")
+const MedalhaScript := preload("res://ui/lobby/ar_tab_icon.gd")
 const OficinaScene := preload("res://scenes/ui/Oficina.tscn")
 const HeroFactory := preload("res://scripts/ui/HeroPanelFactory.gd")
 const MochilaFactory := preload("res://scripts/ui/mochila/mochila_factory.gd")
@@ -17,19 +19,19 @@ const LAYER := 22
 ## Medalhões laterais do altar (LobbyTabs) e os controles originais que já abriam o mesmo destino.
 const ROTAS := {
 	"jogar": {
-		"botoes": ["Tab_jogar", "NavTab_jogar", "NavLutar", "NavAbrirModos"],
+		"botoes": ["Tab_jogar"],
 		"painel": "ModosJogoPanel",
 		"lado": "esquerda",
 		"rotulo": "Jogar",
 	},
 	"heroi": {
-		"botoes": ["Tab_heroi", "NavTab_heroi"],
+		"botoes": ["Tab_heroi"],
 		"painel": "HeroPanel",
 		"lado": "esquerda",
 		"rotulo": "Herói",
 	},
 	"loja": {
-		"botoes": ["Tab_loja", "NavTab_loja"],
+		"botoes": ["Tab_loja"],
 		"painel": "LojaMercadoPanel",
 		"lado": "esquerda",
 		"rotulo": "Loja",
@@ -42,10 +44,10 @@ const ROTAS := {
 		"aba": "bag",
 	},
 	"itens": {
-		"botoes": ["NavTab_itens"],
+		"botoes": ["Tab_set"],
 		"painel": "MochilaPanel",
-		"lado": "barra",
-		"rotulo": "Itens",
+		"lado": "esquerda",
+		"rotulo": "Set",
 		"aba": "meu_set",
 	},
 	"habilidades": {
@@ -55,7 +57,7 @@ const ROTAS := {
 		"rotulo": "Habilidades",
 	},
 	"forja": {
-		"botoes": ["Tab_ferreiro", "NavTab_forja", "NavForjar"],
+		"botoes": ["Tab_ferreiro"],
 		"painel": "ForjaPanel",
 		"lado": "direita",
 		"rotulo": "Ferreiro",
@@ -67,7 +69,7 @@ const ROTAS := {
 		"painel": "ForjaPanel",
 		"lado": "direita",
 		"rotulo": "Forja Espiritual",
-		"secao": "refino",
+		"secao": "compose",
 		"origem": "espiritual",
 	},
 	"oficina": {
@@ -76,12 +78,17 @@ const ROTAS := {
 		"lado": "atalho",
 		"rotulo": "Oficina",
 	},
+	"acampamento": {
+		"botoes": ["Tab_acampamento"],
+		"painel": "ModosJogoPanel",
+		"lado": "direita",
+		"rotulo": "Acampamento",
+	},
 }
 
 ## Medalhões laterais sem painel novo nesta integração. Continuam no fluxo original.
 const SEM_PAINEL_NOVO := {
 	"loteria": {"lado": "esquerda", "rotulo": "Loteria"},
-	"set": {"lado": "esquerda", "rotulo": "Set"},
 	"moedas": {"lado": "esquerda", "rotulo": "Moedas"},
 	"trajes": {"lado": "direita", "rotulo": "Trajes"},
 	"cronicas": {"lado": "direita", "rotulo": "Crônicas"},
@@ -92,7 +99,7 @@ const SEM_PAINEL_NOVO := {
 
 const ICONES_LATERAIS: PackedStringArray = [
 	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "cronicas", "missoes", "ranking", "contas",
+	"trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas",
 ]
 
 var _layer: CanvasLayer
@@ -109,13 +116,21 @@ func _ready() -> void:
 
 func _boot() -> void:
 	_ensure_layer()
+	_garantir_medalha_acampamento()
 	_rewire_buttons()
 	_aplicar_icones_laterais()
+	_aplicar_medalhas()
+	_reorganizar_medalhas()
+	_ajustar_rotulos_laterais()
 
 
 func _process(_delta: float) -> void:
+	_garantir_medalha_acampamento()
 	_rewire_buttons()
 	_aplicar_icones_laterais()
+	_aplicar_medalhas()
+	_reorganizar_medalhas()
+	_ajustar_rotulos_laterais()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,7 +199,7 @@ func open_rota(rota_id: String) -> Control:
 	var spec: Dictionary = ROTAS[rota_id]
 	var painel: Control = null
 	match rota_id:
-		"jogar":
+		"jogar", "acampamento":
 			painel = ModosFactory.open_overlay(_host)
 		"heroi":
 			painel = HeroFactory.open_overlay(_host)
@@ -266,6 +281,96 @@ func _ligar(btn: Button, rota_id: String) -> void:
 	btn.set_meta("painel_router_wired", rota_id)
 
 
+func _garantir_medalha_acampamento() -> void:
+	var lobby := get_parent()
+	if lobby == null or lobby.find_child("Tab_acampamento", true, false) != null:
+		return
+	var tabs := lobby.get_node_or_null("LobbyTabs")
+	if tabs == null:
+		return
+	var camada := tabs.find_child("TabIcons", true, false)
+	if camada == null:
+		return
+	var icon: Button = MedalhaScript.new()
+	icon.setup(
+		"acampamento",
+		"Acampamento",
+		"⌂",
+		Color(0.56, 0.92, 0.72),
+		Color(0.98, 0.84, 0.42),
+		"Acampamento do Refúgio"
+	)
+	camada.add_child(icon)
+
+
+func _aplicar_medalhas() -> void:
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	for tab_id in ICONES_LATERAIS:
+		var btn := lobby.find_child("Tab_" + tab_id, true, false) as Button
+		if btn != null:
+			Medalha.aplicar(btn)
+
+
+func _reorganizar_medalhas() -> void:
+	var lobby := get_parent()
+	if lobby == null or lobby.get_viewport() == null:
+		return
+	var vp := lobby.get_viewport().get_visible_rect().size
+	if vp.x < 100.0:
+		return
+	var esquerda: PackedStringArray = ["jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades"]
+	var direita: PackedStringArray = ["trajes", "ferreiro", "forja_espiritual", "acampamento", "cronicas", "missoes", "ranking", "contas"]
+	var topo := 58.0
+	var base := vp.y - 10.0
+	var escala := Medalha.escala_para(base - topo, esquerda.size())
+	var tam := Medalha.tamanho(escala)
+	_posicionar_coluna(lobby, esquerda, 8.0, topo, base, tam)
+	_posicionar_coluna(lobby, direita, vp.x - tam.x - 8.0, topo, base, tam)
+
+
+func _posicionar_coluna(lobby: Node, ids: PackedStringArray, x: float, topo: float, base: float, tam: Vector2) -> void:
+	var n := ids.size()
+	var passo := tam.y
+	if n > 1:
+		passo = (base - topo - tam.y) / float(n - 1)
+	for i in n:
+		var btn := lobby.find_child("Tab_" + ids[i], true, false) as Control
+		if btn == null:
+			continue
+		var y := topo + passo * float(i)
+		btn.position = Vector2(x, y)
+		btn.size = tam
+		btn.pivot_offset = tam * 0.5
+		var fx := btn.get_node_or_null("MedalhaARFx")
+		if fx != null and fx.has_method("marcar_base_y"):
+			fx.call("marcar_base_y", y)
+		_ajustar_miolo(btn, tam)
+
+
+func _ajustar_miolo(btn: Control, tam: Vector2) -> void:
+	var plate := btn.get_node_or_null("HoloPlate") as Control
+	var glyph := btn.get_node_or_null("Glyph") as Control
+	var icone := btn.find_child("IconeLobby", true, false) as Control
+	var meia := tam.x * 0.28
+	for no in [plate, glyph]:
+		if no == null:
+			continue
+		no.offset_left = -meia
+		no.offset_right = meia
+		no.offset_bottom = tam.y - 22.0
+	if icone != null:
+		icone.offset_left = -meia + 4.0
+		icone.offset_right = meia - 4.0
+		icone.offset_top = 8.0
+		icone.offset_bottom = tam.y - 26.0
+	var caption := btn.get_node_or_null("Caption") as Label
+	if caption != null:
+		caption.add_theme_font_size_override("font_size", 15)
+		caption.clip_text = false
+
+
 func _aplicar_icones_laterais() -> void:
 	var lobby := get_parent()
 	if lobby == null:
@@ -295,6 +400,34 @@ func _aplicar_icones_laterais() -> void:
 		btn.add_child(icone)
 		btn.set_meta("icone_lobby_aplicado", true)
 		btn.set_meta("icone_lobby_arquivo", Icones.arquivo_botao_lobby(tab_id))
+
+
+func _ajustar_rotulos_laterais() -> void:
+	## Sem a barra inferior, o limite é a borda da tela. Sobe o rótulo só se ele sair da área visível.
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	var limite := 0.0
+	if get_viewport() != null:
+		limite = get_viewport().get_visible_rect().size.y - 4.0
+	for tab_id in ICONES_LATERAIS:
+		var btn := lobby.find_child("Tab_" + tab_id, true, false) as Control
+		if btn == null:
+			continue
+		var caption := btn.get_node_or_null("Caption") as Label
+		if caption == null:
+			continue
+		var base_top := -20.0
+		caption.offset_top = base_top
+		caption.offset_bottom = 0.0
+		if limite <= 0.0:
+			continue
+		var fundo := caption.global_position.y + caption.size.y
+		if fundo > limite:
+			var sobe := fundo - limite + 2.0
+			caption.offset_top = base_top - sobe
+			caption.offset_bottom = -sobe
+			btn.set_meta("rotulo_ajustado", true)
 
 
 func _on_rota_pressed(rota_id: String) -> void:
@@ -330,6 +463,9 @@ func _preparar_heroi(painel: Control) -> void:
 		return
 	if painel.has_method("apply_class_state"):
 		painel.call("apply_class_state", _classe_atual())
+	if painel.has_method("apply_combat_sheet"):
+		var CatalogoHeroi := preload("res://scripts/ui/HeroPanelCatalog.gd")
+		painel.call("apply_combat_sheet", CatalogoHeroi.sheet_do_lobby(get_parent()))
 
 
 func _preparar_loja(painel: Control) -> void:
@@ -428,24 +564,8 @@ func _fechar_overlays_alheios() -> void:
 		leftover.queue_free()
 
 
-func _marcar_nav(rota_id: String) -> void:
-	var lobby := get_parent()
-	if lobby == null:
-		return
-	var top := lobby.find_child("NavTopBar", true, false)
-	if top == null or not top.has_method("marcar"):
-		return
-	var mapa := {
-		"jogar": "jogar",
-		"heroi": "heroi",
-		"mochila": "itens",
-		"itens": "itens",
-		"loja": "loja",
-		"forja": "forja",
-		"forja_espiritual": "forja",
-	}
-	if mapa.has(rota_id):
-		top.call("marcar", str(mapa[rota_id]))
+func _marcar_nav(_rota_id: String) -> void:
+	pass
 
 
 func _save() -> Dictionary:

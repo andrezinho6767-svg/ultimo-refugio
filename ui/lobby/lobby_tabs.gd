@@ -966,8 +966,8 @@ func _layout_icons() -> void:
 
 
 func _place_column(ids: Array, x: float, vp: Vector2) -> void:
-	var top := 52.0
-	var bottom := vp.y - 78.0
+	var top := 56.0
+	var bottom := vp.y - 16.0
 	var n := ids.size()
 	var step := 72.0
 	if n > 1:

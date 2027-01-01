@@ -27,6 +27,7 @@ const BOTOES_LOBBY := {
 	"missoes": {"pasta": "r", "arquivo": "pontos"},
 	"ranking": {"pasta": "r", "arquivo": "pb"},
 	"contas": {"pasta": "r", "arquivo": "login"},
+	"acampamento": {"pasta": "r", "arquivo": "modo_mundo"},
 }
 
 const ALIASES := {
@@ -53,7 +54,17 @@ static func textura(item_id: String, grau: int = -1) -> Texture2D:
 	var path := caminho(item_id, grau)
 	if path == "":
 		return null
-	return _load(path)
+	var base := _load(path)
+	if base == null:
+		return null
+	var key := _chave(item_id)
+	if grau >= 3 and _eh_gema(key):
+		return _variante(base, _tint_grau(grau), "G%d" % grau)
+	var spec: Dictionary = _mapa.get(key, {})
+	if bool(spec.get("variante", false)):
+		var tint := Color(str(spec.get("tint", "#ffffff")))
+		return _variante(base, tint, str(spec.get("badge", "")))
+	return base
 
 
 static func caminho(item_id: String, grau: int = -1) -> String:
@@ -201,6 +212,15 @@ static func _ensure() -> void:
 			"categoria": "material",
 			"proprio": true,
 		}
+	# Fragmentos de item usam frit0/frit1/frit2, como no catálogo da Forja.
+	_mapa["frag_menor"] = {"pasta": "r", "arquivo": "frit0", "categoria": "fragmento", "proprio": true}
+	_mapa["frag_medio"] = {"pasta": "r", "arquivo": "frit1", "categoria": "fragmento", "proprio": true}
+	_mapa["frag_maior"] = {"pasta": "r", "arquivo": "frit2", "categoria": "fragmento", "proprio": true}
+	if _caminho_arquivo("r", "pontos") != "":
+		_mapa["pontos_espirituais"] = {"pasta": "r", "arquivo": "pontos", "categoria": "moeda", "proprio": true}
+		_mapa["esp"] = {"pasta": "r", "arquivo": "pontos", "categoria": "moeda", "proprio": true}
+	_registrar_gemas_altas()
+	_aplicar_variantes_consumiveis()
 
 
 static func _registrar_materials() -> void:
@@ -249,7 +269,15 @@ static func _registrar_consumiveis() -> void:
 			arquivo = "aprimorar"
 		elif cid.begins_with("pocao"):
 			arquivo = "caixa"
-		_mapa[cid] = {"pasta": "r", "arquivo": arquivo, "categoria": "consumivel", "proprio": proprio}
+		_mapa[cid] = {
+			"pasta": "r",
+			"arquivo": arquivo,
+			"categoria": "consumivel",
+			"proprio": proprio,
+			"variante": true,
+			"tint": _tint_consumivel(cid),
+			"badge": _badge_consumivel(cid),
+		}
 
 
 static func _ids_consumiveis() -> PackedStringArray:
@@ -327,6 +355,116 @@ static func _load(path: String) -> Texture2D:
 		if img.load(path) == OK:
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[path] = tex
+	return tex
+
+
+static func ids_sem_arte_propria() -> PackedStringArray:
+	_ensure()
+	var out: PackedStringArray = []
+	for key in _mapa.keys():
+		var spec: Dictionary = _mapa[key]
+		if not bool(spec.get("proprio", true)):
+			out.append(str(key))
+	out.sort()
+	return out
+
+
+static func _aplicar_variantes_consumiveis() -> void:
+	for cid in _ids_consumiveis():
+		var spec: Dictionary = _mapa.get(cid, {})
+		if spec.is_empty():
+			continue
+		if bool(spec.get("proprio", false)):
+			continue
+		spec["variante"] = true
+		spec["tint"] = _tint_consumivel(cid)
+		spec["badge"] = _badge_consumivel(cid)
+		_mapa[cid] = spec
+
+
+static func _registrar_gemas_altas() -> void:
+	for gem_id in ["dragao", "fenix", "tartaruga", "furia"]:
+		for grau in range(3, 6):
+			var gid := "%s_%d" % [gem_id, grau]
+			_mapa[gid] = {
+				"pasta": "r",
+				"arquivo": "gema-%s-2" % gem_id,
+				"categoria": "gema",
+				"proprio": false,
+				"variante": true,
+				"tint": "#%s" % _tint_grau(grau).to_html(false),
+				"badge": "G%d" % grau,
+			}
+
+
+static func _tint_grau(grau: int) -> Color:
+	match grau:
+		3:
+			return Color(0.72, 0.86, 1.0)
+		4:
+			return Color(1.0, 0.82, 0.42)
+		_:
+			return Color(1.0, 0.55, 0.72)
+
+
+static func _tint_consumivel(cid: String) -> String:
+	if cid.begins_with("pocao_mana"):
+		return "#7ec8ff"
+	if cid.begins_with("pocao_vida") or cid.begins_with("pocao"):
+		return "#ff8d8d"
+	if cid.begins_with("elixir"):
+		return "#d7b4ff"
+	if cid.begins_with("antidoto") or cid.begins_with("tonico"):
+		return "#9dffc2"
+	return "#ffe08a"
+
+
+static func _badge_consumivel(cid: String) -> String:
+	if "maior" in cid:
+		return "G"
+	if "media" in cid or "medio" in cid:
+		return "M"
+	if cid.begins_with("elixir"):
+		return "E"
+	if cid.begins_with("antidoto") or cid.begins_with("tonico"):
+		return "A"
+	return "P"
+
+
+static func _variante(base: Texture2D, tint: Color, badge: String) -> Texture2D:
+	var cache_key := "%s|%s|%s" % [base.resource_path, tint.to_html(), badge]
+	if _tex_cache.has(cache_key):
+		return _tex_cache[cache_key] as Texture2D
+	var img := base.get_image()
+	if img == null:
+		return base
+	img = img.duplicate()
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var px := img.get_pixel(x, y)
+			if px.a <= 0.01:
+				continue
+			img.set_pixel(x, y, Color(px.r * tint.r, px.g * tint.g, px.b * tint.b, px.a))
+	if badge != "":
+		var w := img.get_width()
+		var h := img.get_height()
+		var lado := maxi(10, int(mini(w, h) * 0.34))
+		for y in range(h - lado, h):
+			for x in range(w - lado, w):
+				if x < 0 or y < 0:
+					continue
+				img.set_pixel(x, y, Color(0.08, 0.07, 0.05, 0.92))
+		# Marca o grau com um bloco claro no canto, sem fonte bitmap.
+		var marca := 3 if badge.begins_with("G") else 2
+		for i in marca:
+			var bx := w - lado + 3 + i * 3
+			var by := h - 6
+			if bx >= 0 and bx < w and by >= 0 and by < h:
+				img.set_pixel(bx, by, Color(1.0, 0.92, 0.55, 1.0))
+	var tex := ImageTexture.create_from_image(img)
+	_tex_cache[cache_key] = tex
 	return tex
 
 

@@ -37,18 +37,8 @@ static func currency_color(currency_id: String) -> Color:
 
 
 static func panel_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.12, alpha)
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 8
-	return sb
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.panel_box(alpha)
 
 
 static func card_box(selected: bool = false) -> StyleBoxFlat:
@@ -162,17 +152,5 @@ static func style_label(lbl: Label, title: bool = false) -> void:
 
 
 static func make_theme() -> Theme:
-	var theme := Theme.new()
-	theme.default_font_size = FONT_BODY
-	theme.set_font_size("font_size", "Label", FONT_BODY)
-	theme.set_font_size("font_size", "Button", FONT_BODY)
-	theme.set_color("font_color", "Label", TEXT)
-	theme.set_color("font_color", "Button", TEXT)
-	theme.set_stylebox("panel", "Panel", panel_box())
-	theme.set_stylebox("panel", "PanelContainer", panel_box())
-	theme.set_stylebox("normal", "Button", button_box("normal"))
-	theme.set_stylebox("hover", "Button", button_box("hover"))
-	theme.set_stylebox("pressed", "Button", button_box("pressed"))
-	theme.set_stylebox("focus", "Button", button_box("focus"))
-	theme.set_stylebox("disabled", "Button", button_box("disabled"))
-	return theme
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.shared_theme()

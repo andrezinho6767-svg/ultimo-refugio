@@ -13,6 +13,7 @@ const ModosFactory := preload("res://scripts/ui/modos/modos_jogo_factory.gd")
 const LojaFactory := preload("res://scripts/ui/loja/loja_factory.gd")
 const HabilidadesFactory := preload("res://scripts/ui/habilidades/habilidades_factory.gd")
 const ForjaFactory := preload("res://scripts/ui/forja/forja_factory.gd")
+const Overlay := preload("res://scripts/ui/OverlayConsistencia.gd")
 
 const LAYER := 22
 
@@ -33,7 +34,7 @@ const ROTAS := {
 	"loja": {
 		"botoes": ["Tab_loja"],
 		"painel": "LojaMercadoPanel",
-		"lado": "esquerda",
+		"lado": "direita",
 		"rotulo": "Loja",
 	},
 	"mochila": {
@@ -78,12 +79,6 @@ const ROTAS := {
 		"lado": "atalho",
 		"rotulo": "Oficina",
 	},
-	"acampamento": {
-		"botoes": ["Tab_acampamento"],
-		"painel": "ModosJogoPanel",
-		"lado": "direita",
-		"rotulo": "Acampamento",
-	},
 	"diario": {
 		"botoes": ["Tab_diario"],
 		"painel": "Daily",
@@ -94,9 +89,9 @@ const ROTAS := {
 
 ## Medalhões laterais sem painel novo nesta integração. Continuam no fluxo original.
 const SEM_PAINEL_NOVO := {
-	"loteria": {"lado": "esquerda", "rotulo": "Loteria"},
-	"moedas": {"lado": "esquerda", "rotulo": "Moedas"},
-	"trajes": {"lado": "direita", "rotulo": "Trajes"},
+	"trajes": {"lado": "esquerda", "rotulo": "Trajes"},
+	"loteria": {"lado": "direita", "rotulo": "Loteria"},
+	"moedas": {"lado": "direita", "rotulo": "Moedas"},
 	"cronicas": {"lado": "direita", "rotulo": "Crônicas"},
 	"missoes": {"lado": "direita", "rotulo": "Missões"},
 	"ranking": {"lado": "direita", "rotulo": "Ranking"},
@@ -104,8 +99,15 @@ const SEM_PAINEL_NOVO := {
 }
 
 const ICONES_LATERAIS: PackedStringArray = [
-	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas",
+	"jogar", "heroi", "habilidades", "trajes", "set", "mochila", "ferreiro", "forja_espiritual",
+	"loja", "moedas", "loteria", "diario", "missoes", "cronicas", "ranking", "contas",
+]
+
+const COLUNA_ESQUERDA: PackedStringArray = [
+	"jogar", "heroi", "habilidades", "trajes", "set", "mochila", "ferreiro", "forja_espiritual",
+]
+const COLUNA_DIREITA: PackedStringArray = [
+	"loja", "moedas", "loteria", "diario", "missoes", "cronicas", "ranking", "contas",
 ]
 
 var _layer: CanvasLayer
@@ -183,6 +185,7 @@ func open_oficina(aba: String = "pedras") -> Control:
 	_oficina = OficinaScene.instantiate() as Control
 	_oficina.name = "OficinaPanel"
 	_host.add_child(_oficina)
+	Overlay.aplicar(_oficina, close_panel.bind("oficina"))
 	if _oficina.has_method("setup_as_overlay"):
 		_oficina.call("setup_as_overlay", self)
 	if _oficina.has_method("mostrar_aba"):
@@ -208,11 +211,12 @@ func open_rota(rota_id: String) -> Control:
 	var spec: Dictionary = ROTAS[rota_id]
 	var painel: Control = null
 	match rota_id:
-		"jogar", "acampamento":
+		"jogar":
 			painel = ModosFactory.open_overlay(_host)
 		"diario":
 			_abrir_diario()
 			_aberto = "diario"
+			_preparar_janela_diario()
 			return null
 		"heroi":
 			painel = HeroFactory.open_overlay(_host)
@@ -236,6 +240,7 @@ func open_rota(rota_id: String) -> Control:
 		_aberto = ""
 		return null
 	_ligar_fechamento(painel, rota_id)
+	Overlay.aplicar(painel, close_panel.bind(rota_id))
 	_aberto = rota_id
 	_marcar_nav(rota_id)
 	return painel
@@ -276,6 +281,7 @@ func _rewire_buttons() -> void:
 	var lobby := get_parent()
 	if lobby == null:
 		return
+	_ligar_fluxo_original(lobby)
 	for rota_id in ROTAS.keys():
 		var botoes: Array = (ROTAS[rota_id] as Dictionary).get("botoes", [])
 		for nome in botoes:
@@ -296,9 +302,37 @@ func _ligar(btn: Button, rota_id: String) -> void:
 	btn.set_meta("painel_router_wired", rota_id)
 
 
+func _ligar_fluxo_original(lobby: Node) -> void:
+	for tab_id in SEM_PAINEL_NOVO.keys():
+		var btn := lobby.find_child("Tab_" + str(tab_id), true, false) as Button
+		if btn == null or btn.has_meta("overlay_fecha_antes"):
+			continue
+		btn.pressed.connect(_fechar_paineis_para_fluxo_original)
+		btn.set_meta("overlay_fecha_antes", true)
+
+
+func _fechar_paineis_para_fluxo_original() -> void:
+	_fechar_oficina()
+	_fechar_paineis_novos()
+	_aberto = ""
+
+
+func _soltar_medalha_acampamento() -> void:
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	var btn := lobby.find_child("Tab_acampamento", true, false)
+	if btn == null:
+		return
+	var pai := btn.get_parent()
+	if pai != null:
+		pai.remove_child(btn)
+	btn.queue_free()
+
+
 func _garantir_medalhas_extras() -> void:
-	_garantir_medalha("acampamento", "Acampamento", "⌂", "Acampamento do Refúgio", Color(0.56, 0.92, 0.72))
 	_garantir_medalha("diario", "Diário", "✦", "Recompensa diária", Color(1.0, 0.86, 0.44))
+	_soltar_medalha_acampamento()
 
 
 func _garantir_medalha(id: String, rotulo: String, glifo: String, dica: String, accent: Color) -> void:
@@ -356,8 +390,8 @@ func _reorganizar_medalhas() -> void:
 	var vp := lobby.get_viewport().get_visible_rect().size
 	if vp.x < 100.0:
 		return
-	var esquerda: PackedStringArray = ["jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades"]
-	var direita: PackedStringArray = ["trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas"]
+	var esquerda: PackedStringArray = COLUNA_ESQUERDA
+	var direita: PackedStringArray = COLUNA_DIREITA
 	var topo := 58.0
 	var base := vp.y - 10.0
 	var escala := Medalha.escala_para(base - topo, maxi(esquerda.size(), direita.size()))
@@ -631,6 +665,28 @@ func _proximo_item_forja(atual: int) -> int:
 
 func _indice_item_forja() -> int:
 	return _proximo_item_forja(-1)
+
+
+func _preparar_janela_diario() -> void:
+	var lobby := get_parent()
+	if lobby == null:
+		return
+	var janela := lobby.find_child("DailyLoginWindow", true, false) as Control
+	if janela == null:
+		for filho in lobby.find_children("*", "PanelContainer", true, false):
+			if str((filho as Node).name).to_lower().contains("daily"):
+				janela = filho as Control
+				break
+	if janela != null:
+		Overlay.aplicar(janela, _fechar_diario)
+
+
+func _fechar_diario() -> void:
+	var lobby := get_parent()
+	var hub := lobby.find_child("VisualLobbyHubController", true, false) if lobby != null else null
+	if hub != null and hub.has_method("close_active_window"):
+		hub.call("close_active_window")
+	_aberto = ""
 
 
 func _abrir_diario() -> void:

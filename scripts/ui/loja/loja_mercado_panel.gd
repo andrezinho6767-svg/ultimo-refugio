@@ -159,11 +159,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _load_theme() -> Theme:
-	if ResourceLoader.exists(THEME_PATH):
-		var loaded: Variant = load(THEME_PATH)
-		if loaded is Theme:
-			return loaded as Theme
-	return ThemeKit.make_theme()
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.shared_theme()
 
 
 func _ensure_built() -> void:

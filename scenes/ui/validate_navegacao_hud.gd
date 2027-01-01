@@ -50,7 +50,8 @@ func _run() -> void:
 	check(lobby != null and lobby.find_child("NavLutar", true, false) == null, "Botão Lutar removido")
 	check(lobby != null and lobby.find_child("NavAbrirModos", true, false) == null, "Submenu Modos removido")
 	check(lobby != null and lobby.find_child("Tab_jogar", true, false) != null, "Medalhão Jogar presente")
-	check(lobby != null and lobby.find_child("Tab_acampamento", true, false) != null, "Medalhão Acampamento presente")
+	check(lobby != null and lobby.find_child("Tab_acampamento", true, false) == null, "Medalhão Acampamento duplicado removido")
+	check(lobby != null and lobby.find_child("Tab_diario", true, false) != null, "Medalhão Diário presente")
 	var hero := lobby.get_node_or_null("Hero") if lobby != null else null
 	check(hero != null, "Herói do altar presente")
 

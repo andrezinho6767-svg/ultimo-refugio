@@ -24,7 +24,7 @@ static func escala_para(altura_livre: float, quantidade: int) -> float:
 		return ESCALA_ALVO
 	var cabe := (altura_livre / float(quantidade) - 6.0) / BASE_H
 	if cabe < ESCALA_MIN:
-		return maxf(cabe, 1.0)
+		return maxf(cabe, 0.72)
 	return clampf(minf(ESCALA_ALVO, cabe), ESCALA_MIN, ESCALA_MAX)
 
 

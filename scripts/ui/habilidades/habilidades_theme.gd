@@ -21,12 +21,8 @@ static var _theme: Theme
 static func shared_theme() -> Theme:
 	if _theme != null:
 		return _theme
-	if ResourceLoader.exists(THEME_PATH):
-		var loaded: Variant = load(THEME_PATH)
-		if loaded is Theme:
-			_theme = loaded as Theme
-			return _theme
-	_theme = Theme.new()
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	_theme = base.shared_theme()
 	return _theme
 
 
@@ -37,18 +33,8 @@ static func apply(control: Control) -> void:
 
 
 static func panel_box() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.12, PANEL_ALPHA)
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 14
-	sb.shadow_color = Color(0, 0, 0, 0.28)
-	sb.shadow_size = 4
-	return sb
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.panel_box()
 
 
 static func slot_box(passive: bool, selected: bool) -> StyleBoxFlat:

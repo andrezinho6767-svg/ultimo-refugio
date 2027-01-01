@@ -7,8 +7,8 @@ var passes := 0
 var fails := 0
 
 const LATERAIS := [
-	"jogar", "heroi", "loja", "loteria", "set", "mochila", "moedas", "habilidades",
-	"trajes", "ferreiro", "forja_espiritual", "acampamento", "diario", "cronicas", "missoes", "ranking", "contas",
+	"jogar", "heroi", "habilidades", "trajes", "set", "mochila", "ferreiro", "forja_espiritual",
+	"loja", "moedas", "loteria", "diario", "missoes", "cronicas", "ranking", "contas",
 ]
 
 const ABRE := {
@@ -19,7 +19,6 @@ const ABRE := {
 	"habilidades": "HabilidadesPanelNovo",
 	"ferreiro": "ForjaPanel",
 	"forja_espiritual": "ForjaPanel",
-	"acampamento": "ModosJogoPanel",
 }
 
 
@@ -77,6 +76,15 @@ func _run() -> void:
 	var barra_dup := lobby.find_child("TopARBar", true, false) as CanvasItem
 	check(barra_dup == null or not barra_dup.visible, "Faixa duplicada do santuário ficou oculta")
 	check(lobby.find_child("Tab_diario", true, false) != null, "Medalhão Diário presente")
+	check(lobby.find_child("Tab_acampamento", true, false) == null, "Acampamento duplicado saiu para equilibrar 8 e 8")
+	var arquivos := {}
+	var repetido := false
+	for tab_id in LATERAIS:
+		var arquivo := Icones.arquivo_botao_lobby(tab_id)
+		if arquivos.has(arquivo):
+			repetido = true
+		arquivos[arquivo] = tab_id
+	check(not repetido and arquivos.size() == LATERAIS.size(), "Cada medalhão tem ícone próprio")
 	check(lobby.find_child("TopDailyPill", true, false) == null or not (lobby.find_child("TopDailyPill", true, false) as CanvasItem).visible, "Chip Diário saiu do HUD")
 	check(lobby.find_child("TopStagePill", true, false) == null or not (lobby.find_child("TopStagePill", true, false) as CanvasItem).visible, "Chip Fase saiu do HUD")
 	check(lobby.find_child("LobbyPainelRouter", true, false) != null, "Roteador presente")
@@ -104,6 +112,9 @@ func _run() -> void:
 		check(painel != null and (painel as CanvasItem).visible, "Tab_%s abre %s" % [tab_id, painel_nome])
 		check(lobby.get_node_or_null("Hero") != null, "Altar visível com %s aberto" % tab_id)
 		check(lobby.find_child("Tab_jogar", true, false) != null, "Medalhões continuam com %s aberto" % tab_id)
+		if painel != null:
+			var foco := painel.get_viewport().gui_get_focus_owner() if painel.get_viewport() != null else null
+			check(foco != null and painel.is_ancestor_of(foco), "Painel %s recebe foco ao abrir" % tab_id)
 		if str(tab_id) == "forja_espiritual" and painel != null and painel.has_method("get_section"):
 			check(str(painel.call("get_section")) == "compose", "Forja Espiritual abre na roda Compose")
 			check(painel.find_child("RodaEspiritual", true, false) != null, "Forja Espiritual mostra a roda")

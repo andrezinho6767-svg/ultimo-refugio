@@ -31,11 +31,9 @@ const THEME_PATH := "res://themes/mochila_theme.tres"
 
 
 static func load_theme() -> Theme:
-	if ResourceLoader.exists(THEME_PATH):
-		var loaded: Variant = load(THEME_PATH)
-		if loaded is Theme:
-			return loaded as Theme
-	return build_theme()
+	## Deriva do tema base dos overlays, sem duplicar o estilo do painel.
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.shared_theme()
 
 
 static func build_theme() -> Theme:
@@ -62,18 +60,8 @@ static func build_theme() -> Theme:
 
 
 static func panel_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.12, alpha)
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
-	sb.shadow_color = Color(0, 0, 0, 0.32)
-	sb.shadow_size = 6
-	return sb
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.panel_box(alpha)
 
 
 static func inner_box() -> StyleBoxFlat:

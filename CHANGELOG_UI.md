@@ -6,6 +6,16 @@ Partiu de: `cursor/ui-paineis-funcionais` (#57), com merge de #64, #58, #59, #60
 
 Este arquivo registra só o trabalho de UI. O `CHANGELOG.md` principal não foi alterado.
 
+## Simetria, ícones e overlays
+
+Os medalhões ficaram 8 de cada lado. À esquerda, progressão e itens: Jogar, Herói, Habilidades, Trajes, Set, Mochila, Ferreiro e Forja Espiritual. À direita, social e meta: Loja, Moedas, Loteria, Diário, Missões, Crônicas, Ranking e Contas. O medalhão Acampamento saiu porque abria o mesmo painel de Modos que Jogar, e 17 medalhões não fecham 8/8 nem 9/9.
+
+Cada medalhão usa um ícone próprio de `ui/icons/`: Mochila `r/gemas`, Missões `r/selo`, Diário `r/bencao`. Loteria continua com `r/caixa`.
+
+Os overlays usam o tema base `PainelTema` / `themes/painel_overlay.tres`, alpha 0.70, Fechar no cabeçalho, ESC, clique fora e foco ao abrir. Abrir outro destino fecha o overlay atual. Os temas de Mochila, Forja, Loja, Modos e Habilidades derivam desse tema base.
+
+`scenes/ui/Heroi.tscn` e `scripts/ui/HeroiPanel.gd` foram removidos porque nenhum código os instancia. `scenes/forge/Forge.tscn` e `ui/forja/` continuam referenciados e não foram apagados.
+
 ## Polimento do título, medalhões e Forja Espiritual
 
 A faixa `TopARBar` do santuário ficou oculta. O topo mostra só **Último Refúgio**, moedas, nível e configurações. O chip Diário saiu do HUD e virou o medalhão `Tab_diario`. O chip Fase 1 também saiu: a escolha de fase fica em Jogar.

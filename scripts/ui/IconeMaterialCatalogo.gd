@@ -17,18 +17,18 @@ const BOTOES_LOBBY := {
 	"loja": {"pasta": "r", "arquivo": "vender"},
 	"loteria": {"pasta": "r", "arquivo": "caixa"},
 	"set": {"pasta": "i", "arquivo": "reliquia-x-3"},
-	"mochila": {"pasta": "r", "arquivo": "materiais"},
+	"mochila": {"pasta": "r", "arquivo": "gemas"},
 	"moedas": {"pasta": "r", "arquivo": "ouro"},
 	"habilidades": {"pasta": "i", "arquivo": "tomo-x-3"},
 	"trajes": {"pasta": "i", "arquivo": "armadura-x-n2"},
 	"ferreiro": {"pasta": "r", "arquivo": "aprimorar"},
 	"forja_espiritual": {"pasta": "r", "arquivo": "modo_espiritual"},
 	"cronicas": {"pasta": "i", "arquivo": "tomo-x-1"},
-	"missoes": {"pasta": "r", "arquivo": "pontos"},
+	"missoes": {"pasta": "r", "arquivo": "selo"},
 	"ranking": {"pasta": "r", "arquivo": "pb"},
 	"contas": {"pasta": "r", "arquivo": "login"},
 	"acampamento": {"pasta": "r", "arquivo": "modo_mundo"},
-	"diario": {"pasta": "r", "arquivo": "caixa"},
+	"diario": {"pasta": "r", "arquivo": "bencao"},
 }
 
 const ALIASES := {

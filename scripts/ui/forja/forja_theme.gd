@@ -27,30 +27,14 @@ static var _theme: Theme
 static func shared_theme() -> Theme:
 	if _theme != null:
 		return _theme
-	if ResourceLoader.exists(THEME_PATH):
-		var loaded: Variant = load(THEME_PATH)
-		if loaded is Theme:
-			_theme = loaded as Theme
-			return _theme
-	_theme = Theme.new()
-	_theme.set_stylebox("panel", "Panel", panel_box())
-	_theme.set_stylebox("panel", "PanelContainer", panel_box())
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	_theme = base.shared_theme()
 	return _theme
 
 
 static func panel_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.12, alpha)
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
-	sb.shadow_color = Color(0, 0, 0, 0.32)
-	sb.shadow_size = 6
-	return sb
+	var base := preload("res://scripts/ui/PainelTema.gd")
+	return base.panel_box(alpha)
 
 
 static func inner_box() -> StyleBoxFlat:
